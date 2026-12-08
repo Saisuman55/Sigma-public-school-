@@ -31,7 +31,7 @@ export default async function AcademicsPage() {
     disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
 
   return (
-    <div className="bg-[#E8E2D5]">
+    <div className="bg-[#D5CDBE]">
       <PageBanner
         title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
@@ -51,7 +51,7 @@ export default async function AcademicsPage() {
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               School Timings
             </h2>
-            <p className="mt-2 text-sm text-[#3B495C]">
+            <p className="mt-2 text-sm text-[#2B384A]">
               {settings.school_timings}
             </p>
           </Card>
@@ -61,7 +61,7 @@ export default async function AcademicsPage() {
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               NCERT &amp; Assessment
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
+            <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
               Continuous observation in Foundational years, followed by NCERT
               curriculum, periodic tests, projects, and term exams in Classes
               I–X.
@@ -84,7 +84,7 @@ export default async function AcademicsPage() {
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-[#3B495C]">
+              <p className="mt-2 text-sm text-[#2B384A]">
                 Pending upload by School Office.
               </p>
             )}
@@ -106,19 +106,19 @@ export default async function AcademicsPage() {
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-[#3B495C]">
+              <p className="mt-2 text-sm text-[#2B384A]">
                 Published before 15 Sept annually (Pending upload).
               </p>
             )}
           </Card>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
           <div>
             <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
               Admissions Open for Pre-Nursery to Class X
             </h2>
-            <p className="mt-1 text-sm text-[#3B495C]">
+            <p className="mt-1 text-sm text-[#2B384A]">
               Have questions about class eligibility or subjects? Submit an
               admission enquiry.
             </p>

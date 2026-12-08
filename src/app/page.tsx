@@ -214,15 +214,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Academic Journey Bento Grid (Warm Alabaster #E8E2D5) */}
-      <section className="bg-[#E8E2D5] py-20 lg:py-24">
+      {/* 2. Academic Journey Bento Grid (Warm Alabaster #D5CDBE) */}
+      <section className="bg-[#D5CDBE] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-heading text-2xl font-bold text-[#1E2A3A] sm:text-3xl">
                 Academic Journey: Pre-Nursery to Class X
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-[#3B495C] sm:text-base">
+              <p className="mt-2 max-w-2xl text-sm text-[#2B384A] sm:text-base">
                 A clear, age-appropriate learning progression tailored to every
                 stage of school life.
               </p>
@@ -247,7 +247,7 @@ export default async function HomePage() {
                   <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#E2DBCC] text-[#102B52]">
+                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <Badge variant="gold">{stage.classes}</Badge>
@@ -255,7 +255,7 @@ export default async function HomePage() {
                     <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
                       {stage.stage}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
                       {stage.summary}
                     </p>
                   </div>
@@ -266,15 +266,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Editorial Principal's Message & Live Notice Board (Muted Cool Slate-Tint #DCE3EC) */}
-      <section className="border-y border-[#C9C0AE] bg-[#DCE3EC] py-20 lg:py-24">
+      {/* 3. Editorial Principal's Message & Live Notice Board (Muted Cool Slate-Tint #C9D3E0) */}
+      <section className="border-y border-[#B3AA96] bg-[#C9D3E0] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Principal's Message */}
             <Card className="flex flex-col justify-between p-6 shadow-xs sm:p-8 lg:col-span-7">
               <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
                 <div className="sm:col-span-4">
-                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#C9C0AE] bg-[#DCE3EC]">
+                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#B3AA96] bg-[#C9D3E0]">
                     {settings.principal_photo_url ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -290,7 +290,7 @@ export default async function HomePage() {
                           className="mx-auto h-10 w-10 text-[#102B52]/60"
                           aria-hidden="true"
                         />
-                        <p className="mt-2 text-[11px] font-medium text-[#3B495C]">
+                        <p className="mt-2 text-[11px] font-medium text-[#2B384A]">
                           Principal Portrait (CMS)
                         </p>
                       </div>
@@ -302,24 +302,24 @@ export default async function HomePage() {
                   <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
                     From the Principal&apos;s Desk
                   </h2>
-                  <blockquote className="mt-4 border-l-2 border-[#D9A441] pl-4 text-sm leading-relaxed text-[#3B495C] sm:text-base">
+                  <blockquote className="mt-4 border-l-2 border-[#D9A441] pl-4 text-sm leading-relaxed text-[#2B384A] sm:text-base">
                     {settings.principal_message}
                   </blockquote>
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#C9C0AE] pt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#B3AA96] pt-5">
                 <div>
                   <p className="font-heading text-sm font-bold text-[#1E2A3A]">
                     {settings.principal_name}
                   </p>
-                  <p className="text-xs text-[#3B495C]">
+                  <p className="text-xs text-[#2B384A]">
                     Principal • {settings.principal_qualification}
                   </p>
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#B5AB96] bg-[#E2DBCC] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#D5DFEC]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#C2CEE0]"
                 >
                   <span>About Our School</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -329,7 +329,7 @@ export default async function HomePage() {
 
             {/* Live Notice Board & Events */}
             <Card className="p-6 shadow-xs lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-[#C9C0AE] pb-4">
+              <div className="flex items-center justify-between border-b border-[#B3AA96] pb-4">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
                   <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
@@ -348,7 +348,7 @@ export default async function HomePage() {
                 {notices.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 transition-colors duration-150 hover:bg-[#DCE3EC]"
+                    className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 transition-colors duration-150 hover:bg-[#C9D3E0]"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={item.type === "EVENT" ? "navy" : "outline"}>
@@ -358,7 +358,7 @@ export default async function HomePage() {
                         <Badge variant="amber">Important</Badge>
                       )}
                       {item.event_date && (
-                        <span className="inline-flex items-center gap-1 text-xs text-[#3B495C]">
+                        <span className="inline-flex items-center gap-1 text-xs text-[#2B384A]">
                           <Calendar className="h-3 w-3" aria-hidden="true" />
                           {item.event_date}
                         </span>
@@ -367,7 +367,7 @@ export default async function HomePage() {
                     <h3 className="mt-2 font-heading text-sm font-bold text-[#1E2A3A]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#3B495C]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#2B384A]">
                       {item.summary}
                     </p>
                   </li>
@@ -439,8 +439,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Transparent Compliance & Admissions Band (Warm Alabaster #E8E2D5) */}
-      <section className="bg-[#E8E2D5] py-16 sm:py-20">
+      {/* 5. Transparent Compliance & Admissions Band (Warm Alabaster #D5CDBE) */}
+      <section className="bg-[#D5CDBE] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <Card className="p-6 shadow-xs sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -448,7 +448,7 @@ export default async function HomePage() {
                 <h2 className="font-heading text-xl font-bold text-[#1E2A3A] sm:text-2xl">
                   Transparent Governance &amp; Parent Documents
                 </h2>
-                <p className="mt-1 text-sm text-[#3B495C]">
+                <p className="mt-1 text-sm text-[#2B384A]">
                   Access CBSE Appendix-IX disclosures, fee structure, and
                   academic schedules directly.
                 </p>
@@ -465,7 +465,7 @@ export default async function HomePage() {
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Link
                 href="/mandatory-public-disclosure"
-                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
               >
                 <span>CBSE Appendix-IX</span>
                 <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -476,7 +476,7 @@ export default async function HomePage() {
                   href={disclosure.academic_calendar_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Annual Academic Calendar</span>
                   <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -484,7 +484,7 @@ export default async function HomePage() {
               ) : (
                 <Link
                   href="/academics"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Academic Calendar</span>
                   <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -496,7 +496,7 @@ export default async function HomePage() {
                   href={disclosure.fee_structure_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Fee Structure PDF</span>
                   <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -504,7 +504,7 @@ export default async function HomePage() {
               ) : (
                 <Link
                   href="/mandatory-public-disclosure#section-c"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Fee Structure (Section C)</span>
                   <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -513,7 +513,7 @@ export default async function HomePage() {
 
               <Link
                 href="/admissions"
-                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#DCE3EC]"
+                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
               >
                 <span>Schedule Campus Visit</span>
                 <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -540,9 +540,9 @@ export default async function HomePage() {
                   <Link
                     key={photo.id}
                     href="/gallery"
-                    className="group overflow-hidden rounded-xl border border-[#C9C0AE] bg-[#F2EDE2]"
+                    className="group overflow-hidden rounded-xl border border-[#B3AA96] bg-[#E4DDD0]"
                   >
-                    <div className="aspect-4/3 overflow-hidden bg-[#E2DBCC]">
+                    <div className="aspect-4/3 overflow-hidden bg-[#D4CCB9]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.image_url}
@@ -603,14 +603,14 @@ export default async function HomePage() {
                   <h3 className="font-heading text-base font-bold text-[#1E2A3A]">
                     Campus Location — Khordha, Odisha
                   </h3>
-                  <p className="mt-1 text-sm text-[#3B495C]">
+                  <p className="mt-1 text-sm text-[#2B384A]">
                     {settings.address_line}
                   </p>
                 </div>
               </div>
 
               {settings.google_maps_embed_url ? (
-                <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-[#C9C0AE]">
+                <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-[#B3AA96]">
                   <iframe
                     src={settings.google_maps_embed_url}
                     title="Sigma Public School Khordha Map"
@@ -620,8 +620,8 @@ export default async function HomePage() {
                   />
                 </div>
               ) : (
-                <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-[#B5AB96] bg-[#E2DBCC] p-6 text-center">
-                  <p className="text-sm text-[#3B495C]">
+                <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-6 text-center">
+                  <p className="text-sm text-[#2B384A]">
                     Google Map embed URL to be updated by School Office via CMS.
                   </p>
                 </div>

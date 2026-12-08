@@ -77,12 +77,12 @@ export function Dialog({
       ref={ref}
       aria-labelledby="ui-dialog-title"
       className={cn(
-        "m-auto max-h-[90dvh] w-[min(92vw,56rem)] rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-0 shadow-2xl",
+        "m-auto max-h-[90dvh] w-[min(92vw,56rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-0 shadow-2xl",
         className
       )}
     >
       <div className="flex flex-col">
-        <div className="flex items-center justify-between border-b border-[#C9C0AE] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#B3AA96] px-5 py-3.5">
           <div>
             <h2
               id="ui-dialog-title"

@@ -56,7 +56,7 @@ const ACTIVITY_AREAS = [
 
 export default function ActivitiesPage() {
   return (
-    <div className="bg-[#E8E2D5]">
+    <div className="bg-[#D5CDBE]">
       <PageBanner
         title="Activities & Co-Curriculars"
         breadcrumb="Activities"
@@ -70,15 +70,15 @@ export default function ActivitiesPage() {
             return (
               <div
                 key={area.title}
-                className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 shadow-xs transition-colors hover:border-[#1D4F91]/50"
+                className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-colors hover:border-[#1D4F91]/50"
               >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E2DBCC] text-[#102B52]">
+                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
                   {area.title}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
+                <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
                   {area.description}
                 </p>
               </div>

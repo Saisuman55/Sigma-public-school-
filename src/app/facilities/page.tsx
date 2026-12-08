@@ -103,7 +103,7 @@ const SAFETY_FEATURES = [
 
 export default function FacilitiesPage() {
   return (
-    <div className="bg-[#E8E2D5]">
+    <div className="bg-[#D5CDBE]">
       <PageBanner
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
@@ -117,10 +117,10 @@ export default function FacilitiesPage() {
             return (
               <div
                 key={item.title}
-                className="overflow-hidden rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] shadow-xs transition-colors hover:border-[#1D4F91]/50"
+                className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-colors hover:border-[#1D4F91]/50"
               >
                 {item.image && (
-                  <div className="relative aspect-16/9 overflow-hidden bg-[#E2DBCC]">
+                  <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -142,10 +142,10 @@ export default function FacilitiesPage() {
                   <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
                     {item.description}
                   </p>
-                  <ul className="mt-4 space-y-2 border-t border-[#C9C0AE] pt-4 text-sm text-[#3B495C]">
+                  <ul className="mt-4 space-y-2 border-t border-[#B3AA96] pt-4 text-sm text-[#2B384A]">
                     {item.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <span
@@ -162,11 +162,11 @@ export default function FacilitiesPage() {
           })}
         </section>
 
-        <section className="rounded-2xl border border-[#C9C0AE] bg-[#DCE3EC] p-6 sm:p-8">
+        <section className="rounded-2xl border border-[#B3AA96] bg-[#C9D3E0] p-6 sm:p-8">
           <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Campus Safety &amp; Student Well-being
           </h2>
-          <p className="mt-2 text-sm text-[#3B495C]">
+          <p className="mt-2 text-sm text-[#2B384A]">
             Student safety and hygiene are foundational priorities across every
             part of the school day.
           </p>
@@ -176,13 +176,13 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] p-4"
+                  className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4"
                 >
                   <Icon className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
                   <h3 className="mt-3 font-heading text-sm font-bold text-[#1E2A3A]">
                     {feat.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#3B495C]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#2B384A]">
                     {feat.detail}
                   </p>
                 </div>

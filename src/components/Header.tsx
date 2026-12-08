@@ -52,7 +52,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#C9C0AE] bg-[#F2EDE2]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-[#0B1F3D] bg-[#16345E]/95 text-white backdrop-blur-md">
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
@@ -118,11 +118,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-lg font-bold leading-tight text-[#102B52] sm:text-xl"
+              className="block truncate font-heading text-lg font-bold leading-tight text-white sm:text-xl"
             >
               {settings.school_name}
             </span>
-            <span className="block truncate text-xs font-medium text-slate-600">
+            <span className="block truncate text-xs font-medium text-slate-300">
               Khordha, Odisha • Est. {settings.established_year}
             </span>
           </div>
@@ -141,8 +141,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-[#D5DFEC] font-semibold text-[#102B52]"
-                      : "text-[#1E2A3A] hover:bg-[#E2DBCC] hover:text-[#1D4F91]"
+                      ? "bg-white/15 font-semibold text-[#F6D58E]"
+                      : "text-slate-100 hover:bg-white/10 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -153,7 +153,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="ml-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-bold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98]"
+            className="ml-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] active:scale-[0.98]"
           >
             <span>Admissions</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#E2DBCC] active:scale-[0.96] cursor-pointer"
+            className="inline-flex size-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-[0.96] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -207,8 +207,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-[#D5DFEC] font-semibold text-[#102B52]"
-                      : "text-[#1E2A3A] hover:bg-[#E2DBCC]"
+                      ? "bg-[#C2CEE0] font-semibold text-[#102B52]"
+                      : "text-[#1E2A3A] hover:bg-[#D4CCB9]"
                   )}
                 >
                   {link.label}
