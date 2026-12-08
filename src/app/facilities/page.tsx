@@ -22,6 +22,8 @@ const FACILITY_SECTIONS = [
   {
     title: "Age-Appropriate Classrooms",
     icon: Building2,
+    image: "/images/facility-classroom.jpg",
+    alt: "Bright and spacious classroom",
     description:
       "Spacious, well-ventilated, and naturally lit classrooms tailored for Foundational (Pre-Nursery–UKG), Preparatory, Middle, and Secondary students.",
     points: [
@@ -33,6 +35,8 @@ const FACILITY_SECTIONS = [
   {
     title: "Science, Mathematics & Computer Labs",
     icon: Microscope,
+    image: "/images/facility-lab.jpg",
+    alt: "Science and computer laboratory",
     description:
       "Dedicated practical laboratories for middle and secondary learners to explore scientific principles, mathematical models, and computing skills.",
     points: [
@@ -44,6 +48,8 @@ const FACILITY_SECTIONS = [
   {
     title: "School Library & Reading Room",
     icon: BookOpen,
+    image: "/images/facility-library.jpg",
+    alt: "School library and reading room",
     description:
       "A calm reading space stocked with age-appropriate storybooks, reference encyclopaedias, periodicals, and academic resources for Classes I–X.",
     points: [
@@ -55,6 +61,8 @@ const FACILITY_SECTIONS = [
   {
     title: "Sports & Outdoor Playground",
     icon: Trophy,
+    image: "",
+    alt: "",
     description:
       "Dedicated outdoor play area and physical education equipment supporting teamwork, fitness, and active recreation.",
     points: [
@@ -110,28 +118,43 @@ export default function FacilitiesPage() {
             return (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-colors hover:border-[#1D4F91]/40"
               >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                {item.image && (
+                  <div className="aspect-16/9 overflow-hidden bg-slate-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      width={800}
+                      height={450}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="p-6">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-4 font-heading text-xl font-bold text-[#102B52]">
+                    {item.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
+                  <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+                    {item.points.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9A441]"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h2 className="mt-4 font-heading text-xl font-bold text-[#102B52]">
-                  {item.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {item.description}
-                </p>
-                <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
-                  {item.points.map((point) => (
-                    <li key={point} className="flex items-start gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9A441]"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             );
           })}

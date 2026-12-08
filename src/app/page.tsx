@@ -4,9 +4,7 @@ import {
   Award,
   Bell,
   BookOpen,
-  Building2,
   Calendar,
-  Compass,
   FileCheck2,
   GraduationCap,
   MapPin,
@@ -24,21 +22,24 @@ export const dynamic = "force-dynamic";
 
 const ACADEMIC_STAGES = [
   {
-    title: "Foundational Stage",
+    tag: "Foundational",
+    title: "Early Years Wing",
     classes: "Pre-Nursery, Nursery, LKG & UKG",
     description:
-      "Play-way, phonics, numeracy, storytelling, motor skills, and joyful socialisation in a warm, child-safe environment.",
+      "Play-way learning, phonics, early numeracy, storytelling, motor skills, and joyful socialisation in a warm, child-safe environment.",
     icon: Sparkles,
   },
   {
-    title: "Preparatory & Middle Stage",
+    tag: "Preparatory & Middle",
+    title: "Primary & Middle Wing",
     classes: "Classes I to VIII",
     description:
       "Structured conceptual learning across Languages, Mathematics, Science, Social Studies, Computer Education, and Co-Scholastics.",
     icon: BookOpen,
   },
   {
-    title: "Secondary Stage",
+    tag: "Secondary",
+    title: "Secondary Wing",
     classes: "Classes IX & X",
     description:
       "Focused academic mentoring, laboratory practicals, analytical problem-solving, and disciplined Class X Board preparation.",
@@ -46,30 +47,27 @@ const ACADEMIC_STAGES = [
   },
 ];
 
-const CAMPUS_HIGHLIGHTS = [
+const FEATURED_FACILITIES = [
   {
-    title: "Smart & Ventilated Classrooms",
+    title: "Bright, Ventilated Classrooms",
     description:
-      "Well-lit, age-appropriate learning spaces designed for focused classroom engagement from Pre-Nursery to Class X.",
-    icon: Building2,
+      "Naturally lit, age-appropriate learning spaces designed for focused classroom engagement from Pre-Nursery to Class X.",
+    image: "/images/facility-classroom.jpg",
+    alt: "Bright and spacious classroom at Sigma Public School",
   },
   {
-    title: "Science, Math & Computer Labs",
+    title: "Science & Computer Laboratories",
     description:
-      "Dedicated practical laboratories supporting hands-on experimentation and digital literacy.",
-    icon: Compass,
+      "Dedicated practical laboratories supporting hands-on experimentation, scientific inquiry, and digital literacy.",
+    image: "/images/facility-lab.jpg",
+    alt: "Science and computer laboratory facilities",
   },
   {
-    title: "Library & Reading Corner",
+    title: "Library & Reading Room",
     description:
-      "Curated reference books, storybooks, and periodicals to build lifelong reading habits.",
-    icon: BookOpen,
-  },
-  {
-    title: "Safe & Hygienic Campus",
-    description:
-      "CCTV-monitored campus, fire safety compliance, clean drinking water, and dedicated medical first-aid support.",
-    icon: ShieldCheck,
+      "Curated reference books, storybooks, and periodicals in a calm reading environment for lifelong learning habits.",
+    image: "/images/facility-library.jpg",
+    alt: "Sunlit school library and reading room",
   },
 ];
 
@@ -82,35 +80,41 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Institutional Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-[#102B52] text-white">
+      {/* Light Editorial Split Hero */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(29,79,145,0.28)_0%,transparent_55%)]"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 bg-[#F8FAFC] lg:block"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/45 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold text-[#F4D08A]">
-                <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+            {/* Left: Editorial Copy & CTAs */}
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/50 bg-[#D9A441]/10 px-3.5 py-1.5 text-xs font-semibold text-[#102B52]">
+                <Award className="h-3.5 w-3.5 text-[#9A6E1B]" aria-hidden="true" />
                 <span>
                   Est. {settings.established_year} • Khordha, Odisha •{" "}
                   {settings.classes_offered}
                 </span>
               </div>
 
-              <h1 className="mt-5 font-heading text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+              <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#102B52] sm:text-5xl sm:leading-[1.1]">
                 Nurturing Strong Foundations &amp; Character Since 1994
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <div
+                aria-hidden="true"
+                className="mt-5 h-1 w-16 rounded-full bg-[#D9A441]"
+              />
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 Welcome to{" "}
-                <strong className="font-semibold text-white">
+                <strong className="font-semibold text-[#102B52]">
                   {settings.school_name}
                 </strong>
-                , Khordha, Odisha. We provide structured, child-centred school
+                , Khordha, Odisha. We offer structured, child-centred school
                 education from{" "}
-                <strong className="font-semibold text-white">
+                <strong className="font-semibold text-[#102B52]">
                   Pre-Nursery to Class X
                 </strong>{" "}
                 in a safe, disciplined, and welcoming campus.
@@ -119,7 +123,7 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#e5b354]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1D4F91]"
                 >
                   <span>Admission Enquiry</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -127,10 +131,10 @@ export default async function HomePage() {
 
                 <Link
                   href="/mandatory-public-disclosure"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-slate-50"
                 >
                   <FileCheck2
-                    className="h-4 w-4 text-[#D9A441]"
+                    className="h-4 w-4 text-[#9A6E1B]"
                     aria-hidden="true"
                   />
                   <span>Mandatory Public Disclosure</span>
@@ -138,67 +142,45 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Architectural Institutional Wing Summary */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#D9A441]/30 bg-[#0C2242]/80 p-6 shadow-lg sm:p-7">
-                <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                  <div>
-                    <p className="text-xs font-semibold text-[#D9A441]">
-                      Academic Scope
-                    </p>
-                    <h2 className="mt-0.5 font-heading text-lg font-bold text-white">
-                      Pre-Nursery to Class X
-                    </h2>
-                  </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D9A441]/40 bg-[#102B52] text-[#D9A441]">
-                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                  </div>
+            {/* Right: Campus Visual Composition */}
+            <div className="lg:col-span-6">
+              <div className="space-y-3">
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/facility-classroom.jpg"
+                    alt="Bright and spacious classroom at Sigma Public School, Khordha"
+                    width={800}
+                    height={600}
+                    className="aspect-16/10 w-full object-cover"
+                  />
                 </div>
-
-                <ul className="mt-4 divide-y divide-white/10 text-sm">
-                  <li className="py-3">
-                    <p className="font-heading font-semibold text-white">
-                      Foundational Wing
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      Pre-Nursery, Nursery, LKG &amp; UKG
-                    </p>
-                  </li>
-                  <li className="py-3">
-                    <p className="font-heading font-semibold text-white">
-                      Preparatory &amp; Middle Wing
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      Classes I to VIII
-                    </p>
-                  </li>
-                  <li className="py-3">
-                    <p className="font-heading font-semibold text-white">
-                      Secondary Wing
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      Classes IX &amp; X
-                    </p>
-                  </li>
-                </ul>
-
-                <div className="mt-4 border-t border-white/15 pt-4">
-                  <Link
-                    href="/academics"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4D08A] transition-colors hover:text-white"
-                  >
-                    <span>Explore curriculum &amp; school timings</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/facility-lab.jpg"
+                      alt="Science and computer laboratory"
+                      width={480}
+                      height={360}
+                      className="aspect-16/10 w-full object-cover"
+                    />
+                  </div>
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/facility-library.jpg"
+                      alt="School library and reading room"
+                      width={480}
+                      height={360}
+                      className="aspect-16/10 w-full object-cover"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div
-          aria-hidden="true"
-          className="h-[3px] w-full bg-gradient-to-r from-[#D9A441] via-[#D9A441]/40 to-transparent"
-        />
       </section>
 
       {/* Academic Stages Showcase */}
@@ -210,7 +192,7 @@ export default async function HomePage() {
                 Academic Continuum
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
-                Structured Learning from Pre-Nursery to Class X
+                Pre-Nursery to Class X
               </h2>
             </div>
             <Link
@@ -228,10 +210,16 @@ export default async function HomePage() {
               return (
                 <div
                   key={stage.title}
-                  className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
+                  className="rounded-2xl border border-slate-200/90 border-t-2 border-t-[#D9A441] bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
                 >
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-md bg-[#102B52]/5 px-2.5 py-1 text-xs font-semibold text-[#102B52]">
+                      {stage.tag}
+                    </span>
+                    <Icon
+                      className="h-5 w-5 text-[#1D4F91]"
+                      aria-hidden="true"
+                    />
                   </div>
                   <h3 className="mt-4 font-heading text-lg font-bold text-[#102B52]">
                     {stage.title}
@@ -250,11 +238,11 @@ export default async function HomePage() {
       </section>
 
       {/* Principal's Message & Live Notice Board */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Editorial Principal's Message Preview */}
-            <div className="rounded-xl border border-slate-200/90 border-l-4 border-l-[#D9A441] bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
+            <div className="rounded-2xl border border-slate-200/90 border-l-4 border-l-[#D9A441] bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
                 <UserCheck className="h-4 w-4" aria-hidden="true" />
                 <span>From the Principal&apos;s Desk</span>
@@ -286,7 +274,7 @@ export default async function HomePage() {
             </div>
 
             {/* Live Notice Board & Upcoming Events */}
-            <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] p-6 shadow-xs lg:col-span-5">
+            <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6 shadow-xs lg:col-span-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
@@ -344,7 +332,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Campus Infrastructure & Facilities */}
+      {/* Campus Infrastructure & Facilities with Photography */}
       <section className="bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -365,32 +353,61 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {CAMPUS_HIGHLIGHTS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-colors hover:border-[#1D4F91]/40"
-                >
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-heading text-base font-bold text-[#102B52]">
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {FEATURED_FACILITIES.map((item) => (
+              <div
+                key={item.title}
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-colors hover:border-[#1D4F91]/40"
+              >
+                <div className="aspect-16/10 overflow-hidden bg-slate-100">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-heading text-base font-bold text-[#102B52]">
                     {item.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {item.description}
                   </p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4">
+            <div className="flex items-center gap-3">
+              <ShieldCheck
+                className="h-5 w-5 shrink-0 text-[#1D4F91]"
+                aria-hidden="true"
+              />
+              <p className="text-sm text-slate-700">
+                <strong className="text-[#102B52]">
+                  Safe &amp; Hygienic Campus:
+                </strong>{" "}
+                CCTV monitoring, fire safety compliance, clean drinking water,
+                and medical first-aid support.
+              </p>
+            </div>
+            <Link
+              href="/facilities"
+              className="text-xs font-semibold text-[#1D4F91] hover:underline"
+            >
+              Safety Details
+            </Link>
           </div>
         </div>
       </section>
 
       {/* Campus Gallery Preview Strip */}
-      <section className="py-16 sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -438,10 +455,10 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 text-center">
+            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 text-center">
               <p className="text-sm text-slate-600">
-                Campus photographs are uploaded through the School Website CMS
-                with parental consent.
+                Campus event photographs are published through the School
+                Website CMS with parental consent.
               </p>
               <Link
                 href="/gallery"
