@@ -177,7 +177,8 @@ export default async function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/50 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#F4D08A]">
                 <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
                 <span>
-                  EST. {settings.established_year} • KHORDHA, ODISHA
+                  EST. {settings.established_year} • KHORDHA, ODISHA • AFFILIATED
+                  TO CBSE, NEW DELHI
                 </span>
               </div>
 

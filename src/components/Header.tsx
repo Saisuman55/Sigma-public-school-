@@ -186,7 +186,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               {settings.school_name}
             </span>
             <span className="mt-0.5 block truncate text-xs font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
-              Khordha, Odisha • Est. {settings.established_year}
+              Affiliated to CBSE, New Delhi • Est. {settings.established_year}
             </span>
           </div>
         </Link>

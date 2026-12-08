@@ -58,7 +58,8 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   {settings.school_name}
                 </h2>
                 <p className="text-xs font-semibold text-[#F4D08A]">
-                  Est. {settings.established_year} • {settings.classes_offered}
+                  Affiliated to CBSE, New Delhi • Est. {settings.established_year} •{" "}
+                  {settings.classes_offered}
                 </p>
               </div>
             </div>

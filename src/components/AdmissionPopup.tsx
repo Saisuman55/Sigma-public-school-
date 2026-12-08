@@ -81,8 +81,8 @@ export function AdmissionPopup({
                 Enquire Now for Pre-Nursery to Class X
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                English-medium CBSE / NCERT education in Khordha, Odisha (Est.
-                1994 • State NOC Approved / COR No. 13266).
+                Affiliated to CBSE, New Delhi • English-medium education in
+                Khordha, Odisha (Est. 1994 • State NOC Approved / COR No. 13266).
               </p>
             </div>
           </div>
