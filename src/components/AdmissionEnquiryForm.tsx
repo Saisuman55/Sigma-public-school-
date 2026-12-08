@@ -1,0 +1,558 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { CheckCircle2, Loader2, Send } from "lucide-react";
+import {
+  ALLOWED_CLASSES,
+  type AllowedClass,
+  type CallbackMethod,
+} from "@/lib/types";
+
+interface FormErrors {
+  parentName?: string;
+  mobile?: string;
+  email?: string;
+  studentName?: string;
+  interestedClass?: string;
+  dpdpConsent?: string;
+}
+
+export function AdmissionEnquiryForm() {
+  const [parentName, setParentName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [studentName, setStudentName] = useState("");
+  const [interestedClass, setInterestedClass] = useState<AllowedClass | "">("");
+  const [callbackMethod, setCallbackMethod] = useState<CallbackMethod>("Phone");
+  const [callbackTime, setCallbackTime] = useState("Morning (9:00 AM – 12:00 PM)");
+  const [message, setMessage] = useState("");
+  const [dpdpConsent, setDpdpConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+
+  const [utmParams, setUtmParams] = useState({
+    utm_source: "",
+    utm_medium: "",
+    utm_campaign: "",
+    utm_content: "",
+    landing_page: "",
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [referenceNumber, setReferenceNumber] = useState("");
+
+  const parentRef = useRef<HTMLInputElement>(null);
+  const mobileRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const studentRef = useRef<HTMLInputElement>(null);
+  const classRef = useRef<HTMLSelectElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setUtmParams({
+      utm_source: params.get("utm_source") || "",
+      utm_medium: params.get("utm_medium") || "",
+      utm_campaign: params.get("utm_campaign") || "",
+      utm_content: params.get("utm_content") || "",
+      landing_page: window.location.pathname,
+    });
+  }, []);
+
+  const validateField = (field: keyof FormErrors, value: unknown): string | undefined => {
+    switch (field) {
+      case "parentName":
+        if (typeof value !== "string" || value.trim().length < 2) {
+          return "Please enter the parent or guardian full name.";
+        }
+        return undefined;
+      case "mobile": {
+        const cleaned = typeof value === "string" ? value.replace(/\D/g, "") : "";
+        if (!/^[6-9]\d{9}$/.test(cleaned)) {
+          return "Please enter a valid 10-digit Indian mobile number.";
+        }
+        return undefined;
+      }
+      case "email": {
+        if (typeof value === "string" && value.trim().length > 0) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+            return "Please enter a valid email address or leave it blank.";
+          }
+        }
+        return undefined;
+      }
+      case "studentName":
+        if (typeof value !== "string" || value.trim().length < 2) {
+          return "Please enter the prospective student's full name.";
+        }
+        return undefined;
+      case "interestedClass":
+        if (
+          typeof value !== "string" ||
+          !ALLOWED_CLASSES.includes(value as AllowedClass)
+        ) {
+          return "Please select a class between Pre-Nursery and Class X.";
+        }
+        return undefined;
+      case "dpdpConsent":
+        if (value !== true) {
+          return "Please confirm consent so our School Office can contact you.";
+        }
+        return undefined;
+    }
+  };
+
+  const handleBlur = (field: keyof FormErrors, value: unknown) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    const err = validateField(field, value);
+    setErrors((prev) => ({ ...prev, [field]: err }));
+  };
+
+  const clearError = (field: keyof FormErrors) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setServerError("");
+
+    const nextErrors: FormErrors = {
+      parentName: validateField("parentName", parentName),
+      mobile: validateField("mobile", mobile),
+      email: validateField("email", email),
+      studentName: validateField("studentName", studentName),
+      interestedClass: validateField("interestedClass", interestedClass),
+      dpdpConsent: validateField("dpdpConsent", dpdpConsent),
+    };
+
+    setErrors(nextErrors);
+
+    if (nextErrors.parentName) {
+      parentRef.current?.focus();
+      return;
+    }
+    if (nextErrors.mobile) {
+      mobileRef.current?.focus();
+      return;
+    }
+    if (nextErrors.email) {
+      emailRef.current?.focus();
+      return;
+    }
+    if (nextErrors.studentName) {
+      studentRef.current?.focus();
+      return;
+    }
+    if (nextErrors.interestedClass) {
+      classRef.current?.focus();
+      return;
+    }
+    if (nextErrors.dpdpConsent) {
+      consentRef.current?.focus();
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          parent_name: parentName.trim(),
+          mobile: mobile.replace(/\D/g, ""),
+          email: email.trim(),
+          student_name: studentName.trim(),
+          interested_class: interestedClass,
+          preferred_callback_method: callbackMethod,
+          preferred_callback_time: callbackTime,
+          message: message.trim(),
+          dpdp_consent: dpdpConsent,
+          website_url: honeypot,
+          ...utmParams,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setServerError(
+          data.error || "Unable to submit enquiry right now. Please try again."
+        );
+        return;
+      }
+
+      setReferenceNumber(data.reference_number);
+    } catch {
+      setServerError(
+        "Network error while submitting your enquiry. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (referenceNumber) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+      >
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700 mt-0.5" />
+          <div>
+            <h3 className="font-heading text-xl font-bold text-emerald-950">
+              Admission Enquiry Received
+            </h3>
+            <p className="mt-2 text-sm text-emerald-900">
+              Thank you for contacting Sigma Public School, Khordha. Your
+              enquiry has been recorded with reference number:
+            </p>
+            <p className="mt-3 inline-block rounded-lg bg-white px-4 py-2 font-mono text-base font-bold text-[#102B52] border border-emerald-200">
+              {referenceNumber}
+            </p>
+            <p className="mt-3 text-xs text-emerald-800">
+              Our School Office will reach out via {callbackMethod} during your
+              preferred time window.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      aria-labelledby="enquiry-form-heading"
+      className="space-y-5"
+    >
+      {/* Hidden Spam Honeypot */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website_url">Leave this field empty</label>
+        <input
+          id="website_url"
+          name="website_url"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="parent_name"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Parent / Guardian Full Name <span className="text-red-600">*</span>
+          </label>
+          <input
+            ref={parentRef}
+            id="parent_name"
+            name="parent_name"
+            type="text"
+            required
+            autoComplete="name"
+            value={parentName}
+            onChange={(e) => {
+              setParentName(e.target.value);
+              clearError("parentName");
+            }}
+            onBlur={() => handleBlur("parentName", parentName)}
+            aria-invalid={Boolean(errors.parentName)}
+            aria-describedby={errors.parentName ? "parent-name-err" : undefined}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            placeholder="e.g., Rajesh Mohanty"
+          />
+          {errors.parentName && (
+            <p id="parent-name-err" className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.parentName}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="mobile"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            10-Digit Mobile Number <span className="text-red-600">*</span>
+          </label>
+          <input
+            ref={mobileRef}
+            id="mobile"
+            name="mobile"
+            type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            required
+            autoComplete="tel-national"
+            value={mobile}
+            onChange={(e) => {
+              setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
+              clearError("mobile");
+            }}
+            onBlur={() => {
+              if (touched.mobile || mobile.length > 0) {
+                handleBlur("mobile", mobile);
+              }
+            }}
+            aria-invalid={Boolean(errors.mobile)}
+            aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            placeholder="10-digit mobile number"
+          />
+          <p id="mobile-help" className="mt-1 text-xs text-slate-500">
+            Enter 10 digits without +91 prefix.
+          </p>
+          {errors.mobile && (
+            <p id="mobile-err" className="mt-1 text-xs font-medium text-red-600">
+              {errors.mobile}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="student_name"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Prospective Student Name <span className="text-red-600">*</span>
+          </label>
+          <input
+            ref={studentRef}
+            id="student_name"
+            name="student_name"
+            type="text"
+            required
+            value={studentName}
+            onChange={(e) => {
+              setStudentName(e.target.value);
+              clearError("studentName");
+            }}
+            onBlur={() => handleBlur("studentName", studentName)}
+            aria-invalid={Boolean(errors.studentName)}
+            aria-describedby={errors.studentName ? "student-name-err" : undefined}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            placeholder="Student's full name"
+          />
+          {errors.studentName && (
+            <p id="student-name-err" className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.studentName}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="interested_class"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Interested Class (Pre-Nursery to Class X){" "}
+            <span className="text-red-600">*</span>
+          </label>
+          <select
+            ref={classRef}
+            id="interested_class"
+            name="interested_class"
+            required
+            value={interestedClass}
+            onChange={(e) => {
+              setInterestedClass(e.target.value as AllowedClass);
+              clearError("interestedClass");
+            }}
+            onBlur={() => handleBlur("interestedClass", interestedClass)}
+            aria-invalid={Boolean(errors.interestedClass)}
+            aria-describedby={errors.interestedClass ? "class-err" : undefined}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+          >
+            <option value="">Select Class</option>
+            {ALLOWED_CLASSES.map((cls) => (
+              <option key={cls} value={cls}>
+                {cls}
+              </option>
+            ))}
+          </select>
+          {errors.interestedClass && (
+            <p id="class-err" className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.interestedClass}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-3">
+        <div>
+          <label
+            htmlFor="email"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Email Address (Optional)
+          </label>
+          <input
+            ref={emailRef}
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              clearError("email");
+            }}
+            onBlur={() => handleBlur("email", email)}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-err" : undefined}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            placeholder="parent@example.com"
+          />
+          {errors.email && (
+            <p id="email-err" className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.email}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label
+            htmlFor="preferred_callback_method"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Preferred Callback Method
+          </label>
+          <select
+            id="preferred_callback_method"
+            name="preferred_callback_method"
+            value={callbackMethod}
+            onChange={(e) => setCallbackMethod(e.target.value as CallbackMethod)}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+          >
+            <option value="Phone">Phone Call</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Email">Email</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="preferred_callback_time"
+            className="block text-sm font-semibold text-[#102B52]"
+          >
+            Preferred Callback Time
+          </label>
+          <select
+            id="preferred_callback_time"
+            name="preferred_callback_time"
+            value={callbackTime}
+            onChange={(e) => setCallbackTime(e.target.value)}
+            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+          >
+            <option value="Morning (9:00 AM – 12:00 PM)">
+              Morning (9:00 AM – 12:00 PM)
+            </option>
+            <option value="Afternoon (12:00 PM – 3:00 PM)">
+              Afternoon (12:00 PM – 3:00 PM)
+            </option>
+            <option value="Evening (3:00 PM – 5:30 PM)">
+              Evening (3:00 PM – 5:30 PM)
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="message"
+          className="block text-sm font-semibold text-[#102B52]"
+        >
+          Message / Questions (Optional)
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          rows={3}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+          placeholder="Any specific question regarding admission or campus visit..."
+        />
+      </div>
+
+      {/* DPDP Privacy Consent Checkbox */}
+      <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+        <div className="flex items-start gap-3">
+          <input
+            ref={consentRef}
+            id="dpdp_consent"
+            name="dpdp_consent"
+            type="checkbox"
+            checked={dpdpConsent}
+            onChange={(e) => {
+              setDpdpConsent(e.target.checked);
+              clearError("dpdpConsent");
+            }}
+            aria-invalid={Boolean(errors.dpdpConsent)}
+            aria-describedby={errors.dpdpConsent ? "consent-err" : undefined}
+            className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 accent-[#102B52]"
+          />
+          <label htmlFor="dpdp_consent" className="text-xs leading-relaxed text-slate-700">
+            I consent to Sigma Public School, Khordha storing and using the
+            above details solely to respond to this admission enquiry in
+            accordance with the{" "}
+            <Link
+              href="/privacy-policy"
+              className="font-semibold text-[#1D4F91] underline"
+            >
+              Privacy Policy
+            </Link>{" "}
+            (DPDP Act). <span className="text-red-600">*</span>
+          </label>
+        </div>
+        {errors.dpdpConsent && (
+          <p id="consent-err" className="mt-2 text-xs font-medium text-red-600">
+            {errors.dpdpConsent}
+          </p>
+        )}
+      </div>
+
+      {serverError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+        >
+          {serverError}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
+      >
+        {isSubmitting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Submitting Enquiry...</span>
+          </>
+        ) : (
+          <>
+            <Send className="h-4 w-4" />
+            <span>Submit Admission Enquiry</span>
+          </>
+        )}
+      </button>
+    </form>
+  );
+}

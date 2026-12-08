@@ -1,0 +1,300 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Download, Search } from "lucide-react";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
+
+const STATUS_OPTIONS: EnquiryStatus[] = [
+  "NEW",
+  "CONTACTED",
+  "VISIT_SCHEDULED",
+  "CONVERTED",
+  "NOT_PROCEEDING",
+];
+
+export function AdminEnquiriesClient({
+  initialEnquiries,
+}: {
+  initialEnquiries: AdmissionEnquiry[];
+}) {
+  const [enquiries, setEnquiries] = useState<AdmissionEnquiry[]>(initialEnquiries);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | EnquiryStatus>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState("");
+
+  const filtered = useMemo(() => {
+    return enquiries.filter((item) => {
+      const matchesStatus =
+        statusFilter === "ALL" || item.status === statusFilter;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        item.parent_name.toLowerCase().includes(q) ||
+        item.student_name.toLowerCase().includes(q) ||
+        item.mobile.includes(q) ||
+        item.reference_number.toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [enquiries, statusFilter, searchQuery]);
+
+  const utmBreakdown = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of enquiries) {
+      const src = item.utm_source || "Direct / Organic";
+      counts.set(src, (counts.get(src) ?? 0) + 1);
+    }
+    return Array.from(counts.entries());
+  }, [enquiries]);
+
+  const updateEnquiry = async (
+    id: string,
+    updates: Partial<Pick<AdmissionEnquiry, "status" | "follow_up_notes">>
+  ) => {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedback("Supabase not configured.");
+      return;
+    }
+    setSavingId(id);
+    setFeedback("");
+
+    const { error } = await supabase
+      .from("admission_enquiries")
+      .update({ ...updates, updated_at: new Date().toISOString() })
+      .eq("id", id);
+
+    setSavingId(null);
+    if (error) {
+      setFeedback(`Error updating enquiry: ${error.message}`);
+      return;
+    }
+
+    setEnquiries((prev) =>
+      prev.map((row) => (row.id === id ? { ...row, ...updates } : row))
+    );
+    setFeedback("Enquiry updated.");
+  };
+
+  const exportCsv = () => {
+    const headers = [
+      "Reference",
+      "Date",
+      "Parent Name",
+      "Mobile",
+      "Email",
+      "Student Name",
+      "Class",
+      "Callback Method",
+      "Callback Time",
+      "Status",
+      "Notes",
+      "UTM Source",
+      "UTM Campaign",
+    ];
+
+    const escapeCell = (val: string) =>
+      `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const rows = filtered.map((e) =>
+      [
+        e.reference_number,
+        e.created_at,
+        e.parent_name,
+        e.mobile,
+        e.email,
+        e.student_name,
+        e.interested_class,
+        e.preferred_callback_method,
+        e.preferred_callback_time,
+        e.status,
+        e.follow_up_notes,
+        e.utm_source,
+        e.utm_campaign,
+      ]
+        .map(escapeCell)
+        .join(",")
+    );
+
+    const csv = [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sigma-admission-enquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-[#102B52]">
+            Admission Enquiries Inbox
+          </h1>
+          <p className="text-sm text-slate-600">
+            Track parent enquiries, follow-up notes, and UTM sources.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={exportCsv}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1D4F91]"
+        >
+          <Download className="h-4 w-4" />
+          <span>Export CSV ({filtered.length})</span>
+        </button>
+      </div>
+
+      {/* UTM Source Breakdown */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Enquiry Source Breakdown
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {utmBreakdown.length > 0 ? (
+            utmBreakdown.map(([source, count]) => (
+              <span
+                key={source}
+                className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-medium text-[#102B52]"
+              >
+                {source}: <strong>{count}</strong>
+              </span>
+            ))
+          ) : (
+            <span className="text-xs text-slate-500">No enquiries yet.</span>
+          )}
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search parent, student, mobile, or reference..."
+            aria-label="Search enquiries"
+            className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm"
+          />
+        </div>
+
+        <select
+          aria-label="Filter by enquiry status"
+          value={statusFilter}
+          onChange={(e) =>
+            setStatusFilter(e.target.value as "ALL" | EnquiryStatus)
+          }
+          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#102B52]"
+        >
+          <option value="ALL">All Statuses</option>
+          {STATUS_OPTIONS.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {feedback && (
+        <p className="text-xs font-semibold text-[#1D4F91]" role="status">
+          {feedback}
+        </p>
+      )}
+
+      {/* Enquiries List */}
+      <div className="space-y-4">
+        {filtered.length > 0 ? (
+          filtered.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="font-mono text-xs font-bold text-[#1D4F91]">
+                    {item.reference_number}
+                  </span>
+                  <h2 className="mt-1 font-heading text-base font-bold text-[#102B52]">
+                    {item.student_name} — {item.interested_class}
+                  </h2>
+                  <p className="text-xs text-slate-600">
+                    Parent: <strong>{item.parent_name}</strong> • Mobile:{" "}
+                    <strong>{item.mobile}</strong>
+                    {item.email ? ` • ${item.email}` : ""}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    aria-label={`Status for ${item.reference_number}`}
+                    value={item.status}
+                    disabled={savingId === item.id}
+                    onChange={(e) =>
+                      updateEnquiry(item.id, {
+                        status: e.target.value as EnquiryStatus,
+                      })
+                    }
+                    className="rounded-lg border border-slate-300 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#102B52]"
+                  >
+                    {STATUS_OPTIONS.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="text-xs text-slate-600 space-y-1">
+                <p>
+                  Callback: {item.preferred_callback_method} (
+                  {item.preferred_callback_time || "Anytime"})
+                  {item.utm_source ? ` • Source: ${item.utm_source}` : ""}
+                </p>
+                {item.message && (
+                  <p className="rounded-lg bg-[#F8FAFC] p-2.5 text-slate-700">
+                    &ldquo;{item.message}&rdquo;
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`notes-${item.id}`}
+                  className="block text-xs font-semibold text-slate-600"
+                >
+                  Office Follow-Up Notes
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    id={`notes-${item.id}`}
+                    type="text"
+                    defaultValue={item.follow_up_notes}
+                    onBlur={(e) => {
+                      if (e.target.value !== item.follow_up_notes) {
+                        updateEnquiry(item.id, {
+                          follow_up_notes: e.target.value,
+                        });
+                      }
+                    }}
+                    placeholder="Add call/visit notes (auto-saves on blur)..."
+                    className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+            No admission enquiries match your current filter.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

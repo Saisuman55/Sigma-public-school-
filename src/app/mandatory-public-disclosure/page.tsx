@@ -1,0 +1,533 @@
+import type { Metadata } from "next";
+import { ExternalLink, FileCheck2, PlayCircle } from "lucide-react";
+import { PrintDisclosureButton } from "@/components/PrintDisclosureButton";
+import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Mandatory Public Disclosure (CBSE Appendix-IX)",
+  description:
+    "Official CBSE Revised Appendix-IX Mandatory Public Disclosure for Sigma Public School, Khordha, Odisha (Pre-Nursery to Class X).",
+};
+
+function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string }) {
+  if (url && url.trim().length > 0) {
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4F91]"
+      >
+        <span>{label}</span>
+        <ExternalLink className="h-3 w-3" />
+      </a>
+    );
+  }
+
+  return (
+    <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+      Pending Upload
+    </span>
+  );
+}
+
+export default async function MandatoryPublicDisclosurePage() {
+  const [disclosure, settings] = await Promise.all([
+    getDisclosureInfo(),
+    getSchoolSettings(),
+  ]);
+
+  const jumpLinks = [
+    { id: "section-a", label: "A. General Information" },
+    { id: "section-b", label: "B. Documents & Info" },
+    { id: "section-c", label: "C. Result & Academics" },
+    { id: "section-d", label: "D. Staff (Teaching)" },
+    { id: "section-e", label: "E. Infrastructure" },
+  ];
+
+  return (
+    <div className="bg-white">
+      {/* Header */}
+      <section className="bg-[#102B52] py-12 text-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/40 bg-[#D9A441]/15 px-3 py-1 text-xs font-semibold text-[#D9A441]">
+                <FileCheck2 className="h-3.5 w-3.5" />
+                <span>CBSE Revised Appendix-IX • Pre-Nursery to Class X</span>
+              </div>
+              <h1 className="mt-3 font-heading text-3xl font-bold sm:text-4xl">
+                Mandatory Public Disclosure
+              </h1>
+              <p className="mt-2 text-sm text-slate-200">
+                {settings.school_name}, {settings.location_label} (Est.{" "}
+                {settings.established_year})
+              </p>
+            </div>
+            <PrintDisclosureButton />
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky Jump Navigation */}
+      <nav
+        aria-label="Disclosure sections"
+        className="no-print sticky top-[106px] z-30 border-b border-slate-200 bg-[#F8FAFC]/95 backdrop-blur-sm"
+      >
+        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
+          {jumpLinks.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#102B52] transition hover:border-[#1D4F91] hover:text-[#1D4F91]"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+        {/* SECTION A */}
+        <section
+          id="section-a"
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <h2 className="font-heading text-xl font-bold text-[#102B52]">
+            A. General Information
+          </h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3 w-16">Sl No.</th>
+                  <th className="px-4 py-3 w-1/3">Information</th>
+                  <th className="px-4 py-3">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="px-4 py-3 font-medium">1</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Name of the School
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-[#102B52]">
+                    {settings.school_name}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Affiliation No. (If applicable)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.affiliation_no}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    School Code (If applicable)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.school_code}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">4</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Complete Address with PIN Code
+                  </td>
+                  <td className="px-4 py-3">{disclosure.complete_address}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Principal Name &amp; Qualification
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.principal_name_qualification}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">6</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    School Email ID
+                  </td>
+                  <td className="px-4 py-3">{disclosure.school_email}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">7</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Contact Details (Landline / Mobile)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.contact_details}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">8</td>
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    Classes Offered
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-[#102B52]">
+                    Pre-Nursery to Class X
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* SECTION B */}
+        <section
+          id="section-b"
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <h2 className="font-heading text-xl font-bold text-[#102B52]">
+            B. Documents and Information
+          </h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3 w-16">Sl No.</th>
+                  <th className="px-4 py-3">Documents / Information</th>
+                  <th className="px-4 py-3 w-40">Validity / Date</th>
+                  <th className="px-4 py-3 w-44">Document Link</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {disclosure.section_b_documents.map((doc, idx) => (
+                  <tr key={doc.key || idx}>
+                    <td className="px-4 py-3 font-medium">{idx + 1}</td>
+                    <td className="px-4 py-3 text-slate-700">{doc.title}</td>
+                    <td className="px-4 py-3 text-slate-600">{doc.validity}</td>
+                    <td className="px-4 py-3">
+                      {doc.status === "NOT_APPLICABLE" ? (
+                        <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+                          Not Applicable
+                        </span>
+                      ) : (
+                        <PdfLinkCell url={doc.pdf_url} label="View PDF" />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* SECTION C */}
+        <section
+          id="section-c"
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <h2 className="font-heading text-xl font-bold text-[#102B52]">
+            C. Result and Academics (Up to Class X)
+          </h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3 w-16">Sl No.</th>
+                  <th className="px-4 py-3">Documents / Information</th>
+                  <th className="px-4 py-3 w-44">Document Link</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="px-4 py-3 font-medium">1</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Fee Structure of the School (Pre-Nursery to Class X)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.fee_structure_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Annual Academic Calendar
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.academic_calendar_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    List of School Management Committee (SMC)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.smc_list_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">4</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    List of Parents Teachers Association (PTA) Members
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.pta_list_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Last Three-Year Result of the Board Examination (Class X)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.last_three_year_result_pdf_url} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="mt-8 font-heading text-base font-bold text-[#102B52]">
+            Result Class: X (Last 3 Years)
+          </h3>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3">Year</th>
+                  <th className="px-4 py-3">No. of Registered Students</th>
+                  <th className="px-4 py-3">No. of Students Passed</th>
+                  <th className="px-4 py-3">Pass Percentage</th>
+                  <th className="px-4 py-3">Remarks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {disclosure.class_x_results.length > 0 ? (
+                  disclosure.class_x_results.map((row, idx) => (
+                    <tr key={`${row.year}-${idx}`}>
+                      <td className="px-4 py-3 font-semibold text-[#102B52]">
+                        {row.year}
+                      </td>
+                      <td className="px-4 py-3">{row.registered}</td>
+                      <td className="px-4 py-3">{row.passed}</td>
+                      <td className="px-4 py-3">{row.pass_percentage}</td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {row.remarks || "—"}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-4 py-6 text-center text-sm text-slate-500"
+                    >
+                      Class X Board Examination result records to be updated by
+                      School Office.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* SECTION D */}
+        <section
+          id="section-d"
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <h2 className="font-heading text-xl font-bold text-[#102B52]">
+            D. Staff (Teaching — Pre-Nursery to Class X)
+          </h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3 w-16">Sl No.</th>
+                  <th className="px-4 py-3 w-1/2">Information</th>
+                  <th className="px-4 py-3">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="px-4 py-3 font-medium">1</td>
+                  <td className="px-4 py-3 text-slate-700">Principal</td>
+                  <td className="px-4 py-3 font-medium">
+                    {disclosure.principal_name_qualification}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Total No. of Teachers
+                  </td>
+                  <td className="px-4 py-3">{disclosure.total_teachers}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2a</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Trained Graduate Teachers (TGT)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.tgt_count}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2b</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Primary Teachers (PRT)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.prt_count}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2c</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Pre-Primary / Nursery Trained Teachers (NTT)
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.ntt_preprimary_count}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Teachers–Section Ratio
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.teacher_section_ratio}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">4</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Details of Special Educator
+                  </td>
+                  <td className="px-4 py-3">{disclosure.special_educator}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Details of Counsellor and Wellness Teacher
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.counsellor_wellness_teacher}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">6</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Staff Qualification List (Name, Designation, Qualification)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.staff_qualification_pdf_url} />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* SECTION E */}
+        <section
+          id="section-e"
+          className="scroll-mt-36 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <h2 className="font-heading text-xl font-bold text-[#102B52]">
+            E. School Infrastructure
+          </h2>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs uppercase text-slate-500">
+                  <th className="px-4 py-3 w-16">Sl No.</th>
+                  <th className="px-4 py-3 w-1/2">Information</th>
+                  <th className="px-4 py-3">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                <tr>
+                  <td className="px-4 py-3 font-medium">1</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Total Campus Area of the School (in sq. mtr)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.campus_area_sqm}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">2</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    No. and Size of the Class Rooms (in sq. mtr)
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.classrooms_count_size}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    No. and Size of Laboratories including Computer Labs (in sq.
+                    mtr)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.labs_count_size}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">4</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Library Facility
+                  </td>
+                  <td className="px-4 py-3">{disclosure.library_details}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Internet Facility (Yes / No)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.internet_facility}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">6</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    No. of Girls Toilets
+                  </td>
+                  <td className="px-4 py-3">{disclosure.girls_toilets}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">7</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    No. of Boys Toilets
+                  </td>
+                  <td className="px-4 py-3">{disclosure.boys_toilets}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">8</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    No. of CWSN (Children with Special Needs) Toilets
+                  </td>
+                  <td className="px-4 py-3">{disclosure.cwsn_toilets}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">9</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Link of YouTube Video of the Inspection of School Covering
+                    the Infrastructure
+                  </td>
+                  <td className="px-4 py-3">
+                    {disclosure.inspection_youtube_url ? (
+                      <a
+                        href={disclosure.inspection_youtube_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5" />
+                        <span>Watch Inspection Video</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : (
+                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+                        Pending Upload
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
