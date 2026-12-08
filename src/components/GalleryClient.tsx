@@ -30,7 +30,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
       <div
         role="tablist"
         aria-label="Gallery categories"
-        className="flex flex-wrap gap-2"
+        className="inline-flex flex-wrap gap-2 rounded-2xl border-2 border-[#9E947E] bg-[#C9C0AE] p-2 shadow-inner"
       >
         {CATEGORIES.map((cat) => {
           const active = selectedCategory === cat.value;
@@ -41,10 +41,10 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedCategory(cat.value)}
-              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
+              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm transition-all duration-150 cursor-pointer ${
                 active
-                  ? "bg-[#102B52] text-white"
-                  : "border border-[#B3AA96] bg-[#E4DDD0] text-[#1E2A3A] hover:bg-[#D4CCB9]"
+                  ? "border-2 border-[#D9A441] bg-[#102B52] font-bold text-white shadow-md"
+                  : "border border-[#9E947E] bg-[#E4DDD0] font-semibold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9]"
               }`}
             >
               {cat.label}

@@ -155,7 +155,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
             <Link
               href="/mandatory-public-disclosure"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:px-3 sm:text-xs"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:px-3 sm:text-xs"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mandatory Public Disclosure</span>
@@ -196,9 +196,9 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150",
+                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-150",
                     active
-                      ? "bg-white/15 font-semibold text-[#F6D58E]"
+                      ? "border border-[#D9A441]/70 bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
                       : "text-slate-100 hover:bg-white/10 hover:text-white"
                   )}
                 >
@@ -210,7 +210,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="ml-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] active:scale-[0.98]"
+            className="ml-2 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
           >
             <span>Admissions</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -224,7 +224,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-[0.96] cursor-pointer"
+            className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm transition-[background-color,transform] duration-150 hover:bg-[#1D4F91] active:scale-[0.96] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -43,13 +43,22 @@ export function AccordionItem({
         className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-[#102B52] transition-colors duration-150 hover:text-[#1D4F91] sm:text-base cursor-pointer"
       >
         <span>{title}</span>
-        <ChevronDown
+        <span
           className={cn(
-            "h-4 w-4 shrink-0 text-[#2B384A] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
-            open && "rotate-180"
+            "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
+            open
+              ? "border-[#D9A441] bg-[#102B52] text-[#F6D58E] shadow-xs"
+              : "border-[#9E947E] bg-[#D4CCB9] text-[#102B52]"
           )}
           aria-hidden="true"
-        />
+        >
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              open && "rotate-180"
+            )}
+          />
+        </span>
       </button>
       {open && (
         <div className="pb-4 pt-1 text-sm leading-relaxed text-[#2B384A]">
