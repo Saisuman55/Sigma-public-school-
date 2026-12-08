@@ -108,28 +108,28 @@ export function Header({ settings }: { settings: SchoolSettings }) {
       </div>
 
       {/* Main Translucent Navbar */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center gap-3 rounded-lg">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <Link href="/" className="group flex min-w-0 items-center gap-3.5 rounded-xl">
           <SchoolLogo
             logoUrl={settings.logo_url}
             schoolName={settings.school_name}
-            size="md"
+            size="lg"
           />
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-lg font-bold leading-tight text-white sm:text-xl"
+              className="block truncate font-heading text-xl font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-2xl"
             >
               {settings.school_name}
             </span>
-            <span className="block truncate text-xs font-medium text-slate-300">
+            <span className="mt-0.5 block truncate text-xs font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
               Khordha, Odisha • Est. {settings.established_year}
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav + Admissions CTA */}
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-1.5 lg:flex">
           <nav aria-label="Main navigation" className="flex items-center gap-0.5">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
@@ -139,7 +139,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
+                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-colors duration-150",
                     active
                       ? "bg-white/15 font-semibold text-[#F6D58E]"
                       : "text-slate-100 hover:bg-white/10 hover:text-white"

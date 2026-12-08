@@ -22,16 +22,16 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
         <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
           <div className="flex flex-col gap-4 md:col-span-5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <SchoolLogo
                 logoUrl={settings.logo_url}
                 schoolName={settings.school_name}
-                size="md"
+                size="lg"
               />
               <div>
                 <h2
                   translate="no"
-                  className="font-heading text-lg font-bold text-white"
+                  className="font-heading text-xl font-extrabold tracking-tight text-white"
                 >
                   {settings.school_name}
                 </h2>
