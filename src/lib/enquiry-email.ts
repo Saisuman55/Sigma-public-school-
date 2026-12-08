@@ -23,9 +23,15 @@ function escapeHtml(input: string): string {
     .replaceAll("'", "&#39;");
 }
 
+const DEFAULT_ENQUIRY_ADMIN_EMAIL = "saisumansamantaray184@gmail.com";
+
 async function resolveAdminEmail(): Promise<string> {
   const envEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
   if (envEmail) return envEmail;
+
+  if (DEFAULT_ENQUIRY_ADMIN_EMAIL) {
+    return DEFAULT_ENQUIRY_ADMIN_EMAIL;
+  }
 
   try {
     const supabaseAdmin = createServiceRoleClient();
