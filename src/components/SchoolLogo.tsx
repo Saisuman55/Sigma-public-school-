@@ -12,15 +12,15 @@ export function SchoolLogo({
   size = "md",
 }: SchoolLogoProps) {
   const sizeClasses = {
-    sm: "h-11 w-11",
-    md: "h-14 w-14",
-    lg: "h-14 w-14 sm:h-16 sm:w-16",
+    sm: "h-12 w-12",
+    md: "h-16 w-16",
+    lg: "h-16 w-16 sm:h-20 sm:w-20",
   }[size];
 
   if (logoUrl && logoUrl.trim().length > 0) {
     return (
       <div
-        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-2xl bg-white p-0.5 border-2 border-[#D9A441] ring-2 ring-[#D9A441]/40 shadow-md overflow-hidden`}
+        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-2xl bg-white border-2 border-[#D9A441] ring-2 ring-[#D9A441]/40 shadow-md overflow-hidden`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
