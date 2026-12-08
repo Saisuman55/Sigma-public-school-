@@ -23,7 +23,7 @@ function escapeHtml(input: string): string {
     .replaceAll("'", "&#39;");
 }
 
-const DEFAULT_ENQUIRY_ADMIN_EMAIL = "saisumansamantaray184@gmail.com";
+const DEFAULT_ENQUIRY_ADMIN_EMAIL = "swaggersamantaray@gmail.com";
 
 async function resolveAdminEmail(): Promise<string> {
   const envEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
