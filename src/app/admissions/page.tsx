@@ -60,7 +60,7 @@ const FAQS = [
 
 export default function AdmissionsPage() {
   return (
-    <div className="bg-[#F3F0E8]">
+    <div className="bg-[#E8E2D5]">
       <PageBanner
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
@@ -68,7 +68,7 @@ export default function AdmissionsPage() {
       />
 
       {/* Process Band */}
-      <section className="border-b border-[#DBD5C9] bg-[#E8EDF4] py-14">
+      <section className="border-b border-[#C9C0AE] bg-[#DCE3EC] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Four-Step Admission Process
@@ -92,7 +92,7 @@ export default function AdmissionsPage() {
       </section>
 
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
-      <section className="bg-[#F3F0E8] py-14">
+      <section className="bg-[#E8E2D5] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-5">
@@ -103,19 +103,19 @@ export default function AdmissionsPage() {
                 </h2>
               </div>
               <ul className="mt-4 flex flex-col gap-3 text-sm text-[#3B495C]">
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-3.5">
                   <strong className="text-[#102B52]">Foundational:</strong>{" "}
                   Pre-Nursery, Nursery, LKG &amp; UKG
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-3.5">
                   <strong className="text-[#102B52]">Preparatory:</strong>{" "}
                   Classes I, II, III, IV &amp; V
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-3.5">
                   <strong className="text-[#102B52]">Middle:</strong> Classes
                   VI, VII &amp; VIII
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#E2DBCC] p-3.5">
                   <strong className="text-[#102B52]">Secondary:</strong> Classes
                   IX &amp; X
                 </li>

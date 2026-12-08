@@ -31,7 +31,7 @@ export default async function AcademicsPage() {
     disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
 
   return (
-    <div className="bg-[#F3F0E8]">
+    <div className="bg-[#E8E2D5]">
       <PageBanner
         title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
@@ -113,7 +113,7 @@ export default async function AcademicsPage() {
           </Card>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6">
           <div>
             <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
               Admissions Open for Pre-Nursery to Class X

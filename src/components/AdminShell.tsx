@@ -37,8 +37,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F0E8] flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#DBD5C9] bg-[#102B52] text-white">
+    <div className="min-h-screen bg-[#E8E2D5] flex flex-col md:flex-row">
+      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#C9C0AE] bg-[#102B52] text-white">
         <div className="p-5 border-b border-white/15">
           <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
             Website CMS

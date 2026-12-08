@@ -103,7 +103,7 @@ const SAFETY_FEATURES = [
 
 export default function FacilitiesPage() {
   return (
-    <div className="bg-[#F3F0E8]">
+    <div className="bg-[#E8E2D5]">
       <PageBanner
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
@@ -117,10 +117,10 @@ export default function FacilitiesPage() {
             return (
               <div
                 key={item.title}
-                className="overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-colors hover:border-[#1D4F91]/50"
+                className="overflow-hidden rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] shadow-xs transition-colors hover:border-[#1D4F91]/50"
               >
                 {item.image && (
-                  <div className="relative aspect-16/9 overflow-hidden bg-[#EFECE4]">
+                  <div className="relative aspect-16/9 overflow-hidden bg-[#E2DBCC]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -145,7 +145,7 @@ export default function FacilitiesPage() {
                   <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
                     {item.description}
                   </p>
-                  <ul className="mt-4 space-y-2 border-t border-[#DBD5C9] pt-4 text-sm text-[#3B495C]">
+                  <ul className="mt-4 space-y-2 border-t border-[#C9C0AE] pt-4 text-sm text-[#3B495C]">
                     {item.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <span
@@ -162,7 +162,7 @@ export default function FacilitiesPage() {
           })}
         </section>
 
-        <section className="rounded-2xl border border-[#DBD5C9] bg-[#E8EDF4] p-6 sm:p-8">
+        <section className="rounded-2xl border border-[#C9C0AE] bg-[#DCE3EC] p-6 sm:p-8">
           <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Campus Safety &amp; Student Well-being
           </h2>
@@ -176,7 +176,7 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4"
+                  className="rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] p-4"
                 >
                   <Icon className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
                   <h3 className="mt-3 font-heading text-sm font-bold text-[#1E2A3A]">

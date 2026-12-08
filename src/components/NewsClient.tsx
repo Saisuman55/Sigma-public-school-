@@ -31,7 +31,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
             className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
               filter === tab.value
                 ? "bg-[#102B52] text-white"
-                : "border border-[#DBD5C9] bg-[#FAF8F4] text-[#1E2A3A] hover:bg-[#EFECE4]"
+                : "border border-[#C9C0AE] bg-[#F2EDE2] text-[#1E2A3A] hover:bg-[#E2DBCC]"
             }`}
           >
             {tab.label}
@@ -44,7 +44,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs"
+              className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 shadow-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +97,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#C9C2B4] bg-[#FAF8F4] p-10 text-center text-sm text-[#3B495C]">
+        <div className="rounded-2xl border border-dashed border-[#B5AB96] bg-[#F2EDE2] p-10 text-center text-sm text-[#3B495C]">
           No notices or events found in this category.
         </div>
       )}

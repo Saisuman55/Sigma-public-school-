@@ -54,8 +54,8 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F0E8] flex flex-col justify-center px-4 py-12">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-8 shadow-sm">
+    <div className="min-h-screen bg-[#E8E2D5] flex flex-col justify-center px-4 py-12">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-8 shadow-sm">
         <div className="flex items-center gap-2.5 text-[#102B52]">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
             <Lock className="h-5 w-5" />
@@ -99,7 +99,7 @@ function LoginForm() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A]"
+              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3.5 py-2.5 text-sm text-[#1E2A3A]"
               placeholder="admin@sigmapublicschool.edu.in"
             />
           </div>
@@ -119,7 +119,7 @@ function LoginForm() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A]"
+              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3.5 py-2.5 text-sm text-[#1E2A3A]"
             />
           </div>
 
@@ -170,7 +170,7 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F3F0E8]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#E8E2D5]" />}>
       <LoginForm />
     </Suspense>
   );

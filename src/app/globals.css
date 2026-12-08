@@ -6,11 +6,11 @@
   --color-blue-700: #1D4F91;
   --color-gold-500: #D9A441;
   --color-gold-600: #B8862D;
-  --color-surface: #F3F0E8;
-  --color-paper: #FAF8F4;
-  --color-tint: #EFECE4;
-  --color-slate-band: #E8EDF4;
-  --color-stone-border: #DBD5C9;
+  --color-surface: #E8E2D5;
+  --color-paper: #F2EDE2;
+  --color-tint: #E2DBCC;
+  --color-slate-band: #DCE3EC;
+  --color-stone-border: #C9C0AE;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,13 +24,13 @@
   html {
     scroll-behavior: smooth;
     color: #1E2A3A;
-    background-color: #F3F0E8;
+    background-color: #E8E2D5;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
     background-color: #102B52;
-    color: #FAF8F4;
+    color: #F2EDE2;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -41,7 +41,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F3F0E8;
+    background-color: #E8E2D5;
     color: #3B495C;
     caret-color: #102B52;
     -webkit-font-smoothing: antialiased;

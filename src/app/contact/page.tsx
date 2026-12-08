@@ -27,7 +27,7 @@ export default async function ContactPage() {
     : "";
 
   return (
-    <div className="bg-[#F3F0E8]">
+    <div className="bg-[#E8E2D5]">
       <PageBanner
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
@@ -38,7 +38,7 @@ export default async function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-5 rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6">
+            <div className="space-y-5 rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
@@ -149,7 +149,7 @@ export default async function ContactPage() {
 
           {/* Map Embed */}
           <div className="lg:col-span-7">
-            <div className="h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-4 shadow-xs">
+            <div className="h-full rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-4 shadow-xs">
               {settings.google_maps_embed_url ? (
                 <iframe
                   src={settings.google_maps_embed_url}
@@ -159,7 +159,7 @@ export default async function ContactPage() {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-[#C9C2B4] bg-[#EFECE4] p-8 text-center">
+                <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-[#B5AB96] bg-[#E2DBCC] p-8 text-center">
                   <MapPin
                     className="h-10 w-10 text-[#102B52]/50"
                     aria-hidden="true"

@@ -181,7 +181,7 @@ export function AdminNoticesClient({
           className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
             feedbackError
               ? "border-red-200 bg-red-50 text-red-700"
-              : "border-[#DBD5C9] bg-[#FAF8F4] text-[#1D4F91]"
+              : "border-[#C9C0AE] bg-[#F2EDE2] text-[#1D4F91]"
           }`}
         >
           {feedback}
@@ -192,7 +192,7 @@ export function AdminNoticesClient({
       <section className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={createNotice}
-          className="lg:col-span-5 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-4 h-fit"
+          className="lg:col-span-5 rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 space-y-4 h-fit"
         >
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             Add Notice / Event
@@ -206,7 +206,7 @@ export function AdminNoticesClient({
               required
               value={nTitle}
               onChange={(e) => setNTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div>
@@ -219,7 +219,7 @@ export function AdminNoticesClient({
               rows={3}
               value={nSummary}
               onChange={(e) => setNSummary(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -231,7 +231,7 @@ export function AdminNoticesClient({
                 id="n-type"
                 value={nType}
                 onChange={(e) => setNType(e.target.value as NoticeType)}
-                className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
               >
                 <option value="NOTICE">NOTICE</option>
                 <option value="EVENT">EVENT</option>
@@ -246,7 +246,7 @@ export function AdminNoticesClient({
                 type="date"
                 value={nDate}
                 onChange={(e) => setNDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
               />
             </div>
           </div>
@@ -260,7 +260,7 @@ export function AdminNoticesClient({
               value={nPdf}
               onChange={(e) => setNPdf(e.target.value)}
               placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export function AdminNoticesClient({
           {notices.map((item) => (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-4 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4"
+              className="flex items-start justify-between gap-4 rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] p-4"
             >
               <div>
                 <div className="flex items-center gap-2 text-[11px] font-bold uppercase">
@@ -315,7 +315,7 @@ export function AdminNoticesClient({
                   type="button"
                   onClick={() => toggleNoticePublish(item)}
                   aria-label={item.is_published ? "Unpublish" : "Publish"}
-                  className="rounded-lg border border-[#DBD5C9] p-2 text-[#4A586E] hover:bg-[#EFECE4]"
+                  className="rounded-lg border border-[#C9C0AE] p-2 text-[#4A586E] hover:bg-[#E2DBCC]"
                 >
                   {item.is_published ? (
                     <Eye className="h-4 w-4" />
@@ -338,10 +338,10 @@ export function AdminNoticesClient({
       </section>
 
       {/* Gallery Management Section */}
-      <section className="grid gap-6 lg:grid-cols-12 border-t border-[#DBD5C9] pt-8">
+      <section className="grid gap-6 lg:grid-cols-12 border-t border-[#C9C0AE] pt-8">
         <form
           onSubmit={createGalleryItem}
-          className="lg:col-span-5 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-4 h-fit"
+          className="lg:col-span-5 rounded-xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 space-y-4 h-fit"
         >
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             Add Campus Gallery Photo
@@ -355,7 +355,7 @@ export function AdminNoticesClient({
               required
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div>
@@ -366,7 +366,7 @@ export function AdminNoticesClient({
               id="g-cat"
               value={gCategory}
               onChange={(e) => setGCategory(e.target.value as GalleryCategory)}
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             >
               <option value="CAMPUS">CAMPUS</option>
               <option value="ACADEMICS">ACADEMICS</option>
@@ -386,9 +386,9 @@ export function AdminNoticesClient({
                 value={gImageUrl}
                 onChange={(e) => setGImageUrl(e.target.value)}
                 placeholder="https://... or /school-assets/..."
-                className="w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
               />
-              <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#C9C2B4] bg-[#EFECE4] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#E3EAF3]">
+              <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#B5AB96] bg-[#E2DBCC] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#D5DFEC]">
                 {uploadingImage ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -421,7 +421,7 @@ export function AdminNoticesClient({
               id="g-cap"
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 w-full rounded-xl border border-[#B5AB96] bg-[#F2EDE2] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <button
@@ -437,9 +437,9 @@ export function AdminNoticesClient({
           {gallery.map((item) => (
             <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-[#DBD5C9] bg-[#FAF8F4]"
+              className="overflow-hidden rounded-xl border border-[#C9C0AE] bg-[#F2EDE2]"
             >
-              <div className="aspect-4/3 bg-[#EFECE4]">
+              <div className="aspect-4/3 bg-[#E2DBCC]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image_url}

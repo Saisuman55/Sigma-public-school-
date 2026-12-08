@@ -25,7 +25,7 @@ export default async function AboutPage() {
   const settings = await getSchoolSettings();
 
   return (
-    <div className="bg-[#F3F0E8]">
+    <div className="bg-[#E8E2D5]">
       <PageBanner
         title={`About ${settings.school_name}`}
         breadcrumb="About Us"
@@ -34,7 +34,7 @@ export default async function AboutPage() {
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {/* School History */}
-        <section className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 sm:p-8">
+        <section className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 sm:p-8">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
             <History className="h-4 w-4" aria-hidden="true" />
             <span>Our Heritage (Est. 1994)</span>
@@ -49,7 +49,7 @@ export default async function AboutPage() {
 
         {/* Vision & Mission */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs sm:p-7">
+          <div className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 shadow-xs sm:p-7">
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
               <Eye className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -61,7 +61,7 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs sm:p-7">
+          <div className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 shadow-xs sm:p-7">
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
               <Target className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -75,10 +75,10 @@ export default async function AboutPage() {
         </section>
 
         {/* Principal's Message with Portrait Slot */}
-        <section className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs sm:p-8">
+        <section className="rounded-2xl border border-[#C9C0AE] bg-[#F2EDE2] p-6 shadow-xs sm:p-8">
           <div className="grid gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-4">
-              <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#DBD5C9] bg-[#E8EDF4]">
+              <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#C9C0AE] bg-[#DCE3EC]">
                 {settings.principal_photo_url ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -126,7 +126,7 @@ export default async function AboutPage() {
 
         {/* Philosophy, Management & Methodology */}
         <section className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-[#DDD7CA] bg-[#EFECE4] p-6">
+          <div className="rounded-2xl border border-[#DDD7CA] bg-[#E2DBCC] p-6">
             <Compass className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Educational Philosophy
@@ -136,7 +136,7 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DDD7CA] bg-[#EFECE4] p-6">
+          <div className="rounded-2xl border border-[#DDD7CA] bg-[#E2DBCC] p-6">
             <HeartHandshake
               className="h-5 w-5 text-[#1D4F91]"
               aria-hidden="true"
@@ -149,7 +149,7 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DDD7CA] bg-[#EFECE4] p-6">
+          <div className="rounded-2xl border border-[#DDD7CA] bg-[#E2DBCC] p-6">
             <BookOpenCheck
               className="h-5 w-5 text-[#1D4F91]"
               aria-hidden="true"
