@@ -88,7 +88,15 @@ export default function AdmissionsPage() {
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
         subtitle="Enquire for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X) admissions in Khordha."
-      />
+      >
+        <a
+          href="#enquiry-form"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-all hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
+        >
+          <span>Open Online Enquiry Form</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
+      </PageBanner>
 
       {/* Process Band */}
       <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-14">
@@ -98,16 +106,27 @@ export default function AdmissionsPage() {
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((item) => (
-              <Card key={item.step} className="p-5">
-                <Badge variant="navy" className="tabular-nums">
-                  {item.step}
-                </Badge>
-                <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#2B384A]">
-                  {item.desc}
-                </p>
+              <Card key={item.step} className="flex flex-col justify-between p-5">
+                <div>
+                  <Badge variant="navy" className="tabular-nums">
+                    {item.step}
+                  </Badge>
+                  <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#2B384A]">
+                    {item.desc}
+                  </p>
+                </div>
+                {item.step === "Step 01" && (
+                  <a
+                    href="#enquiry-form"
+                    className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
+                  >
+                    <span>Online Enquiry</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
               </Card>
             ))}
           </div>
@@ -226,7 +245,7 @@ export default function AdmissionsPage() {
             </div>
           </div>
 
-          <Card id="enquiry-form" className="p-6 sm:p-8">
+          <Card id="enquiry-form" className="scroll-mt-36 p-6 sm:p-8">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
               <FileText className="h-4 w-4" aria-hidden="true" />
               <span>Online Enquiry Form</span>
