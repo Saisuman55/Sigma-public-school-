@@ -63,6 +63,17 @@ const ILLUSTRATED_FACILITIES = [
 
 const CAMPUS_SERVICE_FACILITIES = [
   {
+    title: "Smart Classes & Digital Learning",
+    icon: Laptop,
+    description:
+      "Interactive audio-visual Smart Classes that simplify concepts, build visual understanding, and support joyful NCERT/CBSE learning.",
+    points: [
+      "Audio-visual modules supporting Science, Mathematics, English & Social Science",
+      "Concept reinforcement alongside Teaching Learning Materials (TLM)",
+      "Engaging classroom demonstrations from Foundational to Secondary classes",
+    ],
+  },
+  {
     title: "School Transport (Bus & Van)",
     icon: Bus,
     description:
@@ -173,7 +184,7 @@ export default function FacilitiesPage() {
             })}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {CAMPUS_SERVICE_FACILITIES.map((item) => {
               const Icon = item.icon;
               return (

@@ -102,8 +102,8 @@ const WHY_CHOOSE_ITEMS = [
 
 const FACILITY_PILLARS = [
   {
-    title: "Ventilated Classrooms",
-    desc: "Age-appropriate, sunlit rooms designed for focused learning from Pre-Nursery to Class X.",
+    title: "Smart Classes",
+    desc: "Audio-visual Smart Classrooms and sunlit, ventilated rooms from Pre-Nursery to Class X.",
     icon: Building2,
   },
   {
