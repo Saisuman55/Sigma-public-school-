@@ -82,7 +82,7 @@ export function Dialog({
       )}
     >
       <div className="flex max-h-[90dvh] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-center justify-between border-b border-[#B3AA96] px-5 py-3.5">
+        <div className="flex items-center justify-between gap-3 border-b border-[#B3AA96] px-4 py-3.5 sm:px-5">
           <div>
             <h2
               id="ui-dialog-title"
@@ -98,7 +98,7 @@ export function Dialog({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close dialog"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-[#B3AA96] text-[#102B52] transition-colors duration-150 hover:bg-[#D4CCB9] cursor-pointer"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#B3AA96] text-[#102B52] transition-colors duration-150 hover:bg-[#D4CCB9] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

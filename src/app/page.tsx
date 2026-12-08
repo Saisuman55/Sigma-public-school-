@@ -19,6 +19,7 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { AdmissionPopup } from "@/components/AdmissionPopup";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -159,6 +160,10 @@ export default async function HomePage() {
 
   return (
     <div>
+      <AdmissionPopup
+        phone={settings.phone}
+        whatsappNumber={settings.whatsapp_number}
+      />
       {/* 1. Asymmetric Split Hero (Royal Navy #102B52) */}
       <section className="relative overflow-hidden bg-[#102B52] text-white">
         <div
