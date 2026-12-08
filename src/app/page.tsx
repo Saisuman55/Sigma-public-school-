@@ -222,7 +222,7 @@ export default async function HomePage() {
             {/* Right Column: School At-a-Glance Card */}
             <div
               className="lg:col-span-5 animate-fade-up"
-              style={{ animationDelay: "90ms" }}
+              style={{ animationDelay: "180ms" }}
             >
               <div className="rounded-2xl border border-white/15 bg-[#16345E]/90 p-6 shadow-xl sm:p-7">
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
@@ -321,7 +321,7 @@ export default async function HomePage() {
             {WHY_CHOOSE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Reveal key={item.title} delayMs={(idx % 3) * 60}>
+                <Reveal key={item.title} delayMs={(idx % 3) * 110}>
                   <Card className="h-full p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/70 hover:shadow-sm">
                     <div className="inline-flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/50 bg-[#102B52] text-[#F4D08A] shadow-xs">
                       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -366,7 +366,7 @@ export default async function HomePage() {
             {NEP_STAGES.map((stage, idx) => {
               const Icon = stage.icon;
               return (
-                <Reveal key={stage.stage} delayMs={idx * 60}>
+                <Reveal key={stage.stage} delayMs={idx * 110}>
                   <Card className="h-full overflow-hidden shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 hover:shadow-sm">
                     <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
                     <div className="p-6">

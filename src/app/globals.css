@@ -85,14 +85,14 @@ dialog:modal {
   opacity: 1;
   transform: scale(1) translate3d(0, 0, 0);
   transition:
-    opacity 200ms var(--ease-out-expo),
-    transform 220ms var(--ease-out-expo);
+    opacity 420ms var(--ease-out-expo),
+    transform 460ms var(--ease-out-expo);
 }
 
 @starting-style {
   dialog:modal {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 8px, 0);
+    transform: scale(0.96) translate3d(0, 10px, 0);
   }
 }
 
@@ -100,8 +100,8 @@ dialog[data-sheet-dialog]:modal {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 220ms var(--ease-drawer),
-    transform 280ms var(--ease-drawer);
+    opacity 420ms var(--ease-drawer),
+    transform 520ms var(--ease-drawer);
 }
 
 @starting-style {
@@ -117,7 +117,7 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 1;
-  transition: opacity 200ms var(--ease-out-expo);
+  transition: opacity 420ms var(--ease-out-expo);
 }
 
 @starting-style {
@@ -129,7 +129,7 @@ dialog::backdrop {
 @keyframes sps-fade-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
@@ -140,7 +140,7 @@ dialog::backdrop {
 @keyframes sps-tab-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 5px, 0);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -149,11 +149,11 @@ dialog::backdrop {
 }
 
 .animate-fade-up {
-  animation: sps-fade-up 380ms var(--ease-out-expo) both;
+  animation: sps-fade-up 720ms var(--ease-out-expo) both;
 }
 
 .animate-tab-enter {
-  animation: sps-tab-enter 180ms var(--ease-out-expo) both;
+  animation: sps-tab-enter 380ms var(--ease-out-expo) both;
 }
 
 /* Form control baseline sizing — prevent iOS Safari auto-zoom (<16px) */
