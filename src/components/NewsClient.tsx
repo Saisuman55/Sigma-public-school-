@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bell, Calendar, ExternalLink } from "lucide-react";
+import { isSafeLinkUrl } from "@/lib/utils";
 import type { NoticeEvent, NoticeType } from "@/lib/types";
 
 export function NewsClient({ items }: { items: NoticeEvent[] }) {
@@ -51,8 +52,8 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
                   <span
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold uppercase ${
                       item.type === "EVENT"
-                        ? "bg-blue-50 text-[#1D4F91]"
-                        : "bg-slate-100 text-[#102B52]"
+                        ? "bg-[#C9D3E0] text-[#102B52]"
+                        : "bg-[#D4CCB9] text-[#102B52]"
                     }`}
                   >
                     <Bell className="h-3 w-3" aria-hidden="true" />
@@ -80,10 +81,10 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
                 {item.summary}
               </p>
 
-              {item.pdf_url && (
+              {isSafeLinkUrl(item.pdf_url) && (
                 <div className="mt-4">
                   <a
-                    href={item.pdf_url}
+                    href={item.pdf_url.trim()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"

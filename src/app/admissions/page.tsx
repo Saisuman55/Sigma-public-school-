@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
-import { CheckCircle2, FileText, HelpCircle, School } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  FileText,
+  HelpCircle,
+  School,
+} from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { PageBanner } from "@/components/PageBanner";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
@@ -37,16 +47,25 @@ const STEPS = [
 
 const DOCUMENTS = [
   "Birth Certificate (issued by Municipal Corporation / Competent Authority)",
-  "Transfer Certificate (TC) from previous school (for Class II and above)",
+  "Aadhaar Card (ward, father, and mother / guardian for verification)",
+  "Transfer Certificate (TC) from previous school (where applicable)",
   "Previous Class Progress Report / Mark Sheet (where applicable)",
-  "Passport-size photographs of the student and parents/guardians",
-  "Aadhaar Card / Address Proof of Parent/Guardian (for verification)",
+  "Passport-size photographs of the student, parents/guardians, and a Family Photo",
+  "Completed Admission Application Form (available at School Office)",
 ];
 
 const FAQS = [
   {
+    q: "What are the age eligibility criteria and Readiness Test?",
+    a: "Age eligibility is reckoned as on 1st April of the admission year: 3+ years for Nursery, 4+ years for LKG, and 5+ years for UKG / Std-I. Admission includes a Readiness Test / child-friendly interaction at the Khordha campus.",
+  },
+  {
     q: "Which classes are offered at Sigma Public School?",
     a: "Sigma Public School offers classes strictly from Pre-Nursery to Class X (Foundational: Pre-Nursery–UKG; Preparatory: Classes I–V; Middle: Classes VI–VIII; Secondary: Classes IX–X).",
+  },
+  {
+    q: "What are the school timings and where can I view the Fee Structure?",
+    a: "School hours run from 8:00 AM – 5:00 PM (divided into two shifts; confirm your child's class shift with the School Office). Fee Structure details are published under Section C of Mandatory Public Disclosure.",
   },
   {
     q: "Is any admission fee or registration payment collected online?",
@@ -120,6 +139,23 @@ export default function AdmissionsPage() {
                   IX &amp; X
                 </li>
               </ul>
+
+              <div className="mt-5 rounded-xl border border-[#B3AA96] bg-[#D4CCB9] p-4">
+                <div className="flex items-center gap-2 text-[#102B52]">
+                  <CalendarCheck
+                    className="h-4 w-4 text-[#9A6E1B]"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-heading text-sm font-bold">
+                    Age Eligibility &amp; Interaction (as on 1st April)
+                  </h3>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#2B384A]">
+                  <strong>3+</strong> Nursery • <strong>4+</strong> LKG •{" "}
+                  <strong>5+</strong> UKG / Std-I, followed by a Readiness Test
+                  and parent-child interaction at the campus.
+                </p>
+              </div>
             </Card>
 
             <div className="space-y-4 lg:col-span-7">
@@ -134,7 +170,7 @@ export default function AdmissionsPage() {
                   title="Required Documents at Admission Verification"
                   defaultOpen
                 >
-                  <ul className="flex flex-col gap-2.5 text-sm text-slate-700">
+                  <ul className="flex flex-col gap-2.5 text-sm text-[#2B384A]">
                     {DOCUMENTS.map((doc) => (
                       <li key={doc} className="flex items-start gap-2.5">
                         <CheckCircle2
@@ -152,6 +188,37 @@ export default function AdmissionsPage() {
                   </AccordionItem>
                 ))}
               </Accordion>
+
+              <Card className="p-5">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#102B52]">
+                      <Clock
+                        className="h-4 w-4 text-[#9A6E1B]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        School Timings: 8:00 AM – 5:00 PM (Two Shifts)
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#2B384A]">
+                      Confirm your child&apos;s shift with the School Office and
+                      review our published Fee Structure under Section C.
+                    </p>
+                  </div>
+                  <Link
+                    href="/mandatory-public-disclosure#section-c"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                  >
+                    <FileCheck2
+                      className="h-4 w-4 text-[#D9A441]"
+                      aria-hidden="true"
+                    />
+                    <span>View Fee Structure</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </Card>
             </div>
           </div>
 
@@ -166,7 +233,7 @@ export default function AdmissionsPage() {
             >
               Submit Admission Enquiry
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-[#2B384A]">
               Fields marked with <span className="text-red-600">*</span> are
               required. No fee or payment is collected on this website.
             </p>

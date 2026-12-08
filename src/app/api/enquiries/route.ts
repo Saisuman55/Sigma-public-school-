@@ -28,19 +28,14 @@ function generateReferenceNumber(): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "unknown";
+    const body = await request.json();
 
-    if (isRateLimited(ip)) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
-        { error: "Too many enquiries submitted. Please try again in a few minutes." },
-        { status: 429 }
+        { error: "Invalid request payload." },
+        { status: 400 }
       );
     }
-
-    const body = await request.json();
 
     // Honeypot check
     if (typeof body.website_url === "string" && body.website_url.trim() !== "") {
@@ -64,6 +59,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (parentName.length > 120) {
+      return NextResponse.json(
+        { error: "Parent or guardian full name must be 120 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
     if (!/^[6-9]\d{9}$/.test(mobile)) {
       return NextResponse.json(
         { error: "Please provide a valid 10-digit Indian mobile number." },
@@ -71,16 +73,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (studentName.length < 2) {
       return NextResponse.json(
-        { error: "Please provide a valid email address." },
+        { error: "Prospective student full name is required." },
         { status: 400 }
       );
     }
 
-    if (studentName.length < 2) {
+    if (studentName.length > 120) {
       return NextResponse.json(
-        { error: "Prospective student full name is required." },
+        { error: "Prospective student full name must be 120 characters or fewer." },
         { status: 400 }
       );
     }
@@ -99,10 +101,57 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (email.length > 160) {
+      return NextResponse.json(
+        { error: "Email address must be 160 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
+    if (callbackMethod === "Email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address for Email callback." },
+        { status: 400 }
+      );
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: "Please provide a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    if (callbackTime.length > 80) {
+      return NextResponse.json(
+        { error: "Preferred callback time must be 80 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
+    if (message.length > 1000) {
+      return NextResponse.json(
+        { error: "Message must be 1000 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
     if (!dpdpConsent) {
       return NextResponse.json(
         { error: "DPDP Privacy Consent is required to submit this enquiry." },
         { status: 400 }
+      );
+    }
+
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Too many enquiries submitted. Please try again in a few minutes." },
+        { status: 429 }
       );
     }
 

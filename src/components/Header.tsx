@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import type { SchoolSettings } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, isPlaceholderValue, isSafeLinkUrl } from "@/lib/utils";
 import { SchoolLogo } from "./SchoolLogo";
 
 const NAV_LINKS = [
@@ -29,10 +29,13 @@ const NAV_LINKS = [
 export function Header({ settings }: { settings: SchoolSettings }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   const isAdminRoute = pathname.startsWith("/admin");
 
-  const whatsappDigits = settings.whatsapp_number.replace(/\D/g, "");
+  const whatsappDigits = isPlaceholderValue(settings.whatsapp_number)
+    ? ""
+    : settings.whatsapp_number.replace(/\D/g, "");
   const whatsappUrl = whatsappDigits
     ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
     : "";
@@ -41,28 +44,82 @@ export function Header({ settings }: { settings: SchoolSettings }) {
     { label: "Parent Portal", url: settings.external_erp_parent_url },
     { label: "Student Portal", url: settings.external_erp_student_url },
     { label: "Staff Portal", url: settings.external_erp_staff_url },
-  ].filter((item) => item.url && item.url.trim().length > 0);
+  ].filter((item) => isSafeLinkUrl(item.url));
 
   useEffect(() => {
     setDrawerOpen(false);
   }, [pathname]);
+
+  useLayoutEffect(() => {
+    if (isAdminRoute) return;
+    const header = headerRef.current;
+    if (!header) return;
+
+    let hasAlignedHash = false;
+
+    const syncHeaderHeight = () => {
+      const height = header.getBoundingClientRect().height;
+      if (height > 0) {
+        document.documentElement.style.setProperty(
+          "--site-header-height",
+          `${Math.ceil(height)}px`
+        );
+      }
+
+      if (!hasAlignedHash) {
+        hasAlignedHash = true;
+        const rawHash = window.location.hash;
+        if (rawHash && rawHash.length > 1) {
+          try {
+            const targetId = decodeURIComponent(rawHash.slice(1));
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: "instant" });
+            }
+          } catch {
+            // Ignore malformed hash fragments
+          }
+        }
+      }
+    };
+
+    syncHeaderHeight();
+
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        syncHeaderHeight();
+      });
+      observer.observe(header);
+    }
+
+    return () => {
+      observer?.disconnect();
+      document.documentElement.style.removeProperty("--site-header-height");
+    };
+  }, [isAdminRoute, pathname]);
 
   if (isAdminRoute) {
     return null;
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#0B1F3D] bg-[#16345E]/95 text-white backdrop-blur-md">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 w-full border-b border-[#0B1F3D] bg-[#16345E]/95 text-white backdrop-blur-md"
+    >
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
-          <p className="min-w-0 text-xs font-medium text-slate-200">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1 sm:px-6 sm:py-1.5 lg:px-8">
+          <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-200 sm:text-xs">
             <span>{settings.location_label}</span>
-            <span className="mx-1.5 text-[#D9A441]" aria-hidden="true">
+            <span className="hidden text-[#D9A441] sm:inline" aria-hidden="true">
               •
             </span>
-            <span>Est. {settings.established_year}</span>
-            <span className="mx-1.5 text-[#D9A441]" aria-hidden="true">
+            <span className="hidden sm:inline">
+              Est. {settings.established_year}
+            </span>
+            <span className="text-[#D9A441]" aria-hidden="true">
               •
             </span>
             <span className="font-semibold text-white">
@@ -70,14 +127,14 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             </span>
           </p>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {externalErpLinks.map((erp) => (
               <a
                 key={erp.label}
                 href={erp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors duration-150 hover:bg-white/10"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-medium text-slate-100 transition-colors duration-150 hover:bg-white/10 sm:text-xs"
               >
                 <span>{erp.label}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -89,7 +146,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition-colors duration-150 hover:bg-emerald-600"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-600 sm:text-xs"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
@@ -98,7 +155,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
             <Link
               href="/mandatory-public-disclosure"
-              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md bg-[#D9A441] px-3 py-1 text-xs font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:px-3 sm:text-xs"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mandatory Public Disclosure</span>
@@ -217,7 +274,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             }
           )}
 
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-4">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
             <Link
               href="/mandatory-public-disclosure"
               className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"

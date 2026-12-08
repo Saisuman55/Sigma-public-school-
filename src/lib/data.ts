@@ -7,6 +7,7 @@ import {
   FALLBACK_SCHOOL_SETTINGS,
 } from "./fallback-data";
 import type {
+  DisclosureDocumentRow,
   DisclosureInfo,
   GalleryItem,
   NoticeEvent,
@@ -56,12 +57,36 @@ export const getDisclosureInfo = cache(async (): Promise<DisclosureInfo> => {
       .maybeSingle();
 
     if (error || !data) return FALLBACK_DISCLOSURE_INFO;
+
+    const fallbackByKey = new Map(
+      FALLBACK_DISCLOSURE_INFO.section_b_documents.map((doc) => [doc.key, doc])
+    );
+
+    const sectionBDocuments: DisclosureDocumentRow[] =
+      Array.isArray(data.section_b_documents) &&
+      data.section_b_documents.length > 0
+        ? data.section_b_documents.map((doc: DisclosureDocumentRow) => {
+            const fallbackDoc = doc?.key
+              ? fallbackByKey.get(doc.key)
+              : undefined;
+            const authority =
+              typeof doc?.issuing_authority === "string" &&
+              doc.issuing_authority.trim() !== ""
+                ? doc.issuing_authority
+                : fallbackDoc?.issuing_authority;
+
+            return {
+              ...fallbackDoc,
+              ...doc,
+              issuing_authority: authority,
+            };
+          })
+        : FALLBACK_DISCLOSURE_INFO.section_b_documents;
+
     return {
       ...FALLBACK_DISCLOSURE_INFO,
       ...data,
-      section_b_documents: Array.isArray(data.section_b_documents)
-        ? data.section_b_documents
-        : FALLBACK_DISCLOSURE_INFO.section_b_documents,
+      section_b_documents: sectionBDocuments,
       class_x_results: Array.isArray(data.class_x_results)
         ? data.class_x_results
         : FALLBACK_DISCLOSURE_INFO.class_x_results,
@@ -104,10 +129,14 @@ export const getPublishedNotices = cache(
 
 export const getPublishedGallery = cache(
   async (limit?: number): Promise<GalleryItem[]> => {
+    const fallback = limit
+      ? FALLBACK_GALLERY.slice(0, limit)
+      : FALLBACK_GALLERY;
+
     try {
       const supabase = createPublicSupabaseClient();
       if (!supabase) {
-        return limit ? FALLBACK_GALLERY.slice(0, limit) : FALLBACK_GALLERY;
+        return fallback;
       }
 
       let query = supabase
@@ -121,10 +150,14 @@ export const getPublishedGallery = cache(
       }
 
       const { data, error } = await query;
-      if (error || !data) return FALLBACK_GALLERY;
-      return data as GalleryItem[];
+      if (error || !data || data.length === 0) {
+        return fallback;
+      }
+
+      const items = data as GalleryItem[];
+      return limit ? items.slice(0, limit) : items;
     } catch {
-      return FALLBACK_GALLERY;
+      return fallback;
     }
   }
 );

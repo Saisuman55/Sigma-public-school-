@@ -42,7 +42,6 @@ export function AdmissionEnquiryForm() {
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
-  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
@@ -68,7 +67,8 @@ export function AdmissionEnquiryForm() {
 
   const validateField = (
     field: keyof FormErrors,
-    value: unknown
+    value: unknown,
+    method: CallbackMethod = callbackMethod
   ): string | undefined => {
     switch (field) {
       case "parentName":
@@ -85,10 +85,17 @@ export function AdmissionEnquiryForm() {
         return undefined;
       }
       case "email": {
-        if (typeof value === "string" && value.trim().length > 0) {
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-            return "Enter a valid email address or leave this field blank.";
-          }
+        const trimmed = typeof value === "string" ? value.trim() : "";
+        if (method === "Email" && !trimmed) {
+          return "Enter a valid email address for Email callback.";
+        }
+        if (
+          trimmed.length > 0 &&
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+        ) {
+          return method === "Email"
+            ? "Enter a valid email address for Email callback."
+            : "Enter a valid email address or leave this field blank.";
         }
         return undefined;
       }
@@ -114,7 +121,6 @@ export function AdmissionEnquiryForm() {
   };
 
   const handleBlur = (field: keyof FormErrors, value: unknown) => {
-    setTouched((prev) => ({ ...prev, [field]: true }));
     const err = validateField(field, value);
     setErrors((prev) => ({ ...prev, [field]: err }));
   };
@@ -132,7 +138,7 @@ export function AdmissionEnquiryForm() {
     const nextErrors: FormErrors = {
       parentName: validateField("parentName", parentName),
       mobile: validateField("mobile", mobile),
-      email: validateField("email", email),
+      email: validateField("email", email, callbackMethod),
       studentName: validateField("studentName", studentName),
       interestedClass: validateField("interestedClass", interestedClass),
       dpdpConsent: validateField("dpdpConsent", dpdpConsent),
@@ -186,11 +192,22 @@ export function AdmissionEnquiryForm() {
         }),
       });
 
-      const data = await res.json();
+      let data: { error?: string; reference_number?: string } | null = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
       if (!res.ok) {
         setServerError(
-          data.error || "Unable to submit enquiry right now. Please try again."
+          data?.error || "Unable to submit enquiry right now. Please try again."
         );
+        return;
+      }
+
+      if (!data?.reference_number) {
+        setServerError("Unexpected server response. Please try again.");
         return;
       }
 
@@ -242,7 +259,7 @@ export function AdmissionEnquiryForm() {
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="enquiry-form-heading"
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-2"
     >
       {/* Hidden Spam Honeypot */}
       <div className="hidden" aria-hidden="true">
@@ -271,6 +288,7 @@ export function AdmissionEnquiryForm() {
             id="parent_name"
             name="parent_name"
             type="text"
+            maxLength={120}
             required
             autoComplete="name"
             value={parentName}
@@ -284,14 +302,16 @@ export function AdmissionEnquiryForm() {
             className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="e.g., Rajesh Mohanty…"
           />
-          {errors.parentName && (
-            <p
-              id="parent-name-err"
-              className="mt-1.5 text-xs font-medium text-red-700"
-            >
-              {errors.parentName}
-            </p>
-          )}
+          <div className="mt-1.5 min-h-[20px]">
+            {errors.parentName && (
+              <p
+                id="parent-name-err"
+                className="text-xs font-medium text-red-700"
+              >
+                {errors.parentName}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
@@ -316,11 +336,7 @@ export function AdmissionEnquiryForm() {
               setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
               clearError("mobile");
             }}
-            onBlur={() => {
-              if (touched.mobile || mobile.length > 0) {
-                handleBlur("mobile", mobile);
-              }
-            }}
+            onBlur={() => handleBlur("mobile", mobile)}
             aria-invalid={Boolean(errors.mobile)}
             aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
             className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
@@ -329,14 +345,16 @@ export function AdmissionEnquiryForm() {
           <p id="mobile-help" className="mt-1 text-xs text-slate-600">
             Enter 10 digits without +91 prefix.
           </p>
-          {errors.mobile && (
-            <p
-              id="mobile-err"
-              className="mt-1 text-xs font-medium text-red-700"
-            >
-              {errors.mobile}
-            </p>
-          )}
+          <div className="mt-1 min-h-[32px] lg:min-h-[20px]">
+            {errors.mobile && (
+              <p
+                id="mobile-err"
+                className="text-xs font-medium text-red-700"
+              >
+                {errors.mobile}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -353,6 +371,7 @@ export function AdmissionEnquiryForm() {
             id="student_name"
             name="student_name"
             type="text"
+            maxLength={120}
             required
             autoComplete="off"
             value={studentName}
@@ -366,14 +385,16 @@ export function AdmissionEnquiryForm() {
             className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="Student's full name…"
           />
-          {errors.studentName && (
-            <p
-              id="student-name-err"
-              className="mt-1.5 text-xs font-medium text-red-700"
-            >
-              {errors.studentName}
-            </p>
-          )}
+          <div className="mt-1.5 min-h-[20px]">
+            {errors.studentName && (
+              <p
+                id="student-name-err"
+                className="text-xs font-medium text-red-700"
+              >
+                {errors.studentName}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
@@ -406,14 +427,16 @@ export function AdmissionEnquiryForm() {
               </option>
             ))}
           </select>
-          {errors.interestedClass && (
-            <p
-              id="class-err"
-              className="mt-1.5 text-xs font-medium text-red-700"
-            >
-              {errors.interestedClass}
-            </p>
-          )}
+          <div className="mt-1.5 min-h-[20px]">
+            {errors.interestedClass && (
+              <p
+                id="class-err"
+                className="text-xs font-medium text-red-700"
+              >
+                {errors.interestedClass}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -421,15 +444,26 @@ export function AdmissionEnquiryForm() {
         <div>
           <label
             htmlFor="email"
-            className="block text-sm font-semibold text-[#102B52]"
+            className="block text-sm font-semibold text-[#102B52] sm:min-h-[40px] lg:min-h-0"
           >
-            Email Address (Optional)
+            {callbackMethod === "Email" ? (
+              <>
+                Email Address <span className="text-red-600">*</span>{" "}
+                <span className="text-xs font-normal text-[#2B384A]">
+                  (Required for Email callback)
+                </span>
+              </>
+            ) : (
+              "Email Address (Optional)"
+            )}
           </label>
           <input
             ref={emailRef}
             id="email"
             name="email"
             type="email"
+            maxLength={160}
+            required={callbackMethod === "Email"}
             spellCheck={false}
             autoComplete="email"
             value={email}
@@ -443,20 +477,22 @@ export function AdmissionEnquiryForm() {
             className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="parent@example.com…"
           />
-          {errors.email && (
-            <p
-              id="email-err"
-              className="mt-1.5 text-xs font-medium text-red-700"
-            >
-              {errors.email}
-            </p>
-          )}
+          <div className="mt-1.5 min-h-[32px] lg:min-h-[20px]">
+            {errors.email && (
+              <p
+                id="email-err"
+                className="text-xs font-medium text-red-700"
+              >
+                {errors.email}
+              </p>
+            )}
+          </div>
         </div>
 
         <div>
           <label
             htmlFor="preferred_callback_method"
-            className="block text-sm font-semibold text-[#102B52]"
+            className="block text-sm font-semibold text-[#102B52] sm:min-h-[40px] lg:min-h-0"
           >
             Preferred Callback Method
           </label>
@@ -464,9 +500,16 @@ export function AdmissionEnquiryForm() {
             id="preferred_callback_method"
             name="preferred_callback_method"
             value={callbackMethod}
-            onChange={(e) =>
-              setCallbackMethod(e.target.value as CallbackMethod)
-            }
+            onChange={(e) => {
+              const nextMethod = e.target.value as CallbackMethod;
+              setCallbackMethod(nextMethod);
+              if (errors.email || email.trim().length > 0) {
+                setErrors((prev) => ({
+                  ...prev,
+                  email: validateField("email", email, nextMethod),
+                }));
+              }
+            }}
             className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="Phone">Phone Call</option>
@@ -478,7 +521,7 @@ export function AdmissionEnquiryForm() {
         <div>
           <label
             htmlFor="preferred_callback_time"
-            className="block text-sm font-semibold text-[#102B52]"
+            className="block text-sm font-semibold text-[#102B52] sm:min-h-[40px] lg:min-h-0"
           >
             Preferred Callback Time
           </label>
@@ -513,6 +556,7 @@ export function AdmissionEnquiryForm() {
           id="message"
           name="message"
           rows={3}
+          maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           className="mt-1.5 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
@@ -521,7 +565,7 @@ export function AdmissionEnquiryForm() {
       </div>
 
       {/* DPDP Privacy Consent Checkbox */}
-      <div className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4">
+      <div className="mt-2 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 pt-4 pb-2">
         <label
           htmlFor="dpdp_consent"
           className="flex cursor-pointer items-start gap-3"
@@ -553,14 +597,16 @@ export function AdmissionEnquiryForm() {
             (DPDP Act). <span className="text-red-600">*</span>
           </span>
         </label>
-        {errors.dpdpConsent && (
-          <p
-            id="consent-err"
-            className="mt-2 text-xs font-medium text-red-700"
-          >
-            {errors.dpdpConsent}
-          </p>
-        )}
+        <div className="mt-1.5 min-h-[20px]">
+          {errors.dpdpConsent && (
+            <p
+              id="consent-err"
+              className="text-xs font-medium text-red-700"
+            >
+              {errors.dpdpConsent}
+            </p>
+          )}
+        </div>
       </div>
 
       {serverError && (

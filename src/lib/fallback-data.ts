@@ -196,20 +196,29 @@ export const FALLBACK_NOTICES: NoticeEvent[] = [
 ];
 
 export const FALLBACK_GALLERY: GalleryItem[] = Array.from(
-  { length: 12 },
+  { length: 25 },
   (_, idx) => {
     const n = idx + 1;
-    const category =
-      n <= 3
-        ? "CAMPUS"
-        : n <= 6
-          ? "ACADEMICS"
-          : n <= 9
-            ? "SPORTS"
-            : "EVENTS";
+    let category: GalleryItem["category"];
+    let label: string;
+
+    if (n <= 3 || (n >= 13 && n <= 15)) {
+      category = "CAMPUS";
+      label = "Campus & Activity Moment";
+    } else if (n <= 6 || (n >= 16 && n <= 18)) {
+      category = "ACADEMICS";
+      label = "Academics & Classroom Moment";
+    } else if (n <= 9 || (n >= 19 && n <= 21)) {
+      category = "SPORTS";
+      label = "Sports & Drill Moment";
+    } else {
+      category = "EVENTS";
+      label = "School Event Moment";
+    }
+
     return {
       id: `old-site-gal-${n}`,
-      title: `Sigma Public School Campus & Activity Moment ${n}`,
+      title: `Sigma Public School ${label} ${n}`,
       category,
       image_url: `/school-assets/gallery/gal${n}.jpg`,
       caption: "Archived photograph from Sigma Public School, Khordha.",

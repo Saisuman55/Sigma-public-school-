@@ -91,14 +91,14 @@ export function Dialog({
               {title}
             </h2>
             {subtitle && (
-              <p className="text-xs text-slate-600">{subtitle}</p>
+              <p className="text-xs text-[#2B384A]">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close dialog"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors duration-150 hover:bg-slate-100 cursor-pointer"
+            className="inline-flex size-11 items-center justify-center rounded-lg border border-[#B3AA96] text-[#102B52] transition-colors duration-150 hover:bg-[#D4CCB9] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

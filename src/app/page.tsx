@@ -27,6 +27,11 @@ import {
   getPublishedNotices,
   getSchoolSettings,
 } from "@/lib/data";
+import {
+  formatDisplayAddress,
+  isPlaceholderValue,
+  isSafeLinkUrl,
+} from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +105,25 @@ export default async function HomePage() {
     getPublishedGallery(4),
   ]);
 
+  const hasPrincipalName = !isPlaceholderValue(settings.principal_name);
+  const hasPrincipalQual = !isPlaceholderValue(
+    settings.principal_qualification
+  );
+  const principalDisplayName = hasPrincipalName
+    ? settings.principal_name
+    : "Office of the Principal";
+  const principalDisplayQual = hasPrincipalQual
+    ? settings.principal_qualification
+    : "Sigma Public School, Khordha";
+  const calendarUrl =
+    disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
+  const hasSafeCalendarUrl = isSafeLinkUrl(calendarUrl);
+  const hasSafeFeeUrl = isSafeLinkUrl(disclosure.fee_structure_pdf_url);
+  const hasSafeMapEmbedUrl =
+    isSafeLinkUrl(settings.google_maps_embed_url) &&
+    /^https?:\/\//i.test(settings.google_maps_embed_url.trim());
+  const displayAddress = formatDisplayAddress(settings.address_line);
+
   return (
     <div>
       {/* 1. Asymmetric Split Hero (Royal Navy #102B52) */}
@@ -164,7 +188,10 @@ export default async function HomePage() {
                       School At-a-Glance
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-300">
-                      Four Academic Stages • Pre-Nursery to Class X
+                      Four Academic Stages •{" "}
+                      <span className="whitespace-nowrap">
+                        Pre-Nursery to Class X
+                      </span>
                     </p>
                   </div>
                   <div className="flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/40 bg-[#102B52] text-[#D9A441]">
@@ -275,11 +302,11 @@ export default async function HomePage() {
               <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
                 <div className="sm:col-span-4">
                   <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#B3AA96] bg-[#C9D3E0]">
-                    {settings.principal_photo_url ? (
+                    {isSafeLinkUrl(settings.principal_photo_url) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={settings.principal_photo_url}
-                        alt={`Principal ${settings.principal_name}`}
+                        alt="Principal of Sigma Public School, Khordha"
                         width={320}
                         height={400}
                         className="h-full w-full object-cover"
@@ -291,7 +318,7 @@ export default async function HomePage() {
                           aria-hidden="true"
                         />
                         <p className="mt-2 text-[11px] font-medium text-[#2B384A]">
-                          Principal Portrait (CMS)
+                          Office of the Principal
                         </p>
                       </div>
                     )}
@@ -311,10 +338,10 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#B3AA96] pt-5">
                 <div>
                   <p className="font-heading text-sm font-bold text-[#1E2A3A]">
-                    {settings.principal_name}
+                    {principalDisplayName}
                   </p>
                   <p className="text-xs text-[#2B384A]">
-                    Principal • {settings.principal_qualification}
+                    Principal • {principalDisplayQual}
                   </p>
                 </div>
                 <Link
@@ -345,33 +372,68 @@ export default async function HomePage() {
               </div>
 
               <ul className="mt-4 flex flex-col gap-3">
-                {notices.map((item) => (
-                  <li
-                    key={item.id}
-                    className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 transition-colors duration-150 hover:bg-[#C9D3E0]"
-                  >
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={item.type === "EVENT" ? "navy" : "outline"}>
-                        {item.type}
-                      </Badge>
-                      {item.is_urgent && (
-                        <Badge variant="amber">Important</Badge>
+                {notices.map((item) => {
+                  const hasPdf = isSafeLinkUrl(item.pdf_url);
+                  const cardContent = (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={item.type === "EVENT" ? "navy" : "outline"}
+                        >
+                          {item.type}
+                        </Badge>
+                        {item.is_urgent && (
+                          <Badge variant="amber">Important</Badge>
+                        )}
+                        {item.event_date && (
+                          <span className="inline-flex items-center gap-1 text-xs text-[#2B384A]">
+                            <Calendar className="h-3 w-3" aria-hidden="true" />
+                            {item.event_date}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-2 flex items-center justify-between gap-2 font-heading text-sm font-bold text-[#1E2A3A] group-hover:text-[#1D4F91]">
+                        <span>{item.title}</span>
+                        {hasPdf ? (
+                          <ExternalLink
+                            className="h-3.5 w-3.5 shrink-0 text-[#1D4F91]"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <ArrowRight
+                            className="h-3.5 w-3.5 shrink-0 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#2B384A]">
+                        {item.summary}
+                      </p>
+                    </>
+                  );
+
+                  return (
+                    <li key={item.id}>
+                      {hasPdf ? (
+                        <a
+                          href={item.pdf_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group block rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 transition-colors duration-150 hover:border-[#1D4F91]/50 hover:bg-[#C9D3E0]"
+                        >
+                          {cardContent}
+                        </a>
+                      ) : (
+                        <Link
+                          href="/news"
+                          className="group block rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 transition-colors duration-150 hover:border-[#1D4F91]/50 hover:bg-[#C9D3E0]"
+                        >
+                          {cardContent}
+                        </Link>
                       )}
-                      {item.event_date && (
-                        <span className="inline-flex items-center gap-1 text-xs text-[#2B384A]">
-                          <Calendar className="h-3 w-3" aria-hidden="true" />
-                          {item.event_date}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-2 font-heading text-sm font-bold text-[#1E2A3A]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#2B384A]">
-                      {item.summary}
-                    </p>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </Card>
           </div>
@@ -471,9 +533,9 @@ export default async function HomePage() {
                 <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
               </Link>
 
-              {disclosure.academic_calendar_pdf_url ? (
+              {hasSafeCalendarUrl ? (
                 <a
-                  href={disclosure.academic_calendar_pdf_url}
+                  href={calendarUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
@@ -491,7 +553,7 @@ export default async function HomePage() {
                 </Link>
               )}
 
-              {disclosure.fee_structure_pdf_url ? (
+              {hasSafeFeeUrl ? (
                 <a
                   href={disclosure.fee_structure_pdf_url}
                   target="_blank"
@@ -549,7 +611,6 @@ export default async function HomePage() {
                         alt={photo.title}
                         width={480}
                         height={360}
-                        loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />
                     </div>
@@ -604,12 +665,12 @@ export default async function HomePage() {
                     Campus Location — Khordha, Odisha
                   </h3>
                   <p className="mt-1 text-sm text-[#2B384A]">
-                    {settings.address_line}
+                    {displayAddress}
                   </p>
                 </div>
               </div>
 
-              {settings.google_maps_embed_url ? (
+              {hasSafeMapEmbedUrl ? (
                 <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-[#B3AA96]">
                   <iframe
                     src={settings.google_maps_embed_url}
@@ -622,7 +683,7 @@ export default async function HomePage() {
               ) : (
                 <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-6 text-center">
                   <p className="text-sm text-[#2B384A]">
-                    Google Map embed URL to be updated by School Office via CMS.
+                    Campus map details to be updated by School Office.
                   </p>
                 </div>
               )}

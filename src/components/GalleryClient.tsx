@@ -70,12 +70,11 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   alt={item.title}
                   width={640}
                   height={480}
-                  loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                 />
               </div>
               <div className="p-4">
-                <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase text-[#1D4F91]">
+                <span className="inline-block rounded-md bg-[#D4CCB9] px-2 py-0.5 text-[11px] font-bold uppercase text-[#102B52]">
                   {item.category}
                 </span>
                 <h2 className="mt-2 font-heading text-base font-bold text-[#102B52]">
@@ -100,8 +99,8 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
             No Photographs Published Yet
           </h2>
           <p className="mt-1 text-sm text-[#2B384A]">
-            Campus photographs for this category will appear here once uploaded
-            through the School Website CMS.
+            Campus photographs for this category will appear here once published
+            by the School Office.
           </p>
         </div>
       )}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import {
   BookOpen,
   Building2,
+  Bus,
   Droplets,
   Flame,
   HeartPulse,
@@ -15,21 +16,21 @@ import { PageBanner } from "@/components/PageBanner";
 export const metadata: Metadata = {
   title: "Infrastructure & Facilities",
   description:
-    "Explore classrooms, laboratories, library, sports & playground, and campus safety facilities at Sigma Public School, Khordha.",
+    "Explore smart classrooms, laboratories, library, school transport, sports & playground, and campus safety facilities at Sigma Public School, Khordha.",
 };
 
-const FACILITY_SECTIONS = [
+const ILLUSTRATED_FACILITIES = [
   {
-    title: "Age-Appropriate Classrooms",
+    title: "Smart Classes & Age-Appropriate Classrooms",
     icon: Building2,
     image: "/images/facility-classroom.jpg",
     alt: "Bright and spacious classroom",
     description:
-      "Spacious, well-ventilated, and naturally lit classrooms tailored for Foundational (Pre-Nursery–UKG), Preparatory, Middle, and Secondary students.",
+      "Spacious, well-ventilated, and naturally lit classrooms equipped with Smart Class support for Foundational (Pre-Nursery–UKG), Preparatory, Middle, and Secondary students.",
     points: [
+      "Smart Class audio-visual learning support for concept clarity",
       "Ergonomic seating suited to each age group",
-      "Clean, distraction-free learning environment",
-      "Display boards for student work and visual aids",
+      "Clean, distraction-free learning environment with student work displays",
     ],
   },
   {
@@ -41,7 +42,7 @@ const FACILITY_SECTIONS = [
       "Dedicated practical laboratories for middle and secondary learners to explore scientific principles, mathematical models, and computing skills.",
     points: [
       "Composite Science Lab for Physics, Chemistry & Biology practicals",
-      "Computer Lab for digital literacy and IT curriculum",
+      "Computer Lab for Class I upwards with digital literacy curriculum",
       "Mathematics activity kits for conceptual learning",
     ],
   },
@@ -51,24 +52,36 @@ const FACILITY_SECTIONS = [
     image: "/images/facility-library.jpg",
     alt: "School library and reading room",
     description:
-      "A calm reading space stocked with age-appropriate storybooks, reference encyclopaedias, periodicals, and academic resources for Classes I–X.",
+      "A calm reading space stocked with age-appropriate storybooks, reference encyclopaedias, periodicals, and media resources for Classes I–X.",
     points: [
       "Curated reading levels from foundational to secondary",
       "Reference section for project work and Olympiad prep",
       "Guided library periods to foster reading habits",
     ],
   },
+];
+
+const CAMPUS_SERVICE_FACILITIES = [
+  {
+    title: "School Transport (Bus & Van)",
+    icon: Bus,
+    description:
+      "Safe, dependable school bus and van transport connecting Khordha and nearby routes so students commute comfortably to and from campus.",
+    points: [
+      "Trained and experienced drivers familiar with designated school routes",
+      "Dedicated transport helpers assisting students during boarding and de-boarding",
+      "Escorting teachers accompanying students to ensure discipline and safety",
+    ],
+  },
   {
     title: "Sports & Outdoor Playground",
     icon: Trophy,
-    image: "",
-    alt: "",
     description:
       "Dedicated outdoor play area and physical education equipment supporting teamwork, fitness, and active recreation.",
     points: [
       "Age-appropriate play zone for Pre-Nursery to UKG",
       "Outdoor games and athletics for Classes I–X",
-      "Regular PT and yoga sessions",
+      "Regular PT, morning assembly drill, and weekly yoga sessions",
     ],
   },
 ];
@@ -111,15 +124,15 @@ export default function FacilitiesPage() {
       />
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
-        <section className="grid gap-6 md:grid-cols-2">
-          {FACILITY_SECTIONS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-colors hover:border-[#1D4F91]/50"
-              >
-                {item.image && (
+        <section className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
+            {ILLUSTRATED_FACILITIES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-colors hover:border-[#1D4F91]/50"
+                >
                   <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -127,15 +140,47 @@ export default function FacilitiesPage() {
                       alt={item.alt}
                       width={800}
                       height={450}
-                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                     <span className="absolute bottom-2 left-2 rounded-md bg-[#102B52]/85 px-2 py-0.5 text-[10px] font-medium text-white">
-                      Illustrative Preview — Replace in Admin CMS
+                      Illustrative View
                     </span>
                   </div>
-                )}
-                <div className="p-6">
+                  <div className="p-6">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
+                      {item.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                      {item.description}
+                    </p>
+                    <ul className="mt-4 space-y-2 border-t border-[#B3AA96] pt-4 text-sm text-[#2B384A]">
+                      {item.points.map((point) => (
+                        <li key={point} className="flex items-start gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9A441]"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {CAMPUS_SERVICE_FACILITIES.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-colors hover:border-[#1D4F91]/50"
+                >
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
@@ -157,9 +202,9 @@ export default function FacilitiesPage() {
                     ))}
                   </ul>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </section>
 
         <section className="rounded-2xl border border-[#B3AA96] bg-[#C9D3E0] p-6 sm:p-8">

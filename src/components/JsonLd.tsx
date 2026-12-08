@@ -1,4 +1,10 @@
 import type { SchoolSettings } from "@/lib/types";
+import {
+  formatDisplayAddress,
+  isPlaceholderValue,
+  isSafeLinkUrl,
+  normalizeTelHref,
+} from "@/lib/utils";
 
 export function JsonLd({ settings }: { settings: SchoolSettings }) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -13,21 +19,31 @@ export function JsonLd({ settings }: { settings: SchoolSettings }) {
       "Sigma Public School in Khordha, Odisha, India (Est. 1994) offering education from Pre-Nursery to Class X.",
     address: {
       "@type": "PostalAddress",
-      streetAddress: settings.address_line,
+      streetAddress: formatDisplayAddress(settings.address_line),
       addressLocality: "Khordha",
       addressRegion: "Odisha",
       addressCountry: "IN",
     },
   };
 
-  if (settings.logo_url) {
-    schema.logo = settings.logo_url;
+  if (isSafeLinkUrl(settings.logo_url)) {
+    try {
+      schema.logo = new URL(settings.logo_url.trim(), siteUrl).toString();
+    } catch {
+      // Omit invalid logo URL
+    }
   }
-  if (settings.phone) {
-    schema.telephone = settings.phone;
+  if (
+    !isPlaceholderValue(settings.phone) &&
+    normalizeTelHref(settings.phone) !== ""
+  ) {
+    schema.telephone = settings.phone.trim();
   }
-  if (settings.email) {
-    schema.email = settings.email;
+  if (
+    !isPlaceholderValue(settings.email) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email.trim())
+  ) {
+    schema.email = settings.email.trim();
   }
 
   return (

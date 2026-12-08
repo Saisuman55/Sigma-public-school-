@@ -3,6 +3,7 @@ import { Clock, ExternalLink, PlayCircle } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
 import { PrintDisclosureButton } from "@/components/PrintDisclosureButton";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
+import { isSafeLinkUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +14,10 @@ export const metadata: Metadata = {
 };
 
 function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string }) {
-  if (url && url.trim().length > 0) {
+  if (isSafeLinkUrl(url)) {
     return (
       <a
-        href={url}
+        href={url.trim()}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
@@ -40,13 +41,21 @@ export default async function MandatoryPublicDisclosurePage() {
     getSchoolSettings(),
   ]);
 
-  const lastUpdated = disclosure.updated_at
-    ? new Intl.DateTimeFormat("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }).format(new Date(disclosure.updated_at))
-    : "To be updated by School Office";
+  const calendarUrl =
+    disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
+  const hasSafeYoutubeUrl = isSafeLinkUrl(disclosure.inspection_youtube_url);
+
+  const parsedUpdatedAt = disclosure.updated_at
+    ? new Date(disclosure.updated_at)
+    : null;
+  const lastUpdated =
+    parsedUpdatedAt && !Number.isNaN(parsedUpdatedAt.getTime())
+      ? new Intl.DateTimeFormat("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }).format(parsedUpdatedAt)
+      : "To be updated by School Office";
 
   const jumpLinks = [
     { id: "section-a", label: "A. General Information" },
@@ -75,7 +84,7 @@ export default async function MandatoryPublicDisclosurePage() {
       {/* Sticky Jump Navigation */}
       <nav
         aria-label="Disclosure sections"
-        className="no-print sticky top-[104px] z-30 border-b border-[#B3AA96] bg-[#C9D3E0]/95 backdrop-blur-sm"
+        className="no-print sticky top-[var(--site-header-height,156px)] z-30 border-b border-[#B3AA96] bg-[#C9D3E0]/95 backdrop-blur-sm lg:top-[var(--site-header-height,131px)]"
       >
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
           {jumpLinks.map((link) => (
@@ -94,11 +103,14 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION A */}
         <section
           id="section-a"
-          className="scroll-mt-40 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             A. General Information
           </h2>
+          <p className="mt-1 text-xs font-medium text-[#2B384A]">
+            Recognition Note: State NOC Approved / COR No. 13266 (Education Dept., Odisha) • Managed by Sigma Education Academy, Khordha
+          </p>
           <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">
               <thead>
@@ -181,7 +193,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION B */}
         <section
           id="section-b"
-          className="scroll-mt-40 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             B. Documents and Information (Self-Attested PDFs)
@@ -212,7 +224,7 @@ export default async function MandatoryPublicDisclosurePage() {
                     <td className="px-4 py-3 text-slate-600">{doc.validity}</td>
                     <td className="px-4 py-3">
                       {doc.status === "NOT_APPLICABLE" ? (
-                        <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                        <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">
                           Not Applicable
                         </span>
                       ) : (
@@ -229,7 +241,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION C */}
         <section
           id="section-c"
-          className="scroll-mt-40 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             C. Result and Academics (Up to Class X)
@@ -260,7 +272,7 @@ export default async function MandatoryPublicDisclosurePage() {
                     Annual Academic Calendar
                   </td>
                   <td className="px-4 py-3">
-                    <PdfLinkCell url={disclosure.academic_calendar_pdf_url} />
+                    <PdfLinkCell url={calendarUrl} />
                   </td>
                 </tr>
                 <tr>
@@ -340,10 +352,15 @@ export default async function MandatoryPublicDisclosurePage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-6 text-center text-sm text-slate-600"
+                      className="px-4 py-6 text-center text-sm text-[#2B384A]"
                     >
-                      Class X Board Examination result records to be updated by
-                      School Office.
+                      <p className="font-semibold text-[#102B52]">
+                        Verified School Record: 2022 &amp; 2023 Class X 100% Pass Result
+                      </p>
+                      <p className="mt-1 text-xs text-[#2B384A]">
+                        Year-wise registered and passed student counts to be
+                        updated by School Office.
+                      </p>
                     </td>
                   </tr>
                 )}
@@ -355,7 +372,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION D */}
         <section
           id="section-d"
-          className="scroll-mt-40 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             D. Staff (Teaching — Pre-Nursery to Class X)
@@ -457,7 +474,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION E */}
         <section
           id="section-e"
-          className="scroll-mt-40 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             E. School Infrastructure
@@ -538,9 +555,9 @@ export default async function MandatoryPublicDisclosurePage() {
                     the Infrastructure
                   </td>
                   <td className="px-4 py-3">
-                    {disclosure.inspection_youtube_url ? (
+                    {hasSafeYoutubeUrl ? (
                       <a
-                        href={disclosure.inspection_youtube_url}
+                        href={disclosure.inspection_youtube_url.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
@@ -553,7 +570,7 @@ export default async function MandatoryPublicDisclosurePage() {
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     ) : (
-                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                      <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">
                         Pending Upload
                       </span>
                     )}

@@ -45,14 +45,14 @@ export function AccordionItem({
         <span>{title}</span>
         <ChevronDown
           className={cn(
-            "h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "h-4 w-4 shrink-0 text-[#2B384A] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
             open && "rotate-180"
           )}
           aria-hidden="true"
         />
       </button>
       {open && (
-        <div className="pb-4 pt-1 text-sm leading-relaxed text-slate-600">
+        <div className="pb-4 pt-1 text-sm leading-relaxed text-[#2B384A]">
           {children}
         </div>
       )}

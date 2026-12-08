@@ -8,16 +8,38 @@ import {
   Phone,
 } from "lucide-react";
 import type { SchoolSettings } from "@/lib/types";
+import {
+  formatDisplayAddress,
+  isPlaceholderValue,
+  normalizeTelHref,
+} from "@/lib/utils";
 import { SchoolLogo } from "./SchoolLogo";
 
 export function Footer({ settings }: { settings: SchoolSettings }) {
-  const whatsappDigits = settings.whatsapp_number.replace(/\D/g, "");
+  const whatsappDigits = isPlaceholderValue(settings.whatsapp_number)
+    ? ""
+    : settings.whatsapp_number.replace(/\D/g, "");
   const whatsappUrl = whatsappDigits
     ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
     : "";
 
+  const displayAddress = formatDisplayAddress(settings.address_line);
+
+  const hasValidPhone =
+    !isPlaceholderValue(settings.phone) &&
+    normalizeTelHref(settings.phone) !== "";
+  const phoneTelHref = hasValidPhone ? normalizeTelHref(settings.phone) : "";
+  const phoneDigits = hasValidPhone ? settings.phone.replace(/\D/g, "") : "";
+  const showLandline =
+    !phoneDigits.endsWith("06755221029") && !phoneDigits.endsWith("6755221029");
+
+  const trimmedEmail = settings.email?.trim() ?? "";
+  const hasValidEmail =
+    !isPlaceholderValue(trimmedEmail) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
   return (
-    <footer className="border-t border-slate-200 bg-[#102B52] text-slate-200">
+    <footer className="border-t border-[#0B1F3D] bg-[#102B52] text-slate-200">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
@@ -75,7 +97,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-0.5 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
+                    className="inline-block py-1.5 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
                   >
                     {item.label}
                   </Link>
@@ -95,51 +117,60 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
                   aria-hidden="true"
                 />
-                <span>{settings.address_line}</span>
+                <span>{displayAddress}</span>
               </li>
+              {!isPlaceholderValue(settings.office_hours) && (
+                <li className="flex items-start gap-2.5">
+                  <Clock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                    aria-hidden="true"
+                  />
+                  <span>{settings.office_hours}</span>
+                </li>
+              )}
               <li className="flex items-start gap-2.5">
-                <Clock
+                <Phone
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
                   aria-hidden="true"
                 />
-                <span>{settings.office_hours}</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {hasValidPhone && (
+                    <a
+                      href={phoneTelHref}
+                      className="transition-colors duration-150 hover:text-white"
+                    >
+                      {settings.phone.trim()}
+                    </a>
+                  )}
+                  {hasValidPhone && showLandline && (
+                    <span className="text-slate-400" aria-hidden="true">
+                      •
+                    </span>
+                  )}
+                  {showLandline && (
+                    <a
+                      href="tel:06755221029"
+                      className="transition-colors duration-150 hover:text-white"
+                    >
+                      06755-221029
+                    </a>
+                  )}
+                </div>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone
-                  className="h-4 w-4 shrink-0 text-[#D9A441]"
-                  aria-hidden="true"
-                />
-                {settings.phone ? (
+              {hasValidEmail && (
+                <li className="flex items-center gap-2.5">
+                  <Mail
+                    className="h-4 w-4 shrink-0 text-[#D9A441]"
+                    aria-hidden="true"
+                  />
                   <a
-                    href={`tel:${settings.phone}`}
-                    className="transition-colors duration-150 hover:text-white"
-                  >
-                    {settings.phone}
-                  </a>
-                ) : (
-                  <span className="text-slate-400">
-                    To be updated by School Office
-                  </span>
-                )}
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail
-                  className="h-4 w-4 shrink-0 text-[#D9A441]"
-                  aria-hidden="true"
-                />
-                {settings.email ? (
-                  <a
-                    href={`mailto:${settings.email}`}
+                    href={`mailto:${trimmedEmail}`}
                     className="break-all transition-colors duration-150 hover:text-white"
                   >
-                    {settings.email}
+                    {trimmedEmail}
                   </a>
-                ) : (
-                  <span className="text-slate-400">
-                    To be updated by School Office
-                  </span>
-                )}
-              </li>
+                </li>
+              )}
               {whatsappUrl && (
                 <li>
                   <a

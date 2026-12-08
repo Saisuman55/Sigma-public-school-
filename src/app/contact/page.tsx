@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Clock,
+  ExternalLink,
   Mail,
   MapPin,
   MessageCircle,
@@ -10,6 +11,12 @@ import {
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
 import { getSchoolSettings } from "@/lib/data";
+import {
+  formatDisplayAddress,
+  isPlaceholderValue,
+  isSafeLinkUrl,
+  normalizeTelHref,
+} from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +26,57 @@ export const metadata: Metadata = {
     "Contact Sigma Public School, Khordha, Odisha — official address, office hours, phone, email, WhatsApp, and campus map.",
 };
 
+const VERIFIED_HELPLINES = [
+  "+91 8249457004",
+  "+91 7008937074",
+  "+91 9439361634",
+];
+
+function digitKey(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
 export default async function ContactPage() {
   const settings = await getSchoolSettings();
-  const whatsappDigits = settings.whatsapp_number.replace(/\D/g, "");
+  const displayAddress = formatDisplayAddress(settings.address_line);
+
+  const hasPrimaryPhone =
+    !isPlaceholderValue(settings.phone) && normalizeTelHref(settings.phone) !== "";
+  const primaryTelHref = hasPrimaryPhone ? normalizeTelHref(settings.phone) : "";
+  const seenDigits = new Set<string>();
+  if (hasPrimaryPhone) {
+    seenDigits.add(digitKey(settings.phone));
+  }
+
+  const landline = "06755-221029";
+  const showLandline = !seenDigits.has(digitKey(landline));
+  if (showLandline) {
+    seenDigits.add(digitKey(landline));
+  }
+
+  const additionalHelplines = VERIFIED_HELPLINES.filter((num) => {
+    const key = digitKey(num);
+    if (seenDigits.has(key)) return false;
+    seenDigits.add(key);
+    return true;
+  });
+
+  const hasValidEmail =
+    !isPlaceholderValue(settings.email) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email.trim());
+
+  const whatsappDigits = !isPlaceholderValue(settings.whatsapp_number)
+    ? settings.whatsapp_number.replace(/\D/g, "")
+    : "";
   const whatsappUrl = whatsappDigits
     ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
     : "";
+
+  const hasSafeMapEmbedUrl =
+    isSafeLinkUrl(settings.google_maps_embed_url) &&
+    /^https?:\/\//i.test(settings.google_maps_embed_url.trim());
+  const hasSafeMapLink = isSafeLinkUrl(settings.google_maps_link);
 
   return (
     <div className="bg-[#D5CDBE]">
@@ -48,8 +100,8 @@ export default async function ContactPage() {
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Campus Address
                   </h2>
-                  <p className="mt-1 text-sm text-slate-700">
-                    {settings.address_line}
+                  <p className="mt-1 text-sm text-[#2B384A]">
+                    {displayAddress}
                   </p>
                 </div>
               </div>
@@ -63,7 +115,7 @@ export default async function ContactPage() {
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Office Hours
                   </h2>
-                  <p className="mt-1 text-sm text-slate-700">
+                  <p className="mt-1 text-sm text-[#2B384A]">
                     {settings.office_hours}
                   </p>
                 </div>
@@ -76,20 +128,37 @@ export default async function ContactPage() {
                 />
                 <div>
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
-                    Phone
+                    Phone &amp; Helplines
                   </h2>
-                  {settings.phone ? (
-                    <a
-                      href={`tel:${settings.phone}`}
-                      className="mt-1 block text-sm font-medium text-[#1D4F91] hover:underline"
-                    >
-                      {settings.phone}
-                    </a>
-                  ) : (
-                    <p className="mt-1 text-sm text-slate-600">
-                      To be updated by School Office
-                    </p>
-                  )}
+                  <div className="mt-1.5 space-y-1.5 text-sm">
+                    {hasPrimaryPhone && (
+                      <a
+                        href={primaryTelHref}
+                        className="block font-semibold text-[#1D4F91] hover:underline"
+                      >
+                        {settings.phone.trim()} (Primary Office)
+                      </a>
+                    )}
+                    {showLandline && (
+                      <a
+                        href={normalizeTelHref(landline)}
+                        className="block font-medium text-[#1D4F91] hover:underline"
+                      >
+                        {landline} (Landline)
+                      </a>
+                    )}
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5">
+                      {additionalHelplines.map((num) => (
+                        <a
+                          key={num}
+                          href={normalizeTelHref(num)}
+                          className="font-medium text-[#1D4F91] hover:underline"
+                        >
+                          {num}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -102,16 +171,16 @@ export default async function ContactPage() {
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Email
                   </h2>
-                  {settings.email ? (
+                  {hasValidEmail ? (
                     <a
-                      href={`mailto:${settings.email}`}
+                      href={`mailto:${settings.email.trim()}`}
                       className="mt-1 block break-all text-sm font-medium text-[#1D4F91] hover:underline"
                     >
-                      {settings.email}
+                      {settings.email.trim()}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm text-slate-600">
-                      To be updated by School Office
+                    <p className="mt-1 text-sm text-[#2B384A]">
+                      School Office email to be updated.
                     </p>
                   )}
                 </div>
@@ -149,17 +218,17 @@ export default async function ContactPage() {
 
           {/* Map Embed */}
           <div className="lg:col-span-7">
-            <div className="h-full rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-4 shadow-xs">
-              {settings.google_maps_embed_url ? (
+            <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-4 shadow-xs">
+              {hasSafeMapEmbedUrl ? (
                 <iframe
                   src={settings.google_maps_embed_url}
                   title="Sigma Public School Khordha Campus Map"
-                  className="h-full min-h-[380px] w-full rounded-xl border-0"
+                  className="h-full min-h-[380px] w-full flex-1 rounded-xl border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-8 text-center">
+                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-8 text-center">
                   <MapPin
                     className="h-10 w-10 text-[#102B52]/50"
                     aria-hidden="true"
@@ -168,9 +237,25 @@ export default async function ContactPage() {
                     Campus Map Preview
                   </h2>
                   <p className="mt-1 max-w-md text-sm text-[#2B384A]">
-                    Google Maps Embed URL to be updated by the School Office via
-                    Website CMS Settings.
+                    Campus map details to be updated by the School Office.
                   </p>
+                </div>
+              )}
+
+              {hasSafeMapLink && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 py-3">
+                  <p className="text-xs font-medium text-[#2B384A]">
+                    {displayAddress}
+                  </p>
+                  <a
+                    href={settings.google_maps_link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                  >
+                    <span>Open in Google Maps</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 </div>
               )}
             </div>

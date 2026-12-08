@@ -79,7 +79,7 @@ export default function PrivacyPolicyPage() {
           <p className="mt-2 max-w-prose">
             Public visitors can browse all informational pages without cookies
             or user accounts. Essential authentication cookies are used solely
-            on the protected School Website CMS (`/admin`) for authorized staff
+            on the protected School Administration Portal for authorized staff
             sign-in.
           </p>
         </section>

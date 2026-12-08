@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
 import { getSchoolSettings } from "@/lib/data";
+import { isPlaceholderValue, isSafeLinkUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,16 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   const settings = await getSchoolSettings();
+  const hasPrincipalName = !isPlaceholderValue(settings.principal_name);
+  const hasPrincipalQual = !isPlaceholderValue(
+    settings.principal_qualification
+  );
+  const principalDisplayName = hasPrincipalName
+    ? settings.principal_name
+    : "Office of the Principal";
+  const principalDisplayQual = hasPrincipalQual
+    ? settings.principal_qualification
+    : "Sigma Public School, Khordha";
 
   return (
     <div className="bg-[#D5CDBE]">
@@ -79,11 +90,11 @@ export default async function AboutPage() {
           <div className="grid gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-4">
               <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#B3AA96] bg-[#C9D3E0]">
-                {settings.principal_photo_url ? (
+                {isSafeLinkUrl(settings.principal_photo_url) ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={settings.principal_photo_url}
-                    alt={`Principal ${settings.principal_name}`}
+                    alt="Principal of Sigma Public School, Khordha"
                     width={400}
                     height={500}
                     className="h-full w-full object-cover"
@@ -95,17 +106,17 @@ export default async function AboutPage() {
                       aria-hidden="true"
                     />
                     <p className="mt-2 text-xs text-[#2B384A]">
-                      Principal Portrait (Upload via CMS)
+                      Office of the Principal
                     </p>
                   </div>
                 )}
               </div>
               <div className="mt-4">
                 <p className="font-heading text-base font-bold text-[#1E2A3A]">
-                  {settings.principal_name}
+                  {principalDisplayName}
                 </p>
                 <p className="text-xs text-[#2B384A]">
-                  Principal • {settings.principal_qualification}
+                  Principal • {principalDisplayQual}
                 </p>
               </div>
             </div>

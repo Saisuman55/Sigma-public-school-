@@ -91,7 +91,7 @@ export function AcademicsTabs() {
         return (
           <TabsContent key={stage.id} value={stage.id}>
             <Card className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#B3AA96] pb-5">
                 <div>
                   <Badge variant="gold">{stage.classes}</Badge>
                   <h2 className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
@@ -103,12 +103,12 @@ export function AcademicsTabs() {
                 </div>
               </div>
 
-              <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-700 sm:text-base">
+              <p className="mt-4 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
                 {stage.focus}
               </p>
 
               <div className="mt-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2B384A]">
                   Core Subjects &amp; Learning Areas
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">

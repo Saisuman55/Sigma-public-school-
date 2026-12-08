@@ -12,6 +12,7 @@ import { AcademicsTabs } from "@/components/AcademicsTabs";
 import { PageBanner } from "@/components/PageBanner";
 import { Card } from "@/components/ui/card";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
+import { isSafeLinkUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,10 @@ export default async function AcademicsPage() {
 
   const calendarUrl =
     disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
+  const hasSafeCalendarUrl = isSafeLinkUrl(calendarUrl);
+  const hasSafeAnnualReportUrl = isSafeLinkUrl(
+    disclosure.annual_report_pdf_url
+  );
 
   return (
     <div className="bg-[#D5CDBE]">
@@ -73,7 +78,7 @@ export default async function AcademicsPage() {
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Academic Calendar
             </h2>
-            {calendarUrl ? (
+            {hasSafeCalendarUrl ? (
               <a
                 href={calendarUrl}
                 target="_blank"
@@ -95,7 +100,7 @@ export default async function AcademicsPage() {
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Annual School Report
             </h2>
-            {disclosure.annual_report_pdf_url ? (
+            {hasSafeAnnualReportUrl ? (
               <a
                 href={disclosure.annual_report_pdf_url}
                 target="_blank"
