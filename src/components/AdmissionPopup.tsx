@@ -122,7 +122,7 @@ export function AdmissionPopup({
           <Link
             href="/admissions#enquiry-form"
             onClick={() => handleOpenChange(false)}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-all hover:bg-[#e5b354]"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] active:scale-[0.98]"
           >
             <span>Open Online Enquiry Form</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

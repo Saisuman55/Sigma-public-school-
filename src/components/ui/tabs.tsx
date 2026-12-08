@@ -97,7 +97,10 @@ export function TabsContent({
   if (ctx.value !== value) return null;
 
   return (
-    <div role="tabpanel" className={cn("outline-none", className)}>
+    <div
+      role="tabpanel"
+      className={cn("animate-tab-enter outline-none", className)}
+    >
       {children}
     </div>
   );

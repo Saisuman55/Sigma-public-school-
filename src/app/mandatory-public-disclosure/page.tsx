@@ -91,7 +91,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <a
               key={link.id}
               href={`#${link.id}`}
-              className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 border-[#9E947E] bg-[#E4DDD0] px-4 py-1.5 text-xs font-bold text-[#102B52] shadow-xs transition-all hover:border-[#102B52] hover:bg-[#102B52] hover:text-white hover:shadow-sm"
+              className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 border-[#9E947E] bg-[#E4DDD0] px-4 py-1.5 text-xs font-bold text-[#102B52] shadow-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#102B52] hover:bg-[#102B52] hover:text-white hover:shadow-sm active:scale-[0.98]"
             >
               {link.label}
             </a>

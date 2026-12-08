@@ -109,7 +109,7 @@ export function BilingualAdmissionSummary() {
             role="tab"
             aria-selected={lang === "en"}
             onClick={() => setLang("en")}
-            className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer sm:flex-initial ${
+            className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "en"
                 ? "border-2 border-[#D9A441] bg-[#102B52] text-white shadow-sm"
                 : "border border-[#9E947E] bg-[#E4DDD0] text-[#102B52] hover:bg-[#D4CCB9]"
@@ -122,7 +122,7 @@ export function BilingualAdmissionSummary() {
             role="tab"
             aria-selected={lang === "or"}
             onClick={() => setLang("or")}
-            className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer sm:flex-initial ${
+            className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "or"
                 ? "border-2 border-[#D9A441] bg-[#102B52] text-white shadow-sm"
                 : "border border-[#9E947E] bg-[#E4DDD0] text-[#102B52] hover:bg-[#D4CCB9]"

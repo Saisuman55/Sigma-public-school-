@@ -202,7 +202,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-150",
+                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
                     active
                       ? "border border-[#D9A441]/70 bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
                       : "text-slate-100 hover:bg-white/10 hover:text-white"

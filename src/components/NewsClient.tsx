@@ -29,7 +29,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
             role="tab"
             aria-selected={filter === tab.value}
             onClick={() => setFilter(tab.value)}
-            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-all duration-150 cursor-pointer ${
+            className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
               filter === tab.value
                 ? "border-2 border-[#D9A441] bg-[#102B52] font-bold text-white shadow-md"
                 : "border border-[#9E947E] bg-[#E4DDD0] font-semibold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9]"

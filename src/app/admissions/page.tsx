@@ -108,7 +108,7 @@ export default async function AdmissionsPage() {
       >
         <a
           href="#enquiry-form"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-all hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
         >
           <span>Open Online Enquiry Form</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export default async function AdmissionsPage() {
                 {item.step === "Step 01" && (
                   <a
                     href="#enquiry-form"
-                    className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
+                    className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
                   >
                     <span>Online Enquiry</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

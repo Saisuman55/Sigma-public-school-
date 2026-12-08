@@ -74,6 +74,7 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
+      data-sheet-dialog
       aria-label={title}
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-xs bg-transparent p-0"
     >

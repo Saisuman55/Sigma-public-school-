@@ -20,6 +20,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { AdmissionPopup } from "@/components/AdmissionPopup";
+import { Reveal } from "@/components/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -173,7 +174,7 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Column */}
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 animate-fade-up">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/50 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#F4D08A]">
                 <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
                 <span>
@@ -219,7 +220,10 @@ export default async function HomePage() {
             </div>
 
             {/* Right Column: School At-a-Glance Card */}
-            <div className="lg:col-span-5">
+            <div
+              className="lg:col-span-5 animate-fade-up"
+              style={{ animationDelay: "90ms" }}
+            >
               <div className="rounded-2xl border border-white/15 bg-[#16345E]/90 p-6 shadow-xl sm:p-7">
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
                   <div>
@@ -299,14 +303,14 @@ export default async function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/admissions"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
               >
                 <span>Enquire for Admission</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#102B52]/70 bg-[#E4DDD0] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-xs transition-all hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#102B52]/70 bg-[#E4DDD0] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm active:scale-[0.98]"
               >
                 <span>Our Vision &amp; Legacy</span>
               </Link>
@@ -314,23 +318,22 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY_CHOOSE_ITEMS.map((item) => {
+            {WHY_CHOOSE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <Card
-                  key={item.title}
-                  className="p-6 shadow-xs transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/70"
-                >
-                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/50 bg-[#102B52] text-[#F4D08A] shadow-xs">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
-                    {item.desc}
-                  </p>
-                </Card>
+                <Reveal key={item.title} delayMs={(idx % 3) * 60}>
+                  <Card className="h-full p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/70 hover:shadow-sm">
+                    <div className="inline-flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/50 bg-[#102B52] text-[#F4D08A] shadow-xs">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                      {item.desc}
+                    </p>
+                  </Card>
+                </Reveal>
               );
             })}
           </div>
@@ -360,29 +363,28 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {NEP_STAGES.map((stage) => {
+            {NEP_STAGES.map((stage, idx) => {
               const Icon = stage.icon;
               return (
-                <Card
-                  key={stage.stage}
-                  className="overflow-hidden shadow-xs transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60"
-                >
-                  <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
-                  <div className="p-6">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
+                <Reveal key={stage.stage} delayMs={idx * 60}>
+                  <Card className="h-full overflow-hidden shadow-xs transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 hover:shadow-sm">
+                    <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <Badge variant="gold">{stage.classes}</Badge>
                       </div>
-                      <Badge variant="gold">{stage.classes}</Badge>
+                      <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
+                        {stage.stage}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                        {stage.summary}
+                      </p>
                     </div>
-                    <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
-                      {stage.stage}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
-                      {stage.summary}
-                    </p>
-                  </div>
-                </Card>
+                  </Card>
+                </Reveal>
               );
             })}
           </div>

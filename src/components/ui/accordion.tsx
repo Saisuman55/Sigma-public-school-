@@ -60,11 +60,18 @@ export function AccordionItem({
           />
         </span>
       </button>
-      {open && (
-        <div className="pb-4 pt-1 text-sm leading-relaxed text-[#2B384A]">
-          {children}
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-4 pt-1 text-sm leading-relaxed text-[#2B384A]">
+            {children}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

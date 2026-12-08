@@ -18,7 +18,7 @@ export function PageBanner({
     <section className="relative overflow-hidden border-b border-[#102B52]/10 bg-[#102B52] py-12 text-white sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-3xl">
+          <div className="max-w-3xl animate-fade-up">
             <nav
               aria-label="Breadcrumb"
               className="mb-4 flex items-center gap-1.5 text-xs font-medium text-slate-300"
