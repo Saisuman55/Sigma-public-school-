@@ -74,38 +74,133 @@ export async function sendEnquiryAdminNotification(
   }
 
   const adminEmail = await resolveAdminEmail();
-  const subject = `New Admission Enquiry (${payload.referenceNumber}) — ${payload.studentName} (${payload.interestedClass})`;
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://sigma-public-school.vercel.app"
+  ).replace(/\/+$/, "");
+  const submittedAtIst = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date());
+
+  const cleanDigits = payload.mobile.replace(/\D/g, "");
+  const telHref =
+    cleanDigits.length === 10 ? `tel:+91${cleanDigits}` : `tel:${cleanDigits}`;
+  const waHref =
+    cleanDigits.length === 10
+      ? `https://wa.me/91${cleanDigits}`
+      : `https://wa.me/${cleanDigits}`;
+
+  const subject = `[Admission Enquiry] ${payload.referenceNumber} — ${payload.studentName} (${payload.interestedClass})`;
 
   const textBody = [
-    "New Admission Enquiry — Sigma Public School, Khordha",
-    `Reference Number: ${payload.referenceNumber}`,
+    "SIGMA PUBLIC SCHOOL, KHORDHA — NEW ADMISSION ENQUIRY",
+    "=====================================================",
+    `Reference Number : ${payload.referenceNumber}`,
+    `Submitted On     : ${submittedAtIst} IST`,
+    "",
+    "APPLICANT & PARENT DETAILS",
+    "--------------------------",
+    `Student Name     : ${payload.studentName}`,
+    `Class Applying   : ${payload.interestedClass}`,
     `Parent / Guardian: ${payload.parentName}`,
-    `Student Name: ${payload.studentName}`,
-    `Class Applying For: ${payload.interestedClass}`,
-    `Mobile: ${payload.mobile}`,
-    `Email: ${payload.email || "Not provided"}`,
-    `Preferred Callback: ${payload.callbackMethod} (${payload.callbackTime || "Anytime"})`,
-    `Message: ${payload.message || "None"}`,
+    "",
+    "CONTACT & CALLBACK",
+    "------------------",
+    `Mobile Number    : +91 ${cleanDigits}`,
+    `Parent Email     : ${payload.email || "Not provided"}`,
+    `Callback Method  : ${payload.callbackMethod}`,
+    `Preferred Time   : ${payload.callbackTime || "Anytime"}`,
+    "",
+    "PARENT MESSAGE / QUERY",
+    "----------------------",
+    payload.message || "No additional message provided.",
+    "",
+    `Manage in Admin CMS: ${siteUrl}/admin/enquiries`,
   ].join("\n");
 
+  const formattedMessageHtml = payload.message
+    ? escapeHtml(payload.message).replaceAll("\n", "<br />")
+    : '<span style="color: #64748B;">No additional message provided.</span>';
+
   const htmlBody = `
-    <div style="font-family: Arial, sans-serif; color: #1E2A3A; max-width: 600px;">
-      <div style="background: #102B52; color: #FFFFFF; padding: 16px 20px; border-radius: 8px 8px 0 0;">
-        <h2 style="margin: 0; font-size: 18px;">New Admission Enquiry</h2>
-        <p style="margin: 4px 0 0; font-size: 13px; color: #F4D08A;">
-          Reference: ${escapeHtml(payload.referenceNumber)}
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; color: #1E2A3A; max-width: 640px; margin: 0 auto; background: #D5CDBE; padding: 20px; border-radius: 12px;">
+      <div style="background: #102B52; color: #FFFFFF; padding: 20px 24px; border-radius: 10px 10px 0 0; border-bottom: 3px solid #D9A441;">
+        <p style="margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D08A;">
+          Sigma Public School • Khordha, Odisha
+        </p>
+        <h2 style="margin: 6px 0 0; font-size: 20px; font-weight: 700;">
+          New Admission Enquiry
+        </h2>
+        <p style="margin: 6px 0 0; font-size: 13px; color: #CBD5E1;">
+          Reference: <strong style="color: #FFFFFF; font-family: monospace;">${escapeHtml(payload.referenceNumber)}</strong>
+          &nbsp;•&nbsp; ${escapeHtml(submittedAtIst)} IST
         </p>
       </div>
-      <div style="border: 1px solid #C9C0AE; border-top: none; padding: 20px; background: #F2EDE2; border-radius: 0 0 8px 8px;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-          <tr><td style="padding: 6px 0; font-weight: bold; width: 170px;">Parent / Guardian:</td><td>${escapeHtml(payload.parentName)}</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold;">Student Name:</td><td>${escapeHtml(payload.studentName)}</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold;">Class Applying For:</td><td>${escapeHtml(payload.interestedClass)}</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold;">Mobile:</td><td>${escapeHtml(payload.mobile)}</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold;">Parent Email:</td><td>${escapeHtml(payload.email || "Not provided")}</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold;">Preferred Callback:</td><td>${escapeHtml(payload.callbackMethod)} (${escapeHtml(payload.callbackTime || "Anytime")})</td></tr>
-          <tr><td style="padding: 6px 0; font-weight: bold; vertical-align: top;">Message:</td><td>${escapeHtml(payload.message || "None")}</td></tr>
+
+      <div style="background: #E4DDD0; border: 1px solid #B3AA96; border-top: none; padding: 24px; border-radius: 0 0 10px 10px;">
+        <h3 style="margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+          Applicant &amp; Parent Details
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #C9C0AE; border-radius: 8px; overflow: hidden;">
+          <tr style="border-bottom: 1px solid #D4CCB9;">
+            <td style="padding: 10px 14px; font-weight: 600; width: 180px; color: #2B384A;">Student Name</td>
+            <td style="padding: 10px 14px; font-weight: 700; color: #102B52;">${escapeHtml(payload.studentName)}</td>
+          </tr>
+          <tr style="border-bottom: 1px solid #D4CCB9; background: #EAE4D7;">
+            <td style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Class Applying For</td>
+            <td style="padding: 10px 14px; font-weight: 700; color: #102B52;">${escapeHtml(payload.interestedClass)}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Parent / Guardian</td>
+            <td style="padding: 10px 14px; color: #1E2A3A;">${escapeHtml(payload.parentName)}</td>
+          </tr>
         </table>
+
+        <h3 style="margin: 20px 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+          Contact &amp; Callback Preferences
+        </h3>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #C9C0AE; border-radius: 8px; overflow: hidden;">
+          <tr style="border-bottom: 1px solid #D4CCB9;">
+            <td style="padding: 10px 14px; font-weight: 600; width: 180px; color: #2B384A;">Mobile Number</td>
+            <td style="padding: 10px 14px;">
+              <a href="${escapeHtml(telHref)}" style="color: #1D4F91; font-weight: 700; text-decoration: none;">+91 ${escapeHtml(cleanDigits)}</a>
+            </td>
+          </tr>
+          <tr style="border-bottom: 1px solid #D4CCB9; background: #EAE4D7;">
+            <td style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Parent Email</td>
+            <td style="padding: 10px 14px;">
+              ${
+                payload.email
+                  ? `<a href="mailto:${escapeHtml(payload.email)}" style="color: #1D4F91; text-decoration: none;">${escapeHtml(payload.email)}</a>`
+                  : '<span style="color: #64748B;">Not provided</span>'
+              }
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Preferred Callback</td>
+            <td style="padding: 10px 14px; color: #1E2A3A;">
+              <strong>${escapeHtml(payload.callbackMethod)}</strong> (${escapeHtml(payload.callbackTime || "Anytime")})
+            </td>
+          </tr>
+        </table>
+
+        <h3 style="margin: 20px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+          Parent Message / Query
+        </h3>
+        <div style="background: #F2EDE2; border: 1px solid #C9C0AE; border-left: 4px solid #D9A441; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; color: #1E2A3A;">
+          ${formattedMessageHtml}
+        </div>
+
+        <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #B3AA96;">
+          <a href="${escapeHtml(siteUrl)}/admin/enquiries" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 8px; margin-right: 8px;">
+            Open Admin Enquiries
+          </a>
+          <a href="${escapeHtml(waHref)}" style="display: inline-block; background: #15803D; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 8px;">
+            Message on WhatsApp
+          </a>
+        </div>
       </div>
     </div>
   `;
