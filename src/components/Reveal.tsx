@@ -47,8 +47,8 @@ export function Reveal({ children, className, delayMs = 0 }: RevealProps) {
       ref={ref}
       style={delayMs > 0 ? { transitionDelay: `${delayMs}ms` } : undefined}
       className={cn(
-        "transition-[opacity,transform] duration-[760ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
+        "transition-[opacity,transform] duration-[820ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform]",
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3",
         className
       )}
     >

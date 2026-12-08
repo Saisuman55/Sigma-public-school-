@@ -8,7 +8,7 @@ export interface ButtonProps
 }
 
 export const buttonVariants = {
-  base: "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 cursor-pointer",
+  base: "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 cursor-pointer",
   variant: {
     default:
       "border-2 border-[#0B1F3D] bg-[#102B52] text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md",
