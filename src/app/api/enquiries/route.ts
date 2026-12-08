@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { sendEnquiryAdminNotification } from "@/lib/enquiry-email";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { ALLOWED_CLASSES, type AllowedClass } from "@/lib/types";
 
@@ -193,6 +194,18 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    await sendEnquiryAdminNotification({
+      referenceNumber,
+      parentName,
+      studentName,
+      interestedClass,
+      mobile,
+      email,
+      callbackMethod,
+      callbackTime,
+      message,
+    });
 
     return NextResponse.json(
       { reference_number: referenceNumber },
