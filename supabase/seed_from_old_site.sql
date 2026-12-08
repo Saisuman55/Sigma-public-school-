@@ -12,7 +12,8 @@ set
   classes_offered = 'Pre-Nursery to Class X',
   logo_url = '/school-assets/logo.jpg',
   address_line = 'T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office',
-  phone = '+91 9437044534',
+  phone = '+91 9439361634',
+  whatsapp_number = '+91 9439361634',
   email = 'info@sigmapublicschool.org',
   office_hours = '8:00 AM – 5:00 PM (Monday to Saturday)',
   google_maps_embed_url = 'https://maps.google.com/maps?q=Sigma%20Public%20School%2CTLC%20Road%2C%20Khordha&t=&z=17&ie=UTF8&iwloc=&output=embed',
@@ -33,7 +34,7 @@ update public.disclosure_info
 set
   complete_address = 'Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office',
   school_email = 'info@sigmapublicschool.org',
-  contact_details = '+91 9437044534, 06755-221029',
+  contact_details = '+91 9439361634, 06755-221029',
   updated_at = now()
 where id = 1;
 

@@ -14,8 +14,8 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   logo_url: "/school-assets/logo.jpg",
   address_line:
     "T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office",
-  phone: "+91 9437044534",
-  whatsapp_number: "+91 9437044534",
+  phone: "+91 9439361634",
+  whatsapp_number: "+91 9439361634",
   email: "info@sigmapublicschool.org",
   office_hours: "8:00 AM – 5:00 PM (Monday to Saturday)",
   google_maps_embed_url:
@@ -54,7 +54,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
     "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office",
   principal_name_qualification: "To be updated by School Office",
   school_email: "info@sigmapublicschool.org",
-  contact_details: "+91 9437044534, 06755-221029",
+  contact_details: "+91 9439361634, 06755-221029",
   section_b_documents: [
     {
       key: "affiliation_letter",
