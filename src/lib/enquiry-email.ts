@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { FALLBACK_SCHOOL_SETTINGS } from "./fallback-data";
 import { createServiceRoleClient } from "./supabase/admin";
 
@@ -52,11 +53,17 @@ async function resolveAdminEmail(): Promise<string> {
  */
 export async function sendEnquiryAdminNotification(
   payload: EnquiryNotificationPayload
-): Promise<{ sent: boolean; provider?: "resend" | "webhook"; reason?: string }> {
+): Promise<{
+  sent: boolean;
+  provider?: "smtp" | "resend" | "webhook";
+  reason?: string;
+}> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
 
-  if (!resendApiKey && !webhookUrl) {
+  if (!(smtpUser && smtpPass) && !resendApiKey && !webhookUrl) {
     return { sent: false, reason: "Email provider not configured" };
   }
 
@@ -96,6 +103,42 @@ export async function sendEnquiryAdminNotification(
       </div>
     </div>
   `;
+
+  if (smtpUser && smtpPass) {
+    try {
+      const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+      const smtpPort = Number(process.env.SMTP_PORT || "465");
+      const smtpFrom =
+        process.env.SMTP_FROM_EMAIL?.trim() ||
+        `Sigma Public School <${smtpUser}>`;
+
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+          user: smtpUser,
+          pass: smtpPass,
+        },
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
+      });
+
+      await transporter.sendMail({
+        from: smtpFrom,
+        to: adminEmail,
+        ...(payload.email ? { replyTo: payload.email } : {}),
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+
+      return { sent: true, provider: "smtp" };
+    } catch (err) {
+      console.error("[enquiry-email] SMTP send failed:", err);
+    }
+  }
 
   if (resendApiKey) {
     try {
