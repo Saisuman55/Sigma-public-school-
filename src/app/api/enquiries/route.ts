@@ -1,6 +1,9 @@
 import { randomBytes } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { sendEnquiryAdminNotification } from "@/lib/enquiry-email";
+import {
+  sendEnquiryAdminNotification,
+  sendEnquiryParentConfirmation,
+} from "@/lib/enquiry-email";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { ALLOWED_CLASSES, type AllowedClass } from "@/lib/types";
 
@@ -195,7 +198,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await sendEnquiryAdminNotification({
+    const emailPayload = {
       referenceNumber,
       parentName,
       studentName,
@@ -205,7 +208,12 @@ export async function POST(request: NextRequest) {
       callbackMethod,
       callbackTime,
       message,
-    });
+    };
+
+    await Promise.all([
+      sendEnquiryAdminNotification(emailPayload),
+      sendEnquiryParentConfirmation(emailPayload),
+    ]);
 
     return NextResponse.json(
       { reference_number: referenceNumber },

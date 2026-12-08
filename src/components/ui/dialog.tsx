@@ -81,7 +81,7 @@ export function Dialog({
         className
       )}
     >
-      <div className="flex flex-col">
+      <div className="flex max-h-[90dvh] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-between border-b border-[#B3AA96] px-5 py-3.5">
           <div>
             <h2

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -8,8 +9,10 @@ import {
   FileCheck2,
   Inbox,
   LogOut,
+  Menu,
   Settings,
 } from "lucide-react";
+import { Sheet } from "@/components/ui/sheet";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
@@ -22,6 +25,11 @@ const ADMIN_LINKS = [
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
 
   if (pathname === "/admin/login") {
     return <>{children}</>;
@@ -36,9 +44,99 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     router.refresh();
   };
 
+  const navContent = (isMobileDrawer: boolean) => (
+    <>
+      <nav aria-label={isMobileDrawer ? "Mobile admin navigation" : "Admin navigation"} className="p-3 space-y-1">
+        {ADMIN_LINKS.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex min-h-[46px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                active
+                  ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
+                  : isMobileDrawer
+                    ? "text-[#1E2A3A] hover:bg-[#D4CCB9]"
+                    : "text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div
+        className={`p-3 mt-auto border-t space-y-2 ${
+          isMobileDrawer ? "border-[#B3AA96]" : "border-white/15"
+        }`}
+      >
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+            isMobileDrawer
+              ? "border-[#9E947E] bg-[#D4CCB9] text-[#102B52] hover:bg-[#C2CEE0]"
+              : "border-white/20 text-slate-100 hover:bg-white/10"
+          }`}
+        >
+          <span>View Public Website</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className={`flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+            isMobileDrawer
+              ? "border border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
+              : "text-red-200 hover:bg-white/10"
+          }`}
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </>
+  );
+
   return (
-    <div className="min-h-screen bg-[#D5CDBE] flex flex-col md:flex-row">
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[#B3AA96] bg-[#102B52] text-white">
+    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col lg:flex-row">
+      {/* Mobile Admin Top Bar */}
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#0B1F3D] bg-[#102B52] px-4 py-3 text-white lg:hidden">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">
+            Website CMS
+          </p>
+          <h1 className="truncate font-heading text-sm font-bold">
+            Sigma Public School
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label="Open admin menu"
+          aria-expanded={drawerOpen}
+          className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#16345E] text-[#F6D58E] cursor-pointer"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+
+      {/* Mobile Admin Drawer */}
+      <Sheet
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        title="Admin CMS Menu"
+      >
+        <div className="flex h-full flex-col">{navContent(true)}</div>
+      </Sheet>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 shrink-0 flex-col border-r border-[#B3AA96] bg-[#102B52] text-white">
         <div className="p-5 border-b border-white/15">
           <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
             Website CMS
@@ -49,49 +147,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <p className="text-xs text-slate-300">Khordha • Pre-Nursery to X</p>
         </div>
 
-        <nav aria-label="Admin navigation" className="p-3 space-y-1">
-          {ADMIN_LINKS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  active
-                    ? "bg-[#D9A441] text-[#102B52] font-bold"
-                    : "text-slate-200 hover:bg-white/10"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="p-3 mt-auto border-t border-white/15 space-y-2">
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-between rounded-xl border border-white/20 px-3.5 py-2 text-xs font-semibold text-slate-100 hover:bg-white/10"
-          >
-            <span>View Public Website</span>
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="flex w-full items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold text-red-200 hover:bg-white/10"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+        {navContent(false)}
       </aside>
 
-      <div className="flex-1 p-5 sm:p-8 max-w-6xl">{children}</div>
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full">
+        {children}
+      </main>
     </div>
   );
 }

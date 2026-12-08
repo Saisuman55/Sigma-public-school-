@@ -165,7 +165,7 @@ export default async function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.16),transparent_55%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8 lg:py-24">
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Column */}
             <div className="lg:col-span-7">
@@ -190,10 +190,10 @@ export default async function HomePage() {
                 in a disciplined, caring, and transparent campus environment.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:w-auto"
                 >
                   <span>Admission Enquiry</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -201,7 +201,7 @@ export default async function HomePage() {
 
                 <Link
                   href="/mandatory-public-disclosure"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-[#16345E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
                 >
                   <FileCheck2
                     className="h-4 w-4 text-[#D9A441]"

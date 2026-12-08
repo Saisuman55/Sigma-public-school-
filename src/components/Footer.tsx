@@ -40,7 +40,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
 
   return (
     <footer className="border-t border-[#0B1F3D] bg-[#102B52] text-slate-200">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-12 sm:px-6 sm:pt-14 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
           <div className="flex flex-col gap-4 md:col-span-5">
