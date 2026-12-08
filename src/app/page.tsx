@@ -66,6 +66,39 @@ const NEP_STAGES = [
   },
 ];
 
+const WHY_CHOOSE_ITEMS = [
+  {
+    title: "Trusted Since 1994",
+    desc: "Over three decades of nurturing Khordha learners from Pre-Nursery to Class X under Sigma Education Academy (COR No. 13266).",
+    icon: Award,
+  },
+  {
+    title: "Low-Burden TLM & Smart Classes",
+    desc: "Stress-free NCERT/CBSE learning built on Teaching Learning Materials (TLM), Smart Classes, and Spoken English.",
+    icon: BookOpen,
+  },
+  {
+    title: "Practical Labs from Class I",
+    desc: "Computer Education starting in Class I alongside hands-on Science Laboratory practicals and a curated reading library.",
+    icon: Compass,
+  },
+  {
+    title: "Values, Yoga & Co-Curriculars",
+    desc: "Daily morning assembly values, yoga and meditation, sports meets, science fairs, and cultural programmes.",
+    icon: HeartPulse,
+  },
+  {
+    title: "Monthly PTMs & Progress Sharing",
+    desc: "Weekly and monthly assessments with evaluated answer sheets reviewed directly with parents every month.",
+    icon: UserCheck,
+  },
+  {
+    title: "Safe Campus & School Transport",
+    desc: "Dedicated school transport, fire and safe drinking-water compliance, and transparent CBSE Appendix-IX governance.",
+    icon: ShieldCheck,
+  },
+];
+
 const FACILITY_PILLARS = [
   {
     title: "Ventilated Classrooms",
@@ -241,7 +274,64 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Academic Journey Bento Grid (Warm Alabaster #D5CDBE) */}
+      {/* 2. Why Choose Us for Your Child (Muted Cool Slate-Tint #C9D3E0) */}
+      <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="inline-flex items-center rounded-full border border-[#9E947E] bg-[#E4DDD0] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#102B52]">
+                Parent Confidence
+              </span>
+              <h2 className="mt-3 font-heading text-2xl font-bold text-[#1E2A3A] sm:text-3xl">
+                Why Choose Us for Your Child
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-[#2B384A] sm:text-base">
+                Personal attention, stress-free academics, and open parent
+                communication from Pre-Nursery to Class X in Khordha.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/admissions"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
+              >
+                <span>Enquire for Admission</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/about"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#102B52]/70 bg-[#E4DDD0] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-xs transition-all hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm"
+              >
+                <span>Our Vision &amp; Legacy</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {WHY_CHOOSE_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Card
+                  key={item.title}
+                  className="p-6 shadow-xs transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/70"
+                >
+                  <div className="inline-flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/50 bg-[#102B52] text-[#F4D08A] shadow-xs">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                    {item.desc}
+                  </p>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Academic Journey Bento Grid (Warm Sandstone #D5CDBE) */}
       <section className="bg-[#D5CDBE] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
