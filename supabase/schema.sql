@@ -162,10 +162,12 @@ create table if not exists public.disclosure_info (
   academic_calendar_pdf_url text not null default '',
   smc_list_pdf_url text not null default '',
   pta_list_pdf_url text not null default '',
+  annual_report_pdf_url text not null default '',
   last_three_year_result_pdf_url text not null default '',
   class_x_results jsonb not null default '[]'::jsonb,
 
   -- Section D: Staff (Teaching - Strictly Principal, TGT, PRT, Pre-Primary/NTT; NO PGT)
+  vice_principal text not null default 'To be updated by School Office',
   total_teachers text not null default 'To be updated by School Office',
   tgt_count text not null default 'To be updated by School Office',
   prt_count text not null default 'To be updated by School Office',

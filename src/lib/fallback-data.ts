@@ -58,6 +58,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "affiliation_letter",
       title:
         "Copies of Affiliation / Upgradation Letter and Recent Extension of Affiliation, if any",
+      issuing_authority: "CBSE (If applicable)",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -66,6 +67,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "society_registration",
       title:
         "Copies of Societies / Trust / Company Registration / Renewal Certificate, as applicable",
+      issuing_authority: "Registrar of Societies, Odisha",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -74,6 +76,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "state_noc",
       title:
         "Copy of No Objection Certificate (NOC) issued, if applicable, by the State Govt. / UT",
+      issuing_authority: "Govt. of Odisha",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -82,6 +85,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "rte_recognition",
       title:
         "Copies of Recognition Certificate under RTE Act, 2009, and its renewal if applicable",
+      issuing_authority: "District Education Officer (DEO)",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -90,6 +94,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "building_safety",
       title:
         "Copy of Valid Building Safety Certificate as per the National Building Code",
+      issuing_authority: "Competent Authority / PWD",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -98,6 +103,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "fire_safety",
       title:
         "Copy of Valid Fire Safety Certificate issued by the Competent Authority",
+      issuing_authority: "Odisha Fire & Emergency Service",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -106,6 +112,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "deo_self_cert",
       title:
         "Copy of the DEO Certificate submitted by the school for affiliation/upgradation/extension or Self Certification by school",
+      issuing_authority: "DEO / School Management",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -114,6 +121,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "water_health_sanitation",
       title:
         "Copies of Valid Water, Health and Sanitation Certificates & Drinking Water Testing Report",
+      issuing_authority: "Public Health / Municipal Authority",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -123,8 +131,10 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
   academic_calendar_pdf_url: "",
   smc_list_pdf_url: "",
   pta_list_pdf_url: "",
+  annual_report_pdf_url: "",
   last_three_year_result_pdf_url: "",
   class_x_results: [],
+  vice_principal: "To be updated by School Office",
   total_teachers: "To be updated by School Office",
   tgt_count: "To be updated by School Office",
   prt_count: "To be updated by School Office",

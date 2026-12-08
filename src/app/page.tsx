@@ -4,9 +4,16 @@ import {
   Award,
   Bell,
   BookOpen,
+  Building2,
   Calendar,
+  Compass,
+  Droplets,
+  ExternalLink,
   FileCheck2,
+  Flame,
   GraduationCap,
+  HeartPulse,
+  Layers,
   MapPin,
   ShieldCheck,
   Sparkles,
@@ -15,6 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
+  getDisclosureInfo,
   getPublishedGallery,
   getPublishedNotices,
   getSchoolSettings,
@@ -22,113 +30,124 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const ACADEMIC_WINGS = [
+const NEP_STAGES = [
   {
-    stage: "Foundational Wing",
-    classes: "Pre-Nursery, Nursery, LKG & UKG",
+    stage: "Foundational Stage",
+    classes: "Pre-Nursery – UKG",
     summary:
-      "Play-way learning, phonics, early numeracy, storytelling, and joyful socialisation in a warm, child-safe setting.",
+      "Play-way discovery, phonics, early numeracy, storytelling, and joyful socialisation in a warm, child-safe environment.",
     icon: Sparkles,
   },
   {
-    stage: "Preparatory & Middle Wing",
-    classes: "Classes I to VIII",
+    stage: "Preparatory Stage",
+    classes: "Classes I – V",
     summary:
-      "Structured conceptual learning across Languages, Mathematics, Science, Social Studies, and Computer Education.",
+      "Strong foundational literacy, bilingual communication, mathematical reasoning, EVS, and creative expression.",
     icon: BookOpen,
   },
   {
-    stage: "Secondary Wing",
-    classes: "Classes IX & X",
+    stage: "Middle Stage",
+    classes: "Classes VI – VIII",
     summary:
-      "Focused academic mentoring, laboratory practicals, analytical problem-solving, and Class X Board preparation.",
+      "Subject-specific depth in Science, Mathematics, Social Science, Computer Education, and project-based inquiry.",
+    icon: Layers,
+  },
+  {
+    stage: "Secondary Stage",
+    classes: "Classes IX – X",
+    summary:
+      "Conceptual mastery, laboratory practicals, analytical problem-solving, and structured Class X Board readiness.",
     icon: GraduationCap,
   },
 ];
 
-const FEATURED_FACILITIES = [
+const FACILITY_PILLARS = [
   {
-    title: "Bright, Ventilated Classrooms",
-    description:
-      "Naturally lit, age-appropriate learning spaces designed for focused classroom engagement from Pre-Nursery to Class X.",
-    image: "/images/facility-classroom.jpg",
-    alt: "Illustrative sample of a sunlit school classroom",
+    title: "Ventilated Classrooms",
+    desc: "Age-appropriate, sunlit rooms designed for focused learning from Pre-Nursery to Class X.",
+    icon: Building2,
   },
   {
-    title: "Science & Computer Laboratories",
-    description:
-      "Dedicated practical laboratories supporting hands-on experimentation, scientific inquiry, and digital literacy.",
-    image: "/images/facility-lab.jpg",
-    alt: "Illustrative sample of a school science and computer laboratory",
+    title: "Science, Math & IT Labs",
+    desc: "Practical laboratories enabling hands-on experiments and computing skills.",
+    icon: Compass,
   },
   {
     title: "Library & Reading Room",
-    description:
-      "Curated reference books, storybooks, and periodicals in a calm reading environment for lifelong learning habits.",
-    image: "/images/facility-library.jpg",
-    alt: "Illustrative sample of a school library reading room",
+    desc: "Curated books, reference volumes, and periodicals building lifelong reading habits.",
+    icon: BookOpen,
+  },
+  {
+    title: "Playground & Sports",
+    desc: "Dedicated outdoor recreation and physical education for fitness and teamwork.",
+    icon: Award,
   },
 ];
 
+const SAFETY_PILLARS = [
+  { label: "CCTV-Monitored Campus", icon: ShieldCheck },
+  { label: "Fire Safety Compliance", icon: Flame },
+  { label: "Medical & First-Aid Room", icon: HeartPulse },
+  { label: "Filtered Drinking Water", icon: Droplets },
+  { label: "Verified Visitor Entry", icon: UserCheck },
+];
+
 export default async function HomePage() {
-  const [settings, notices, gallery] = await Promise.all([
+  const [settings, disclosure, notices, gallery] = await Promise.all([
     getSchoolSettings(),
+    getDisclosureInfo(),
     getPublishedNotices(4),
     getPublishedGallery(4),
   ]);
 
   return (
     <div>
-      {/* Band 1: Asymmetric Split Institutional Hero (White + Soft Ivory Surface) */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
+      {/* 1. Asymmetric Split Hero (Royal Navy #102B52) */}
+      <section className="relative overflow-hidden bg-[#102B52] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] bg-[#F8FAFC] lg:block"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.16),transparent_55%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
-            {/* Left: Editorial Value Proposition */}
-            <div className="lg:col-span-6">
-              <Badge variant="gold">
-                <Award className="h-3.5 w-3.5 text-[#9A6E1B]" aria-hidden="true" />
+            {/* Left Column */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/50 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#F4D08A]">
+                <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
                 <span>
-                  Est. {settings.established_year} • Khordha, Odisha •{" "}
-                  {settings.classes_offered}
+                  EST. {settings.established_year} • KHORDHA, ODISHA
                 </span>
-              </Badge>
+              </div>
 
-              <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-[#102B52] sm:text-5xl sm:leading-[1.08]">
-                Nurturing Strong Foundations &amp; Character Since 1994
+              <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
+                Strong Academic Foundations &amp; Character from Pre-Nursery to
+                Class X
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Welcome to{" "}
-                <strong className="font-semibold text-[#102B52]">
-                  {settings.school_name}
-                </strong>
-                , Khordha, Odisha. We deliver structured, child-centred school
-                education from{" "}
-                <strong className="font-semibold text-[#102B52]">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                {settings.school_name} in Khordha, Odisha provides structured,
+                child-centred school education from{" "}
+                <strong className="font-semibold text-white">
                   Pre-Nursery to Class X
                 </strong>{" "}
-                in a safe, disciplined campus.
+                in a disciplined, caring, and transparent campus environment.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#1D4F91] active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98]"
                 >
-                  <span>Submit Admission Enquiry</span>
+                  <span>Admission Enquiry</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
 
                 <Link
                   href="/mandatory-public-disclosure"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#102B52] transition-[background-color,border-color,transform] duration-150 hover:border-[#102B52] hover:bg-[#F8FAFC] active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20 active:scale-[0.98]"
                 >
                   <FileCheck2
-                    className="h-4 w-4 text-[#9A6E1B]"
+                    className="h-4 w-4 text-[#D9A441]"
                     aria-hidden="true"
                   />
                   <span>Mandatory Public Disclosure</span>
@@ -136,45 +155,58 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Right: Asymmetric Architectural Visual Composition */}
-            <div className="lg:col-span-6">
-              <div className="flex flex-col gap-3">
-                <figure className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/facility-classroom.jpg"
-                    alt="Illustrative sample of a sunlit classroom"
-                    width={800}
-                    height={500}
-                    className="aspect-16/10 w-full object-cover"
-                  />
-                  <figcaption className="border-t border-slate-200 bg-white/95 px-3.5 py-2 text-[11px] font-medium text-slate-600">
-                    Illustrative Sample — Replace with school campus photos in
-                    Admin CMS
-                  </figcaption>
-                </figure>
+            {/* Right Column: School At-a-Glance Card */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-white/15 bg-[#0C2242]/90 p-6 shadow-xl sm:p-7">
+                <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                  <div>
+                    <h2 className="font-heading text-lg font-bold text-white">
+                      School At-a-Glance
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Four Academic Stages • Pre-Nursery to Class X
+                    </p>
+                  </div>
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/40 bg-[#102B52] text-[#D9A441]">
+                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <figure className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/facility-lab.jpg"
-                      alt="Illustrative sample of a science and computer laboratory"
-                      width={480}
-                      height={300}
-                      className="aspect-16/10 w-full object-cover"
-                    />
-                  </figure>
-                  <figure className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/facility-library.jpg"
-                      alt="Illustrative sample of a school library and reading room"
-                      width={480}
-                      height={300}
-                      className="aspect-16/10 w-full object-cover"
-                    />
-                  </figure>
+                <ul className="mt-4 divide-y divide-white/10 text-sm">
+                  {NEP_STAGES.map((item) => (
+                    <li
+                      key={item.stage}
+                      className="flex items-center justify-between gap-3 py-3"
+                    >
+                      <span className="font-heading font-semibold text-white">
+                        {item.stage}
+                      </span>
+                      <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold text-[#F4D08A]">
+                        {item.classes}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs">
+                  <Link
+                    href="/academics"
+                    className="font-semibold text-[#F4D08A] transition-colors hover:text-white"
+                  >
+                    Curriculum &amp; Timings
+                  </Link>
+                  <Link
+                    href="/mandatory-public-disclosure"
+                    className="font-semibold text-slate-200 transition-colors hover:text-white"
+                  >
+                    CBSE Appendix-IX
+                  </Link>
+                  <Link
+                    href="/admissions"
+                    className="font-semibold text-slate-200 transition-colors hover:text-white"
+                  >
+                    Enquire Now
+                  </Link>
                 </div>
               </div>
             </div>
@@ -182,75 +214,101 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Band 2: Royal Navy Institutional Continuum (Pre-Nursery to Class X) */}
-      <section className="bg-[#102B52] py-16 text-white sm:py-20">
+      {/* 2. Academic Journey Bento Grid (Pure White #FFFFFF) */}
+      <section className="bg-white py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-8 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
-                Academic Wings: Pre-Nursery to Class X
+              <h2 className="font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
+                Academic Journey: Pre-Nursery to Class X
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-slate-300">
-                Three structured stages guiding every learner from early
-                childhood readiness to Class X Board preparation.
+              <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+                A clear, age-appropriate learning progression tailored to every
+                stage of school life.
               </p>
             </div>
             <Link
               href="/academics"
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] transition-colors duration-150 hover:text-white"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
             >
-              <span>Explore Curriculum &amp; Timings</span>
+              <span>Explore Academics</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-8 grid divide-y divide-white/15 md:grid-cols-3 md:divide-x md:divide-y-0">
-            {ACADEMIC_WINGS.map((wing) => {
-              const Icon = wing.icon;
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {NEP_STAGES.map((stage) => {
+              const Icon = stage.icon;
               return (
-                <div
-                  key={wing.stage}
-                  className="py-6 md:px-7 md:py-2 first:md:pl-0 last:md:pr-0"
+                <Card
+                  key={stage.stage}
+                  className="overflow-hidden transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/50"
                 >
-                  <div className="flex items-center gap-2.5 text-[#D9A441]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                    <span className="text-xs font-bold tracking-wide text-[#F4D08A]">
-                      {wing.classes}
-                    </span>
+                  <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
+                  <div className="p-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      <Badge variant="gold">{stage.classes}</Badge>
+                    </div>
+                    <h3 className="mt-4 font-heading text-lg font-bold text-[#102B52]">
+                      {stage.stage}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {stage.summary}
+                    </p>
                   </div>
-                  <h3 className="mt-3 font-heading text-xl font-bold text-white">
-                    {wing.stage}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    {wing.summary}
-                  </p>
-                </div>
+                </Card>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* Band 3: Crisp White — Principal's Desk & Live Notice Board */}
-      <section className="bg-white py-16 sm:py-20">
+      {/* 3. Editorial Principal's Message & Live Notice Board (Soft Surface Grey #F8FAFC) */}
+      <section className="border-y border-slate-200 bg-[#F8FAFC] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
-            {/* Editorial Principal's Message */}
-            <div className="flex flex-col justify-between rounded-2xl bg-[#F8FAFC] p-6 sm:p-8 lg:col-span-7">
-              <div>
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-                  <UserCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>From the Principal&apos;s Desk</span>
+            {/* Principal's Message */}
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-7">
+              <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
+                <div className="sm:col-span-4">
+                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                    {settings.principal_photo_url ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={settings.principal_photo_url}
+                        alt={`Principal ${settings.principal_name}`}
+                        width={320}
+                        height={400}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="p-4 text-center">
+                        <UserCheck
+                          className="mx-auto h-10 w-10 text-slate-400"
+                          aria-hidden="true"
+                        />
+                        <p className="mt-2 text-[11px] font-medium text-slate-600">
+                          Principal Portrait (CMS)
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <h2 className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
-                  A Message to Parents &amp; Students
-                </h2>
-                <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-700 sm:text-base">
-                  {settings.principal_message}
-                </p>
+
+                <div className="sm:col-span-8">
+                  <h2 className="font-heading text-2xl font-bold text-[#102B52]">
+                    From the Principal&apos;s Desk
+                  </h2>
+                  <blockquote className="mt-4 border-l-2 border-[#D9A441] pl-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+                    {settings.principal_message}
+                  </blockquote>
+                </div>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
                 <div>
                   <p className="font-heading text-sm font-bold text-[#102B52]">
                     {settings.principal_name}
@@ -261,16 +319,16 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors duration-150 hover:border-[#102B52]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52]"
                 >
-                  <span>Read Full Message</span>
+                  <span>About Our School</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
-            {/* Live Notice Board & Upcoming Events */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-5">
+            {/* Live Notice Board & Events */}
+            <Card className="p-6 lg:col-span-5">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
@@ -280,7 +338,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/news"
-                  className="text-xs font-semibold text-[#1D4F91] transition-colors duration-150 hover:underline"
+                  className="text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
                   View All
                 </Link>
@@ -315,161 +373,211 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           </div>
         </div>
       </section>
 
-      {/* Band 4: Soft Surface Grey — Campus Infrastructure & Facilities */}
-      <section className="bg-[#F8FAFC] py-16 sm:py-20">
+      {/* 4. Campus Facilities & Student Safety Band (Deep Royal Navy #102B52) */}
+      <section className="bg-[#102B52] py-20 text-white lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-8 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
-                Infrastructure &amp; Learning Spaces
+              <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
+                Campus Facilities &amp; Student Safety
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                Sample learning environments below are illustrative; replace with
-                verified campus photography in the Admin CMS.
+              <p className="mt-2 max-w-2xl text-sm text-slate-300">
+                Purposeful learning spaces paired with campus-wide safety and
+                hygiene protocols.
               </p>
             </div>
             <Link
               href="/facilities"
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors duration-150 hover:text-[#102B52] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] transition-colors hover:text-white"
             >
-              <span>All Facilities</span>
+              <span>Explore All Facilities</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {FEATURED_FACILITIES.map((item) => (
-              <Card key={item.title} className="overflow-hidden">
-                <div className="relative aspect-16/10 overflow-hidden bg-slate-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt={item.alt}
-                    width={640}
-                    height={400}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-medium text-white">
-                    Illustrative Sample — Replace in Admin CMS
-                  </span>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-heading text-base font-bold text-[#102B52]">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {FACILITY_PILLARS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-white/15 bg-white/5 p-6"
+                >
+                  <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D9A441]/15 text-[#D9A441]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 font-heading text-base font-bold text-white">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {item.description}
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    {item.desc}
                   </p>
                 </div>
-              </Card>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4">
-            <div className="flex items-center gap-3">
-              <ShieldCheck
-                className="h-5 w-5 shrink-0 text-[#1D4F91]"
-                aria-hidden="true"
-              />
-              <p className="text-sm text-slate-700">
-                <strong className="text-[#102B52]">
-                  Safe &amp; Hygienic Campus:
-                </strong>{" "}
-                CCTV monitoring, fire safety compliance, clean drinking water,
-                and medical first-aid support.
-              </p>
-            </div>
-            <Link
-              href="/facilities"
-              className="text-xs font-semibold text-[#1D4F91] hover:underline"
-            >
-              Safety Details
-            </Link>
+          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-[#0C2242] p-5">
+            {SAFETY_PILLARS.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={feat.label}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-100"
+                >
+                  <Icon className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+                  <span>{feat.label}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Band 5: Crisp White — Campus Gallery Preview */}
+      {/* 5. Transparent Compliance & Parent Trust Strip (Pure White #FFFFFF) */}
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <h2 className="font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
-              Campus Gallery
-            </h2>
-            <Link
-              href="/gallery"
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors duration-150 hover:text-[#102B52] hover:underline"
-            >
-              <span>Open Gallery</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="font-heading text-xl font-bold text-[#102B52] sm:text-2xl">
+                  Transparent Governance &amp; Parent Documents
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Access CBSE Appendix-IX disclosures, fee structure, and
+                  academic schedules directly.
+                </p>
+              </div>
+              <Link
+                href="/mandatory-public-disclosure"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91]"
+              >
+                <FileCheck2 className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+                <span>Mandatory Public Disclosure</span>
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Link
+                href="/mandatory-public-disclosure"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+              >
+                <span>CBSE Appendix-IX</span>
+                <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+              </Link>
+
+              {disclosure.academic_calendar_pdf_url ? (
+                <a
+                  href={disclosure.academic_calendar_pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                >
+                  <span>Annual Academic Calendar</span>
+                  <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  href="/academics"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                >
+                  <span>Academic Calendar</span>
+                  <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                </Link>
+              )}
+
+              {disclosure.fee_structure_pdf_url ? (
+                <a
+                  href={disclosure.fee_structure_pdf_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                >
+                  <span>Fee Structure PDF</span>
+                  <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link
+                  href="/mandatory-public-disclosure#section-c"
+                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                >
+                  <span>Fee Structure (Section C)</span>
+                  <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                </Link>
+              )}
+
+              <Link
+                href="/admissions"
+                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+              >
+                <span>Schedule Campus Visit</span>
+                <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          {gallery.length > 0 ? (
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {gallery.map((photo) => (
+          {/* Campus Gallery Preview */}
+          {gallery.length > 0 && (
+            <div className="mt-14">
+              <div className="flex items-center justify-between">
+                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                  Campus Gallery
+                </h2>
                 <Link
-                  key={photo.id}
                   href="/gallery"
-                  className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors duration-150 hover:border-[#1D4F91]"
+                  className="text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
-                  <div className="aspect-4/3 overflow-hidden bg-slate-100">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photo.image_url}
-                      alt={photo.title}
-                      width={480}
-                      height={360}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-3.5">
-                    <p className="truncate font-heading text-sm font-semibold text-[#102B52]">
+                  View All Photos
+                </Link>
+              </div>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {gallery.map((photo) => (
+                  <Link
+                    key={photo.id}
+                    href="/gallery"
+                    className="group overflow-hidden rounded-xl border border-slate-200 bg-white"
+                  >
+                    <div className="aspect-4/3 overflow-hidden bg-slate-100">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photo.image_url}
+                        alt={photo.title}
+                        width={480}
+                        height={360}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                      />
+                    </div>
+                    <p className="truncate p-3 font-heading text-xs font-semibold text-[#102B52]">
                       {photo.title}
                     </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 text-center">
-              <p className="text-sm text-slate-600">
-                Campus event photographs are published through the School
-                Website CMS with parental consent.
-              </p>
-              <Link
-                href="/gallery"
-                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:underline"
-              >
-                <span>Visit Gallery Page</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </div>
       </section>
 
-      {/* Band 6: Soft Surface Grey — Admission Enquiry + Khordha Map */}
+      {/* 6. Admission Enquiry CTA Banner + Map Preview (Soft Surface Grey #F8FAFC) */}
       <section className="border-t border-slate-200 bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <div className="rounded-2xl bg-[#102B52] p-8 text-white">
-              <p className="text-xs font-semibold text-[#F4D08A]">
+              <Badge variant="gold" className="bg-[#D9A441]/20 text-[#F4D08A]">
                 Admissions • Pre-Nursery to Class X
-              </p>
-              <h2 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">
+              </Badge>
+              <h2 className="mt-4 font-heading text-2xl font-bold sm:text-3xl">
                 Plan a Campus Visit in Khordha
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-200">
                 Submit an online Admission Enquiry and our School Office will
-                call or message you to schedule a campus tour and share document
+                connect with you to schedule a campus tour and share document
                 guidelines.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -482,7 +590,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-white/10"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                 >
                   <span>Contact Office</span>
                 </Link>

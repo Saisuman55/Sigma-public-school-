@@ -131,7 +131,7 @@ export default function FacilitiesPage() {
                       className="h-full w-full object-cover"
                     />
                     <span className="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-medium text-white">
-                      Illustrative Sample — Replace in Admin CMS
+                      Illustrative Preview — Replace in Admin CMS
                     </span>
                   </div>
                 )}

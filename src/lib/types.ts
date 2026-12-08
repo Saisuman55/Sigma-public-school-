@@ -70,6 +70,7 @@ export type DisclosureDocStatus =
 export interface DisclosureDocumentRow {
   key: string;
   title: string;
+  issuing_authority?: string;
   validity: string;
   status: DisclosureDocStatus;
   pdf_url: string;
@@ -96,8 +97,10 @@ export interface DisclosureInfo {
   academic_calendar_pdf_url: string;
   smc_list_pdf_url: string;
   pta_list_pdf_url: string;
+  annual_report_pdf_url: string;
   last_three_year_result_pdf_url: string;
   class_x_results: ClassXResultRow[];
+  vice_principal: string;
   total_teachers: string;
   tgt_count: string;
   prt_count: string;

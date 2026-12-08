@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, PlayCircle } from "lucide-react";
+import { Clock, ExternalLink, PlayCircle } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
 import { PrintDisclosureButton } from "@/components/PrintDisclosureButton";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Mandatory Public Disclosure (CBSE Appendix-IX)",
   description:
-    "Official CBSE Revised Appendix-IX Mandatory Public Disclosure for Sigma Public School, Khordha, Odisha (Pre-Nursery to Class X).",
+    "Official CBSE Circular 01/2026 & Revised Appendix-IX Mandatory Public Disclosure for Sigma Public School, Khordha, Odisha (Pre-Nursery to Class X).",
 };
 
 function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string }) {
@@ -40,6 +40,14 @@ export default async function MandatoryPublicDisclosurePage() {
     getSchoolSettings(),
   ]);
 
+  const lastUpdated = disclosure.updated_at
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(disclosure.updated_at))
+    : "To be updated by School Office";
+
   const jumpLinks = [
     { id: "section-a", label: "A. General Information" },
     { id: "section-b", label: "B. Documents & Info" },
@@ -55,13 +63,19 @@ export default async function MandatoryPublicDisclosurePage() {
         breadcrumb="Mandatory Public Disclosure"
         subtitle={`${settings.school_name}, ${settings.location_label} • Est. ${settings.established_year} • Pre-Nursery to Class X`}
       >
-        <PrintDisclosureButton />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <PrintDisclosureButton />
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
+            <Clock className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+            <span>Last Updated: {lastUpdated}</span>
+          </p>
+        </div>
       </PageBanner>
 
       {/* Sticky Jump Navigation */}
       <nav
         aria-label="Disclosure sections"
-        className="no-print sticky top-[108px] z-30 border-b border-slate-200 bg-[#F8FAFC]/95 backdrop-blur-sm"
+        className="no-print sticky top-[104px] z-30 border-b border-slate-200 bg-[#F8FAFC]/95 backdrop-blur-sm"
       >
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
           {jumpLinks.map((link) => (
@@ -80,7 +94,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION A */}
         <section
           id="section-a"
-          className="scroll-mt-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+          className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
         >
           <h2 className="font-heading text-xl font-bold text-[#102B52]">
             A. General Information
@@ -89,7 +103,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
-                  <th className="w-16 px-4 py-3">Sl No.</th>
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/3 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
@@ -139,7 +153,9 @@ export default async function MandatoryPublicDisclosurePage() {
                   <td className="px-4 py-3 font-medium text-slate-700">
                     School Email ID
                   </td>
-                  <td className="px-4 py-3 break-all">{disclosure.school_email}</td>
+                  <td className="break-all px-4 py-3">
+                    {disclosure.school_email}
+                  </td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3 font-medium">7</td>
@@ -165,19 +181,24 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION B */}
         <section
           id="section-b"
-          className="scroll-mt-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+          className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
         >
           <h2 className="font-heading text-xl font-bold text-[#102B52]">
-            B. Documents and Information
+            B. Documents and Information (Self-Attested PDFs)
           </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            All uploaded documents are self-attested by School Management &amp;
+            Principal and hosted directly on secure school storage.
+          </p>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left text-sm tabular-nums">
+            <table className="w-full min-w-[680px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
-                  <th className="w-16 px-4 py-3">Sl No.</th>
-                  <th className="px-4 py-3">Documents / Information</th>
-                  <th className="w-40 px-4 py-3">Validity / Date</th>
-                  <th className="w-44 px-4 py-3">Document Link</th>
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
+                  <th className="px-4 py-3">Document Name</th>
+                  <th className="w-48 px-4 py-3">Issuing Authority</th>
+                  <th className="w-36 px-4 py-3">Valid Until</th>
+                  <th className="w-40 px-4 py-3">Document Link</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -185,6 +206,9 @@ export default async function MandatoryPublicDisclosurePage() {
                   <tr key={doc.key || idx}>
                     <td className="px-4 py-3 font-medium">{idx + 1}</td>
                     <td className="px-4 py-3 text-slate-700">{doc.title}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {doc.issuing_authority || "Competent Authority"}
+                    </td>
                     <td className="px-4 py-3 text-slate-600">{doc.validity}</td>
                     <td className="px-4 py-3">
                       {doc.status === "NOT_APPLICABLE" ? (
@@ -205,7 +229,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION C */}
         <section
           id="section-c"
-          className="scroll-mt-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+          className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
         >
           <h2 className="font-heading text-xl font-bold text-[#102B52]">
             C. Result and Academics (Up to Class X)
@@ -214,7 +238,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
-                  <th className="w-16 px-4 py-3">Sl No.</th>
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="px-4 py-3">Documents / Information</th>
                   <th className="w-44 px-4 py-3">Document Link</th>
                 </tr>
@@ -223,7 +247,8 @@ export default async function MandatoryPublicDisclosurePage() {
                 <tr>
                   <td className="px-4 py-3 font-medium">1</td>
                   <td className="px-4 py-3 text-slate-700">
-                    Fee Structure of the School (Pre-Nursery to Class X)
+                    Fee Structure of the School (Current Session, Pre-Nursery to
+                    Class X)
                   </td>
                   <td className="px-4 py-3">
                     <PdfLinkCell url={disclosure.fee_structure_pdf_url} />
@@ -259,10 +284,21 @@ export default async function MandatoryPublicDisclosurePage() {
                 <tr>
                   <td className="px-4 py-3 font-medium">5</td>
                   <td className="px-4 py-3 text-slate-700">
+                    Annual School Report (CBSE Clause 14.5)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.annual_report_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">6</td>
+                  <td className="px-4 py-3 text-slate-700">
                     Last Three-Year Result of the Board Examination (Class X)
                   </td>
                   <td className="px-4 py-3">
-                    <PdfLinkCell url={disclosure.last_three_year_result_pdf_url} />
+                    <PdfLinkCell
+                      url={disclosure.last_three_year_result_pdf_url}
+                    />
                   </td>
                 </tr>
               </tbody>
@@ -273,9 +309,10 @@ export default async function MandatoryPublicDisclosurePage() {
             Result Class: X (Last 3 Years)
           </h3>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
+            <table className="w-full min-w-[600px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="px-4 py-3">Year</th>
                   <th className="px-4 py-3">No. of Registered Students</th>
                   <th className="px-4 py-3">No. of Students Passed</th>
@@ -287,6 +324,7 @@ export default async function MandatoryPublicDisclosurePage() {
                 {disclosure.class_x_results.length > 0 ? (
                   disclosure.class_x_results.map((row, idx) => (
                     <tr key={`${row.year}-${idx}`}>
+                      <td className="px-4 py-3 font-medium">{idx + 1}</td>
                       <td className="px-4 py-3 font-semibold text-[#102B52]">
                         {row.year}
                       </td>
@@ -301,7 +339,7 @@ export default async function MandatoryPublicDisclosurePage() {
                 ) : (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="px-4 py-6 text-center text-sm text-slate-600"
                     >
                       Class X Board Examination result records to be updated by
@@ -317,7 +355,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION D */}
         <section
           id="section-d"
-          className="scroll-mt-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+          className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
         >
           <h2 className="font-heading text-xl font-bold text-[#102B52]">
             D. Staff (Teaching — Pre-Nursery to Class X)
@@ -326,7 +364,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
-                  <th className="w-16 px-4 py-3">Sl No.</th>
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/2 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
@@ -342,26 +380,33 @@ export default async function MandatoryPublicDisclosurePage() {
                 <tr>
                   <td className="px-4 py-3 font-medium">2</td>
                   <td className="px-4 py-3 text-slate-700">
+                    Vice Principal / Headmistress (If applicable)
+                  </td>
+                  <td className="px-4 py-3">{disclosure.vice_principal}</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 text-slate-700">
                     Total No. of Teachers
                   </td>
                   <td className="px-4 py-3">{disclosure.total_teachers}</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">2a</td>
+                  <td className="px-4 py-3 font-medium">3a</td>
                   <td className="px-4 py-3 text-slate-700">
                     Trained Graduate Teachers (TGT)
                   </td>
                   <td className="px-4 py-3">{disclosure.tgt_count}</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">2b</td>
+                  <td className="px-4 py-3 font-medium">3b</td>
                   <td className="px-4 py-3 text-slate-700">
                     Primary Teachers (PRT)
                   </td>
                   <td className="px-4 py-3">{disclosure.prt_count}</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">2c</td>
+                  <td className="px-4 py-3 font-medium">3c</td>
                   <td className="px-4 py-3 text-slate-700">
                     Pre-Primary / Nursery Trained Teachers (NTT)
                   </td>
@@ -370,37 +415,38 @@ export default async function MandatoryPublicDisclosurePage() {
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">3</td>
+                  <td className="px-4 py-3 font-medium">4</td>
                   <td className="px-4 py-3 text-slate-700">
-                    Teachers–Section Ratio
+                    Teaching Staff Qualification List (Name, Designation,
+                    Qualification ONLY)
+                  </td>
+                  <td className="px-4 py-3">
+                    <PdfLinkCell url={disclosure.staff_qualification_pdf_url} />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 text-slate-700">
+                    Teachers–Section Ratio (Clause 5.4 benchmark: 1.5:1)
                   </td>
                   <td className="px-4 py-3">
                     {disclosure.teacher_section_ratio}
                   </td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">4</td>
+                  <td className="px-4 py-3 font-medium">6</td>
                   <td className="px-4 py-3 text-slate-700">
                     Details of Special Educator
                   </td>
                   <td className="px-4 py-3">{disclosure.special_educator}</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium">5</td>
+                  <td className="px-4 py-3 font-medium">7</td>
                   <td className="px-4 py-3 text-slate-700">
                     Details of Counsellor and Wellness Teacher
                   </td>
                   <td className="px-4 py-3">
                     {disclosure.counsellor_wellness_teacher}
-                  </td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 font-medium">6</td>
-                  <td className="px-4 py-3 text-slate-700">
-                    Staff Qualification List (Name, Designation, Qualification)
-                  </td>
-                  <td className="px-4 py-3">
-                    <PdfLinkCell url={disclosure.staff_qualification_pdf_url} />
                   </td>
                 </tr>
               </tbody>
@@ -411,7 +457,7 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION E */}
         <section
           id="section-e"
-          className="scroll-mt-40 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs sm:p-6"
+          className="scroll-mt-40 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"
         >
           <h2 className="font-heading text-xl font-bold text-[#102B52]">
             E. School Infrastructure
@@ -420,7 +466,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-slate-200 bg-[#F8FAFC] text-xs font-semibold text-slate-600">
-                  <th className="w-16 px-4 py-3">Sl No.</th>
+                  <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/2 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
@@ -453,7 +499,7 @@ export default async function MandatoryPublicDisclosurePage() {
                 <tr>
                   <td className="px-4 py-3 font-medium">4</td>
                   <td className="px-4 py-3 text-slate-700">
-                    Library Facility
+                    No. and Size of Library (in sq. mtr)
                   </td>
                   <td className="px-4 py-3">{disclosure.library_details}</td>
                 </tr>
@@ -499,7 +545,10 @@ export default async function MandatoryPublicDisclosurePage() {
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
                       >
-                        <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        <PlayCircle
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
                         <span>Watch Inspection Video</span>
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>

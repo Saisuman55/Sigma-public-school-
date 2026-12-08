@@ -48,7 +48,20 @@ export default function PrivacyPolicyPage() {
 
         <section>
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
-            3. Campus Gallery &amp; Parental Consent
+            3. Staff Disclosure &amp; Child Data Protection
+          </h2>
+          <p className="mt-2 max-w-prose">
+            In compliance with CBSE norms and the DPDP Act, 2023, no student
+            personal data (names, admission numbers, or parent phone numbers) is
+            ever published on public pages or public PDFs. Teaching staff
+            qualification disclosures publish only Name, Designation, and
+            Qualification—never personal phone numbers or home addresses.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-heading text-lg font-bold text-[#102B52]">
+            4. Campus Gallery &amp; Parental Consent
           </h2>
           <p className="mt-2 max-w-prose">
             Photographs published on the Campus Gallery are curated by the
@@ -60,7 +73,7 @@ export default function PrivacyPolicyPage() {
 
         <section>
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
-            4. Cookies &amp; Session Storage
+            5. Cookies &amp; Session Storage
           </h2>
           <p className="mt-2 max-w-prose">
             Public visitors can browse all informational pages without cookies

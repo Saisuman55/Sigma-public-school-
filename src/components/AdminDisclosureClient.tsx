@@ -1,13 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { Loader2, Plus, Save, Trash2, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, Loader2, Plus, Save, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type {
   ClassXResultRow,
   DisclosureDocStatus,
   DisclosureInfo,
 } from "@/lib/types";
+
+const SAFETY_CERT_KEYS = new Set([
+  "building_safety",
+  "fire_safety",
+  "water_health_sanitation",
+]);
+
+function getExpiryWarning(validity: string): string | null {
+  const trimmed = validity.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  const date = new Date(`${trimmed}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  const daysLeft = Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  if (daysLeft < 0) return `Expired ${Math.abs(daysLeft)} day(s) ago`;
+  if (daysLeft <= 30) return `Expires in ${daysLeft} day(s)`;
+  return null;
+}
 
 export function AdminDisclosureClient({
   initialDisclosure,
@@ -18,6 +35,16 @@ export function AdminDisclosureClient({
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState("");
+
+  const expiryAlerts = useMemo(() => {
+    return form.section_b_documents
+      .filter((doc) => SAFETY_CERT_KEYS.has(doc.key))
+      .map((doc) => ({
+        title: doc.title,
+        warning: getExpiryWarning(doc.validity),
+      }))
+      .filter((item) => Boolean(item.warning));
+  }, [form.section_b_documents]);
 
   const uploadPdfToBucket = async (
     file: File,
@@ -82,7 +109,12 @@ export function AdminDisclosureClient({
 
   const updateDocRow = (
     idx: number,
-    patch: Partial<{ validity: string; status: DisclosureDocStatus; pdf_url: string }>
+    patch: Partial<{
+      issuing_authority: string;
+      validity: string;
+      status: DisclosureDocStatus;
+      pdf_url: string;
+    }>
   ) => {
     setForm((prev) => ({
       ...prev,
@@ -136,8 +168,10 @@ export function AdminDisclosureClient({
             CBSE Mandatory Public Disclosure (Appendix-IX)
           </h1>
           <p className="text-sm text-slate-600">
-            Strictly Pre-Nursery to Class X. Upload PDFs to the{" "}
-            <code className="font-mono">public-disclosures</code> bucket.
+            Strictly Pre-Nursery to Class X. Upload self-attested PDFs to{" "}
+            <code className="font-mono">public-disclosures</code>. Enter safety
+            certificate dates as <code className="font-mono">YYYY-MM-DD</code>{" "}
+            for automatic expiry alerts.
           </p>
         </div>
 
@@ -154,6 +188,23 @@ export function AdminDisclosureClient({
           <span>Save Disclosure</span>
         </button>
       </div>
+
+      {expiryAlerts.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-1.5"
+        >
+          <div className="flex items-center gap-2 font-bold">
+            <AlertTriangle className="h-4 w-4 text-amber-700" />
+            <span>Certificate Expiry Warning</span>
+          </div>
+          {expiryAlerts.map((a) => (
+            <p key={a.title}>
+              <strong>{a.warning}:</strong> {a.title}
+            </p>
+          ))}
+        </div>
+      )}
 
       {statusMsg && (
         <div
@@ -215,11 +266,21 @@ export function AdminDisclosureClient({
               <p className="text-sm font-semibold text-[#102B52]">
                 {idx + 1}. {doc.title}
               </p>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-4">
                 <input
                   type="text"
-                  aria-label={`Validity for ${doc.title}`}
-                  placeholder="Validity / Date"
+                  aria-label={`Issuing Authority for ${doc.title}`}
+                  placeholder="Issuing Authority"
+                  value={doc.issuing_authority ?? ""}
+                  onChange={(e) =>
+                    updateDocRow(idx, { issuing_authority: e.target.value })
+                  }
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                />
+                <input
+                  type="text"
+                  aria-label={`Valid Until for ${doc.title}`}
+                  placeholder="YYYY-MM-DD or text"
                   value={doc.validity}
                   onChange={(e) => updateDocRow(idx, { validity: e.target.value })}
                   className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
@@ -251,7 +312,7 @@ export function AdminDisclosureClient({
                   />
                   <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]">
                     <Upload className="h-3.5 w-3.5" />
-                    <span>{uploadingKey === doc.key ? "..." : "PDF"}</span>
+                    <span>{uploadingKey === doc.key ? "…" : "PDF"}</span>
                     <input
                       type="file"
                       accept="application/pdf"
@@ -287,6 +348,10 @@ export function AdminDisclosureClient({
               ["smc_list_pdf_url", "SMC List PDF URL"],
               ["pta_list_pdf_url", "PTA List PDF URL"],
               [
+                "annual_report_pdf_url",
+                "Annual School Report PDF URL (Clause 14.5)",
+              ],
+              [
                 "last_three_year_result_pdf_url",
                 "Class X Last 3-Year Result PDF URL",
               ],
@@ -312,7 +377,7 @@ export function AdminDisclosureClient({
                 />
                 <label className="cursor-pointer inline-flex items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white">
                   <Upload className="h-3.5 w-3.5" />
-                  <span>{uploadingKey === key ? "..." : "Upload"}</span>
+                  <span>{uploadingKey === key ? "…" : "Upload"}</span>
                   <input
                     type="file"
                     accept="application/pdf"
@@ -411,6 +476,7 @@ export function AdminDisclosureClient({
         <div className="grid gap-4 sm:grid-cols-2">
           {(
             [
+              ["vice_principal", "Vice Principal / Headmistress (If applicable)"],
               ["total_teachers", "Total No. of Teachers"],
               ["tgt_count", "TGT Count"],
               ["prt_count", "PRT Count"],
@@ -453,7 +519,7 @@ export function AdminDisclosureClient({
               ["campus_area_sqm", "Campus Area (sq. mtr)"],
               ["classrooms_count_size", "Classrooms (Count & Size)"],
               ["labs_count_size", "Laboratories incl. Computer Lab"],
-              ["library_details", "Library Facility"],
+              ["library_details", "Library (No. & Size in sq. mtr)"],
               ["internet_facility", "Internet Facility (Yes / No)"],
               ["girls_toilets", "No. of Girls Toilets"],
               ["boys_toilets", "No. of Boys Toilets"],

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ImageIcon, ShieldCheck, X } from "lucide-react";
+import { useState } from "react";
+import { ImageIcon, ShieldCheck } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
 import type { GalleryCategory, GalleryItem } from "@/lib/types";
 
 const CATEGORIES: { value: "ALL" | GalleryCategory; label: string }[] = [
@@ -17,67 +18,11 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
     "ALL" | GalleryCategory
   >("ALL");
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const filtered =
     selectedCategory === "ALL"
       ? items
       : items.filter((item) => item.category === selectedCategory);
-
-  const openLightbox = (item: GalleryItem) => {
-    setActiveItem(item);
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-  };
-
-  const closeLightbox = () => {
-    const dialog = dialogRef.current;
-    if (dialog && dialog.open) {
-      dialog.close();
-    }
-    setActiveItem(null);
-  };
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleClose = () => setActiveItem(null);
-    let pressedOutside = false;
-
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return (
-        e.clientX < r.left ||
-        e.clientX > r.right ||
-        e.clientY < r.top ||
-        e.clientY > r.bottom
-      );
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) {
-        closeLightbox();
-      }
-      pressedOutside = false;
-    };
-
-    dialog.addEventListener("close", handleClose);
-    dialog.addEventListener("pointerdown", onPointerDown);
-    dialog.addEventListener("pointerup", onPointerUp);
-
-    return () => {
-      dialog.removeEventListener("close", handleClose);
-      dialog.removeEventListener("pointerdown", onPointerDown);
-      dialog.removeEventListener("pointerup", onPointerUp);
-    };
-  }, []);
 
   return (
     <div className="space-y-8">
@@ -96,7 +41,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedCategory(cat.value)}
-              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                 active
                   ? "bg-[#102B52] text-white"
                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -115,8 +60,8 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
             <button
               key={item.id}
               type="button"
-              onClick={() => openLightbox(item)}
-              className="group overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-left shadow-xs transition-colors hover:border-[#1D4F91]/40"
+              onClick={() => setActiveItem(item)}
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition-colors duration-150 hover:border-[#1D4F91] cursor-pointer"
             >
               <div className="aspect-4/3 overflow-hidden bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,7 +71,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   width={640}
                   height={480}
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                 />
               </div>
               <div className="p-4">
@@ -176,33 +121,17 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
         </p>
       </div>
 
-      {/* Native Accessible Lightbox Dialog */}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby="lightbox-title"
-        className="m-auto max-h-[90dvh] w-[min(92vw,56rem)] rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+      {/* Accessible Lightbox Dialog */}
+      <Dialog
+        open={Boolean(activeItem)}
+        onOpenChange={(open) => {
+          if (!open) setActiveItem(null);
+        }}
+        title={activeItem?.title || ""}
+        subtitle={activeItem?.category}
       >
         {activeItem && (
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-              <div>
-                <h2
-                  id="lightbox-title"
-                  className="font-heading text-base font-bold text-[#102B52]"
-                >
-                  {activeItem.title}
-                </h2>
-                <p className="text-xs text-slate-600">{activeItem.category}</p>
-              </div>
-              <button
-                type="button"
-                onClick={closeLightbox}
-                aria-label="Close photograph preview"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+          <>
             <div className="flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -216,9 +145,9 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                 {activeItem.caption}
               </p>
             )}
-          </div>
+          </>
         )}
-      </dialog>
+      </Dialog>
     </div>
   );
 }

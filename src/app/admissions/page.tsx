@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { CheckCircle2, ClipboardList, FileText, School } from "lucide-react";
+import { CheckCircle2, FileText, HelpCircle, School } from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { PageBanner } from "@/components/PageBanner";
+import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Admissions (Pre-Nursery to Class X)",
   description:
-    "Admission process, class overview (Pre-Nursery to Class X), document checklist, and online Admission Enquiry Form for Sigma Public School, Khordha.",
+    "Admission process, class overview (Pre-Nursery to Class X), document checklist, FAQs, and online Admission Enquiry Form for Sigma Public School, Khordha.",
 };
 
 const STEPS = [
   {
     step: "Step 01",
     title: "Online Enquiry",
-    desc: "Submit the form below to receive a reference number from our School Office.",
+    desc: "Submit the form below to receive a unique reference number from our School Office.",
   },
   {
     step: "Step 02",
@@ -40,6 +41,21 @@ const DOCUMENTS = [
   "Previous Class Progress Report / Mark Sheet (where applicable)",
   "Passport-size photographs of the student and parents/guardians",
   "Aadhaar Card / Address Proof of Parent/Guardian (for verification)",
+];
+
+const FAQS = [
+  {
+    q: "Which classes are offered at Sigma Public School?",
+    a: "Sigma Public School offers classes strictly from Pre-Nursery to Class X (Foundational: Pre-Nursery–UKG; Preparatory: Classes I–V; Middle: Classes VI–VIII; Secondary: Classes IX–X).",
+  },
+  {
+    q: "Is any admission fee or registration payment collected online?",
+    a: "No. This website only records your Admission Enquiry so our School Office in Khordha can contact you and schedule a campus visit.",
+  },
+  {
+    q: "How will the School Office contact me after I submit an enquiry?",
+    a: "You can choose your preferred callback method (Phone Call, WhatsApp, or Email) and preferred time window directly in the enquiry form.",
+  },
 ];
 
 export default function AdmissionsPage() {
@@ -75,15 +91,15 @@ export default function AdmissionsPage() {
         </div>
       </section>
 
-      {/* Overview, Checklist & Enquiry Form */}
+      {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
       <section className="bg-white py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="p-6">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <Card className="p-6 lg:col-span-5">
               <div className="flex items-center gap-2 text-[#1D4F91]">
                 <School className="h-5 w-5" aria-hidden="true" />
                 <h2 className="font-heading text-xl font-bold text-[#102B52]">
-                  Class-Wise Overview (Pre-Nursery to Class X)
+                  Class-Wise Overview
                 </h2>
               </div>
               <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-700">
@@ -106,25 +122,37 @@ export default function AdmissionsPage() {
               </ul>
             </Card>
 
-            <Card className="p-6">
+            <div className="space-y-4 lg:col-span-7">
               <div className="flex items-center gap-2 text-[#1D4F91]">
-                <ClipboardList className="h-5 w-5" aria-hidden="true" />
+                <HelpCircle className="h-5 w-5" aria-hidden="true" />
                 <h2 className="font-heading text-xl font-bold text-[#102B52]">
-                  Document Checklist
+                  Document Checklist &amp; Parent FAQs
                 </h2>
               </div>
-              <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-700">
-                {DOCUMENTS.map((doc) => (
-                  <li key={doc} className="flex items-start gap-2.5">
-                    <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
-                      aria-hidden="true"
-                    />
-                    <span>{doc}</span>
-                  </li>
+              <Accordion>
+                <AccordionItem
+                  title="Required Documents at Admission Verification"
+                  defaultOpen
+                >
+                  <ul className="flex flex-col gap-2.5 text-sm text-slate-700">
+                    {DOCUMENTS.map((doc) => (
+                      <li key={doc} className="flex items-start gap-2.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
+                          aria-hidden="true"
+                        />
+                        <span>{doc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </AccordionItem>
+                {FAQS.map((faq) => (
+                  <AccordionItem key={faq.q} title={faq.q}>
+                    <p>{faq.a}</p>
+                  </AccordionItem>
                 ))}
-              </ul>
-            </Card>
+              </Accordion>
+            </div>
           </div>
 
           <Card id="enquiry-form" className="p-6 sm:p-8">

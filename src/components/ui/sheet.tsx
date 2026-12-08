@@ -1,0 +1,103 @@
+"use client";
+
+import * as React from "react";
+import { X } from "lucide-react";
+
+interface SheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  headerLeft?: React.ReactNode;
+  children: React.ReactNode;
+}
+
+export function Sheet({
+  open,
+  onOpenChange,
+  title,
+  headerLeft,
+  children,
+}: SheetProps) {
+  const ref = React.useRef<HTMLDialogElement>(null);
+
+  React.useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+
+    const onClose = () => onOpenChange(false);
+    let pressedOutside = false;
+
+    const isOutside = (e: PointerEvent) => {
+      const panel = dialog.querySelector("[data-sheet-panel]");
+      if (!panel) return false;
+      const r = panel.getBoundingClientRect();
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      pressedOutside = isOutside(e);
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (pressedOutside && isOutside(e)) {
+        onOpenChange(false);
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("close", onClose);
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+
+    return () => {
+      dialog.removeEventListener("close", onClose);
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, [onOpenChange]);
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-xs bg-transparent p-0"
+    >
+      <div
+        data-sheet-panel
+        className="flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
+          {headerLeft || (
+            <span className="font-heading text-sm font-bold text-[#102B52]">
+              {title}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            aria-label="Close navigation menu"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors duration-150 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto">{children}</div>
+      </div>
+    </dialog>
+  );
+}
