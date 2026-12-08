@@ -179,6 +179,15 @@ dialog::backdrop {
   }
 }
 
+@keyframes sps-rotate-3d {
+  from {
+    transform: rotateX(7deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(7deg) rotateY(360deg);
+  }
+}
+
 .animate-ambient-glow {
   animation: sps-ambient-glow 9s ease-in-out infinite alternate;
   will-change: transform, opacity;
@@ -186,6 +195,11 @@ dialog::backdrop {
 
 .animate-slow-spin {
   animation: sps-slow-spin 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-rotate-3d {
+  animation: sps-rotate-3d 12s linear infinite;
   will-change: transform;
 }
 

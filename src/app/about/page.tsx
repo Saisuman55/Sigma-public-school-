@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
 import { Reveal } from "@/components/Reveal";
+import { SchoolCrest3D } from "@/components/SchoolCrest3D";
 import { getSchoolSettings } from "@/lib/data";
 import { isPlaceholderValue, isSafeLinkUrl } from "@/lib/utils";
 
@@ -63,16 +64,11 @@ export default async function AboutPage() {
               </div>
 
               <div className="flex justify-center md:col-span-4 md:justify-end">
-                <div className="relative flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[#D9A441]/70 bg-[#D4CCB9]/60 p-3 shadow-inner sm:size-48">
-                  <div className="animate-slow-spin flex size-36 items-center justify-center overflow-hidden rounded-full border-4 border-[#D9A441] bg-white shadow-lg ring-4 ring-[#102B52]/10 sm:size-40">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={settings.logo_url || "/school-assets/logo.jpg"}
-                      alt={`${settings.school_name} official emblem`}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                </div>
+                <SchoolCrest3D
+                  logoUrl={settings.logo_url || "/school-assets/logo.jpg"}
+                  schoolName={settings.school_name}
+                  establishedYear={settings.established_year}
+                />
               </div>
             </div>
           </section>
