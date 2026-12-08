@@ -99,7 +99,7 @@ export default async function MandatoryPublicDisclosurePage() {
         </div>
       </nav>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="animate-fade-up mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
         {/* SECTION A */}
         <section
           id="section-a"

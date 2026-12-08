@@ -12,6 +12,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
+import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Infrastructure & Facilities",
@@ -137,13 +138,11 @@ export default function FacilitiesPage() {
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
         <section className="space-y-6">
           <div className="grid gap-6 md:grid-cols-3">
-            {ILLUSTRATED_FACILITIES.map((item) => {
+            {ILLUSTRATED_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-colors hover:border-[#1D4F91]/50"
-                >
+                <Reveal key={item.title} delayMs={idx * 110}>
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -180,18 +179,17 @@ export default function FacilitiesPage() {
                     </ul>
                   </div>
                 </div>
+                </Reveal>
               );
             })}
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {CAMPUS_SERVICE_FACILITIES.map((item) => {
+            {CAMPUS_SERVICE_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-colors hover:border-[#1D4F91]/50"
-                >
+                <Reveal key={item.title} delayMs={idx * 110}>
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
@@ -213,6 +211,7 @@ export default function FacilitiesPage() {
                     ))}
                   </ul>
                 </div>
+                </Reveal>
               );
             })}
           </div>

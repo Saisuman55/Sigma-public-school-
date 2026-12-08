@@ -88,7 +88,7 @@ export default async function ContactPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid gap-8 lg:grid-cols-12 animate-fade-up">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">
             <div className="space-y-5 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">

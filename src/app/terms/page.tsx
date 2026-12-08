@@ -17,7 +17,7 @@ export default function TermsPage() {
       />
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="space-y-6 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 text-sm leading-relaxed text-[#2B384A] sm:p-8">
+        <div className="animate-fade-up space-y-6 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 text-sm leading-relaxed text-[#2B384A] sm:p-8">
         <section>
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             1. Informational Purpose

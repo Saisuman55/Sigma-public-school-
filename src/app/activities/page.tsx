@@ -8,6 +8,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
+import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "Activities & Co-Curriculars",
@@ -65,23 +66,22 @@ export default function ActivitiesPage() {
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {ACTIVITY_AREAS.map((area) => {
+          {ACTIVITY_AREAS.map((area, idx) => {
             const Icon = area.icon;
             return (
-              <div
-                key={area.title}
-                className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-colors hover:border-[#1D4F91]/50"
-              >
-                <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+              <Reveal key={area.title} delayMs={(idx % 3) * 100}>
+                <div className="h-full rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-sm">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h2 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
+                    {area.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                    {area.description}
+                  </p>
                 </div>
-                <h2 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
-                  {area.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
-                  {area.description}
-                </p>
-              </div>
+              </Reveal>
             );
           })}
         </div>

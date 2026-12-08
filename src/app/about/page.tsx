@@ -11,6 +11,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { PageBanner } from "@/components/PageBanner";
+import { Reveal } from "@/components/Reveal";
 import { getSchoolSettings } from "@/lib/data";
 import { isPlaceholderValue, isSafeLinkUrl } from "@/lib/utils";
 
@@ -45,48 +46,55 @@ export default async function AboutPage() {
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {/* School History */}
-        <section className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-            <History className="h-4 w-4" aria-hidden="true" />
-            <span>Our Heritage (Est. 1994)</span>
-          </div>
-          <h2 className="mt-2 font-heading text-2xl font-bold text-[#1E2A3A]">
-            School History
-          </h2>
-          <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
-            {settings.about_history}
-          </p>
-        </section>
+        <Reveal>
+          <section className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+              <History className="h-4 w-4" aria-hidden="true" />
+              <span>Our Heritage (Est. 1994)</span>
+            </div>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-[#1E2A3A]">
+              School History
+            </h2>
+            <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
+              {settings.about_history}
+            </p>
+          </section>
+        </Reveal>
 
         {/* Vision & Mission */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs sm:p-7">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-              <Eye className="h-5 w-5" aria-hidden="true" />
+          <Reveal delayMs={0}>
+            <div className="h-full rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 sm:p-7">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
+                <Eye className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
+                Our Vision
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#2B384A] sm:text-base">
+                {settings.about_vision}
+              </p>
             </div>
-            <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
-              Our Vision
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#2B384A] sm:text-base">
-              {settings.about_vision}
-            </p>
-          </div>
+          </Reveal>
 
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs sm:p-7">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-              <Target className="h-5 w-5" aria-hidden="true" />
+          <Reveal delayMs={120}>
+            <div className="h-full rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 sm:p-7">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
+                <Target className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
+                Our Mission
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#2B384A] sm:text-base">
+                {settings.about_mission}
+              </p>
             </div>
-            <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
-              Our Mission
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#2B384A] sm:text-base">
-              {settings.about_mission}
-            </p>
-          </div>
+          </Reveal>
         </section>
 
         {/* Principal's Message with Portrait Slot */}
-        <section className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs sm:p-8">
+        <Reveal>
+          <section className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs sm:p-8">
           <div className="grid gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-4">
               <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#B3AA96] bg-[#C9D3E0]">
@@ -134,6 +142,7 @@ export default async function AboutPage() {
             </div>
           </div>
         </section>
+        </Reveal>
 
         {/* Philosophy, Management & Methodology */}
         <section className="grid gap-6 md:grid-cols-3">

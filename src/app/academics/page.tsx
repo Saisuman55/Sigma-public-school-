@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { AcademicsTabs } from "@/components/AcademicsTabs";
 import { PageBanner } from "@/components/PageBanner";
+import { Reveal } from "@/components/Reveal";
 import { Card } from "@/components/ui/card";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
 import { isSafeLinkUrl } from "@/lib/utils";
@@ -50,7 +51,8 @@ export default async function AcademicsPage() {
         </section>
 
         {/* School Timings, Curriculum Overview & Official PDFs */}
-        <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Reveal>
+          <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Card className="p-6">
             <Clock className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
@@ -117,8 +119,10 @@ export default async function AcademicsPage() {
             )}
           </Card>
         </section>
+        </Reveal>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
+        <Reveal delayMs={100}>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
           <div>
             <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
               Admissions Open for Pre-Nursery to Class X
@@ -136,6 +140,7 @@ export default async function AcademicsPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
+        </Reveal>
       </div>
     </div>
   );
