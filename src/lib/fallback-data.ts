@@ -11,33 +11,35 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   location_label: "Khordha, Odisha, India",
   established_year: 1994,
   classes_offered: "Pre-Nursery to Class X",
-  logo_url: "",
+  logo_url: "/school-assets/logo.jpg",
   address_line:
-    "Khordha, Odisha, India — PIN: To be updated by School Office",
-  phone: "",
+    "T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office",
+  phone: "+91 9437044534",
   whatsapp_number: "",
-  email: "",
-  office_hours: "Monday to Saturday, 8:30 AM – 2:30 PM",
-  google_maps_embed_url: "",
-  google_maps_link: "",
+  email: "info@sigmapublicschool.org",
+  office_hours: "8:00 AM – 5:00 PM (Monday to Saturday)",
+  google_maps_embed_url:
+    "https://maps.google.com/maps?q=Sigma%20Public%20School%2CTLC%20Road%2C%20Khordha&t=&z=17&ie=UTF8&iwloc=&output=embed",
+  google_maps_link:
+    "https://maps.google.com/?q=Sigma+Public+School,TLC+Road,Khordha",
   principal_name: "To be updated by School Office",
   principal_qualification: "To be updated by School Office",
-  principal_photo_url: "",
+  principal_photo_url: "/school-assets/principal.jpg",
   principal_message:
-    "Welcome to Sigma Public School, Khordha. Established in 1994, our school is committed to nurturing curious, confident, and compassionate learners from Pre-Nursery to Class X in a safe, disciplined, and value-based learning environment.",
+    "Dear Parents, welcome to Sigma Public School, Khordha. We are committed to providing low-burden, stress-free, quality education from Pre-Nursery to Class X under qualified teachers who receive regular in-service training. Following our motto \"To Learn to Lead\", we nurture academic excellence alongside character, daily assembly values, yoga, and monthly parent-teacher interaction.",
   about_history:
-    "Established in 1994 in Khordha, Odisha, Sigma Public School has been dedicated to providing holistic, value-oriented school education from Pre-Nursery to Class X. Over the decades, we have focused on strong foundational literacy, conceptual clarity, and character building.",
+    "Established in 1994 and managed by Sigma Education Academy, Khordha, Sigma Public School is an English-medium co-educational school following the CBSE / NCERT curriculum from Pre-Nursery to Class X (State NOC Approved / COR No. 13266, RTE & RCFCE Act compliant).",
   about_vision:
-    "To nurture confident, compassionate, and responsible learners equipped with strong academic foundations and ethical values.",
+    "We envision providing diverse learning opportunities to ensure complete realization of each child's potential—nurturing confident, socially sensitive, and environment-conscious learners.",
   about_mission:
-    "To deliver child-centred, conceptual learning from Pre-Nursery to Class X in a safe, inclusive, and disciplined campus environment.",
+    "To create a nurturing and safe environment for learning, enhance social, academic, and creative skills, and ignite a spirit of enquiry through the partnership of management, teachers, and parents.",
   about_philosophy:
-    "Every child learns best when curiosity is encouraged, foundational skills are strengthened early, and character development walks alongside academic excellence.",
+    "Learning is a joyful, stress-free process built on Teaching Learning Materials (TLM), project work, daily morning assembly, yoga and meditation, and active parent-teacher collaboration.",
   about_management:
-    "Guided by dedicated educational trustees and academic leadership committed to transparent governance, child safety, and continuous school improvement.",
+    "Managed by Sigma Education Academy, Khordha (NOC Approved / COR No. 13266), committed to educational equity, RTE compliance, and transparent school governance.",
   about_methodology:
-    "Activity-based experiential learning in the Foundational stage (Pre-Nursery to UKG), concept mastery in Preparatory & Middle years (Classes I–VIII), and structured board readiness in Secondary classes (Classes IX–X).",
-  school_timings: "To be updated by School Office",
+    "Concept-first NCERT curriculum from Pre-Nursery to Class X using TLM, Smart Classes, Computer Lab (Class I onwards), Science Laboratory practicals, Spoken English, and regular weekly/monthly assessments.",
+  school_timings: "8:00 AM – 5:00 PM (Divided into two shifts; confirm class shift with School Office)",
   academic_calendar_pdf_url: "",
   external_erp_parent_url: "",
   external_erp_student_url: "",
@@ -49,10 +51,10 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
   affiliation_no: "To be updated by School Office",
   school_code: "To be updated by School Office",
   complete_address:
-    "Sigma Public School, Khordha, Odisha, India — PIN: To be updated by School Office",
+    "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office",
   principal_name_qualification: "To be updated by School Office",
-  school_email: "To be updated by School Office",
-  contact_details: "To be updated by School Office",
+  school_email: "info@sigmapublicschool.org",
+  contact_details: "+91 9437044534, 06755-221029",
   section_b_documents: [
     {
       key: "affiliation_letter",
@@ -67,7 +69,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "society_registration",
       title:
         "Copies of Societies / Trust / Company Registration / Renewal Certificate, as applicable",
-      issuing_authority: "Registrar of Societies, Odisha",
+      issuing_authority: "Sigma Education Academy, Khordha",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -76,7 +78,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "state_noc",
       title:
         "Copy of No Objection Certificate (NOC) issued, if applicable, by the State Govt. / UT",
-      issuing_authority: "Govt. of Odisha",
+      issuing_authority: "Education Dept., Govt. of Odisha (COR No. 13266)",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -85,7 +87,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "rte_recognition",
       title:
         "Copies of Recognition Certificate under RTE Act, 2009, and its renewal if applicable",
-      issuing_authority: "District Education Officer (DEO)",
+      issuing_authority: "District Education Officer (DEO), Khordha",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
@@ -156,10 +158,10 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
 
 export const FALLBACK_NOTICES: NoticeEvent[] = [
   {
-    id: "fallback-notice-1",
+    id: "verified-notice-1",
     title: "Admissions Open: Pre-Nursery to Class X",
     summary:
-      "Parents seeking admission for their wards in Foundational (Pre-Nursery to UKG), Preparatory & Middle (Classes I–VIII), or Secondary (Classes IX–X) may submit an online Admission Enquiry or visit the School Office in Khordha.",
+      "Age criteria as on 1st April: 3+ (Nursery), 4+ (LKG), 5+ (UKG / Std-I). Parents may submit an online Admission Enquiry or visit the School Office at T.L.C. Road, B.D.A. Colony, Khordha.",
     type: "NOTICE",
     is_urgent: true,
     event_date: null,
@@ -168,10 +170,10 @@ export const FALLBACK_NOTICES: NoticeEvent[] = [
     created_at: new Date().toISOString(),
   },
   {
-    id: "fallback-notice-2",
-    title: "Mandatory Public Disclosure Portal Updated",
+    id: "verified-notice-2",
+    title: "Monthly Parent-Teacher Meeting (PTM)",
     summary:
-      "School regulatory records and CBSE Appendix-IX disclosure sections (Pre-Nursery to Class X) are maintained online for transparent parent and public review.",
+      "Monthly PTMs are conducted after periodic assessments to review student progress and share evaluated answer sheets with parents.",
     type: "NOTICE",
     is_urgent: false,
     event_date: null,
@@ -180,10 +182,10 @@ export const FALLBACK_NOTICES: NoticeEvent[] = [
     created_at: new Date().toISOString(),
   },
   {
-    id: "fallback-event-1",
-    title: "Parent Orientation & Campus Visit Days",
+    id: "verified-event-1",
+    title: "Annual Sports Meet, Science Fair & Cultural Celebrations",
     summary:
-      "Prospective families can schedule a guided campus visit with the School Office during working hours (Monday to Saturday).",
+      "Students participate in Annual Sports, Science Fair, Quiz Competitions, Republic Day & Independence Day parades, and cultural programmes.",
     type: "EVENT",
     is_urgent: false,
     event_date: null,
@@ -193,4 +195,26 @@ export const FALLBACK_NOTICES: NoticeEvent[] = [
   },
 ];
 
-export const FALLBACK_GALLERY: GalleryItem[] = [];
+export const FALLBACK_GALLERY: GalleryItem[] = Array.from(
+  { length: 12 },
+  (_, idx) => {
+    const n = idx + 1;
+    const category =
+      n <= 3
+        ? "CAMPUS"
+        : n <= 6
+          ? "ACADEMICS"
+          : n <= 9
+            ? "SPORTS"
+            : "EVENTS";
+    return {
+      id: `old-site-gal-${n}`,
+      title: `Sigma Public School Campus & Activity Moment ${n}`,
+      category,
+      image_url: `/school-assets/gallery/gal${n}.jpg`,
+      caption: "Archived photograph from Sigma Public School, Khordha.",
+      is_published: true,
+      created_at: new Date().toISOString(),
+    };
+  }
+);

@@ -141,7 +141,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               />
             </div>
             {activeItem.caption && (
-              <p className="bg-white px-5 py-3 text-sm text-slate-700">
+              <p className="bg-[#FAF8F4] px-5 py-3 text-sm text-[#3B495C]">
                 {activeItem.caption}
               </p>
             )}

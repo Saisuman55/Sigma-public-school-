@@ -149,8 +149,8 @@ export function AdminEnquiriesClient({
       </div>
 
       {/* UTM Source Breakdown */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <div className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#3B495C]">
           Enquiry Source Breakdown
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -158,13 +158,13 @@ export function AdminEnquiriesClient({
             utmBreakdown.map(([source, count]) => (
               <span
                 key={source}
-                className="rounded-lg border border-slate-200 bg-[#F8FAFC] px-3 py-1 text-xs font-medium text-[#102B52]"
+                className="rounded-lg border border-[#DDD7CA] bg-[#EFECE4] px-3 py-1 text-xs font-medium text-[#102B52]"
               >
                 {source}: <strong>{count}</strong>
               </span>
             ))
           ) : (
-            <span className="text-xs text-slate-500">No enquiries yet.</span>
+            <span className="text-xs text-[#3B495C]">No enquiries yet.</span>
           )}
         </div>
       </div>
@@ -179,7 +179,7 @@ export function AdminEnquiriesClient({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search parent, student, mobile, or reference..."
             aria-label="Search enquiries"
-            className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm"
+            className="w-full min-h-[44px] rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] pl-9 pr-3 text-sm"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function AdminEnquiriesClient({
           onChange={(e) =>
             setStatusFilter(e.target.value as "ALL" | EnquiryStatus)
           }
-          className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#102B52]"
+          className="min-h-[44px] rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 text-sm font-medium text-[#102B52]"
         >
           <option value="ALL">All Statuses</option>
           {STATUS_OPTIONS.map((st) => (
@@ -212,7 +212,7 @@ export function AdminEnquiriesClient({
           filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+              className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-5 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -239,7 +239,7 @@ export function AdminEnquiriesClient({
                         status: e.target.value as EnquiryStatus,
                       })
                     }
-                    className="rounded-lg border border-slate-300 bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#102B52]"
+                    className="rounded-lg border border-[#C9C2B4] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-bold text-[#102B52]"
                   >
                     {STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
@@ -257,7 +257,7 @@ export function AdminEnquiriesClient({
                   {item.utm_source ? ` • Source: ${item.utm_source}` : ""}
                 </p>
                 {item.message && (
-                  <p className="rounded-lg bg-[#F8FAFC] p-2.5 text-slate-700">
+                  <p className="rounded-lg bg-[#EFECE4] p-2.5 text-[#3B495C]">
                     &ldquo;{item.message}&rdquo;
                   </p>
                 )}
@@ -290,7 +290,7 @@ export function AdminEnquiriesClient({
             </div>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-dashed border-[#C9C2B4] bg-[#FAF8F4] p-10 text-center text-sm text-[#3B495C]">
             No admission enquiries match your current filter.
           </div>
         )}

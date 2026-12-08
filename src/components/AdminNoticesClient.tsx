@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type {
   GalleryCategory,
   GalleryItem,
@@ -20,6 +21,8 @@ export function AdminNoticesClient({
   const [notices, setNotices] = useState<NoticeEvent[]>(initialNotices);
   const [gallery, setGallery] = useState<GalleryItem[]>(initialGallery);
   const [feedback, setFeedback] = useState("");
+  const [feedbackError, setFeedbackError] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // New Notice Form
   const [nTitle, setNTitle] = useState("");
@@ -96,10 +99,31 @@ export function AdminNoticesClient({
     }
   };
 
+  const handleGalleryImageUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingImage(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { url, error } = await uploadSchoolMediaImage(file, "gallery");
+    setUploadingImage(false);
+
+    if (error || !url) {
+      setFeedbackError(true);
+      setFeedback(error ?? "Image upload failed.");
+      return;
+    }
+
+    setGImageUrl(url);
+    setFeedbackError(false);
+    setFeedback("Image uploaded to school-media. Click \"Add Photo\" to publish.");
+  };
+
   const createGalleryItem = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
+      setFeedbackError(true);
       setFeedback("Supabase is not configured.");
       return;
     }
@@ -117,6 +141,7 @@ export function AdminNoticesClient({
       .single();
 
     if (error) {
+      setFeedbackError(true);
       setFeedback(`Error adding gallery item: ${error.message}`);
       return;
     }
@@ -125,6 +150,7 @@ export function AdminNoticesClient({
     setGTitle("");
     setGImageUrl("");
     setGCaption("");
+    setFeedbackError(false);
     setFeedback("Gallery photo added.");
   };
 
@@ -143,29 +169,36 @@ export function AdminNoticesClient({
         <h1 className="font-heading text-2xl font-bold text-[#102B52]">
           Notices, Events &amp; Campus Gallery
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[#4A586E]">
           Publish school circulars, upcoming events, and consented campus
           photographs.
         </p>
       </div>
 
       {feedback && (
-        <p role="status" className="text-xs font-semibold text-[#1D4F91]">
+        <div
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-xs font-semibold ${
+            feedbackError
+              ? "border-red-200 bg-red-50 text-red-700"
+              : "border-[#DBD5C9] bg-[#FAF8F4] text-[#1D4F91]"
+          }`}
+        >
           {feedback}
-        </p>
+        </div>
       )}
 
       {/* Notices & Events Section */}
       <section className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={createNotice}
-          className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4 h-fit"
+          className="lg:col-span-5 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-4 h-fit"
         >
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             Add Notice / Event
           </h2>
           <div>
-            <label htmlFor="n-title" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="n-title" className="block text-xs font-bold text-[#4A586E]">
               Title *
             </label>
             <input
@@ -173,11 +206,11 @@ export function AdminNoticesClient({
               required
               value={nTitle}
               onChange={(e) => setNTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div>
-            <label htmlFor="n-summary" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="n-summary" className="block text-xs font-bold text-[#4A586E]">
               Summary *
             </label>
             <textarea
@@ -186,26 +219,26 @@ export function AdminNoticesClient({
               rows={3}
               value={nSummary}
               onChange={(e) => setNSummary(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="n-type" className="block text-xs font-bold text-slate-600">
+              <label htmlFor="n-type" className="block text-xs font-bold text-[#4A586E]">
                 Type
               </label>
               <select
                 id="n-type"
                 value={nType}
                 onChange={(e) => setNType(e.target.value as NoticeType)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
               >
                 <option value="NOTICE">NOTICE</option>
                 <option value="EVENT">EVENT</option>
               </select>
             </div>
             <div>
-              <label htmlFor="n-date" className="block text-xs font-bold text-slate-600">
+              <label htmlFor="n-date" className="block text-xs font-bold text-[#4A586E]">
                 Event Date
               </label>
               <input
@@ -213,12 +246,12 @@ export function AdminNoticesClient({
                 type="date"
                 value={nDate}
                 onChange={(e) => setNDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
               />
             </div>
           </div>
           <div>
-            <label htmlFor="n-pdf" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="n-pdf" className="block text-xs font-bold text-[#4A586E]">
               Circular PDF URL (Optional)
             </label>
             <input
@@ -227,7 +260,7 @@ export function AdminNoticesClient({
               value={nPdf}
               onChange={(e) => setNPdf(e.target.value)}
               placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -255,7 +288,7 @@ export function AdminNoticesClient({
           {notices.map((item) => (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4"
+              className="flex items-start justify-between gap-4 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4"
             >
               <div>
                 <div className="flex items-center gap-2 text-[11px] font-bold uppercase">
@@ -274,7 +307,7 @@ export function AdminNoticesClient({
                 <h3 className="mt-1 font-heading text-sm font-bold text-[#102B52]">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">{item.summary}</p>
+                <p className="mt-1 text-xs text-[#4A586E]">{item.summary}</p>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -282,7 +315,7 @@ export function AdminNoticesClient({
                   type="button"
                   onClick={() => toggleNoticePublish(item)}
                   aria-label={item.is_published ? "Unpublish" : "Publish"}
-                  className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-[#DBD5C9] p-2 text-[#4A586E] hover:bg-[#EFECE4]"
                 >
                   {item.is_published ? (
                     <Eye className="h-4 w-4" />
@@ -305,16 +338,16 @@ export function AdminNoticesClient({
       </section>
 
       {/* Gallery Management Section */}
-      <section className="grid gap-6 lg:grid-cols-12 border-t border-slate-200 pt-8">
+      <section className="grid gap-6 lg:grid-cols-12 border-t border-[#DBD5C9] pt-8">
         <form
           onSubmit={createGalleryItem}
-          className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4 h-fit"
+          className="lg:col-span-5 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-4 h-fit"
         >
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             Add Campus Gallery Photo
           </h2>
           <div>
-            <label htmlFor="g-title" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="g-title" className="block text-xs font-bold text-[#4A586E]">
               Title *
             </label>
             <input
@@ -322,18 +355,18 @@ export function AdminNoticesClient({
               required
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <div>
-            <label htmlFor="g-cat" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="g-cat" className="block text-xs font-bold text-[#4A586E]">
               Category
             </label>
             <select
               id="g-cat"
               value={gCategory}
               onChange={(e) => setGCategory(e.target.value as GalleryCategory)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             >
               <option value="CAMPUS">CAMPUS</option>
               <option value="ACADEMICS">ACADEMICS</option>
@@ -342,28 +375,53 @@ export function AdminNoticesClient({
             </select>
           </div>
           <div>
-            <label htmlFor="g-url" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="g-url" className="block text-xs font-bold text-[#4A586E]">
               Image URL (Supabase Storage `school-media`) *
             </label>
-            <input
-              id="g-url"
-              type="url"
-              required
-              value={gImageUrl}
-              onChange={(e) => setGImageUrl(e.target.value)}
-              placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
+            <div className="mt-1 flex items-center gap-2">
+              <input
+                id="g-url"
+                type="text"
+                required
+                value={gImageUrl}
+                onChange={(e) => setGImageUrl(e.target.value)}
+                placeholder="https://... or /school-assets/..."
+                className="w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+              />
+              <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#C9C2B4] bg-[#EFECE4] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#E3EAF3]">
+                {uploadingImage ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+                <span>{uploadingImage ? "Uploading..." : "Upload"}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  className="sr-only"
+                  disabled={uploadingImage}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    void handleGalleryImageUpload(file);
+                  }}
+                />
+              </label>
+            </div>
+            <p className="mt-1 text-[11px] text-[#5A6778]">
+              PNG, JPG, WebP, or SVG • Max 5 MB (uploads to{" "}
+              <code>school-media</code>)
+            </p>
           </div>
           <div>
-            <label htmlFor="g-cap" className="block text-xs font-bold text-slate-600">
+            <label htmlFor="g-cap" className="block text-xs font-bold text-[#4A586E]">
               Caption (Optional)
             </label>
             <input
               id="g-cap"
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
             />
           </div>
           <button
@@ -379,9 +437,9 @@ export function AdminNoticesClient({
           {gallery.map((item) => (
             <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+              className="overflow-hidden rounded-xl border border-[#DBD5C9] bg-[#FAF8F4]"
             >
-              <div className="aspect-4/3 bg-slate-100">
+              <div className="aspect-4/3 bg-[#EFECE4]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image_url}

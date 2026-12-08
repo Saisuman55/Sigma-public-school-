@@ -20,7 +20,7 @@ export function SchoolLogo({
   if (logoUrl && logoUrl.trim().length > 0) {
     return (
       <div
-        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-xl bg-white p-1 border border-slate-200 shadow-xs overflow-hidden`}
+        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-xl bg-[#FAF8F4] p-1 border border-[#DBD5C9] shadow-xs overflow-hidden`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

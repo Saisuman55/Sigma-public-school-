@@ -224,7 +224,7 @@ export function AdmissionEnquiryForm() {
               Your enquiry has been recorded with Sigma Public School, Khordha.
               Keep this reference number for follow-up:
             </p>
-            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-white px-4 py-2 font-mono text-base font-bold text-[#102B52]">
+            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-[#FAF8F4] px-4 py-2 font-mono text-base font-bold text-[#102B52]">
               {referenceNumber}
             </p>
             <p className="mt-3 text-xs text-emerald-800">
