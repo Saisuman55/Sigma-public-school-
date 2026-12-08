@@ -15,7 +15,7 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   address_line:
     "T.L.C. Road, B.D.A. Colony, Khordha, Odisha — PIN: To be updated by School Office",
   phone: "+91 9437044534",
-  whatsapp_number: "",
+  whatsapp_number: "+91 9437044534",
   email: "info@sigmapublicschool.org",
   office_hours: "8:00 AM – 5:00 PM (Monday to Saturday)",
   google_maps_embed_url:
@@ -204,24 +204,25 @@ export const FALLBACK_GALLERY: GalleryItem[] = Array.from(
 
     if (n <= 3 || (n >= 13 && n <= 15)) {
       category = "CAMPUS";
-      label = "Campus & Activity Moment";
+      label = "Morning Assembly & Campus Life";
     } else if (n <= 6 || (n >= 16 && n <= 18)) {
       category = "ACADEMICS";
-      label = "Academics & Classroom Moment";
+      label = "Classroom & TLM Learning";
     } else if (n <= 9 || (n >= 19 && n <= 21)) {
       category = "SPORTS";
-      label = "Sports & Drill Moment";
+      label = "Sports & Drill Practice";
     } else {
       category = "EVENTS";
-      label = "School Event Moment";
+      label = "Cultural & Annual Celebrations";
     }
 
     return {
       id: `old-site-gal-${n}`,
-      title: `Sigma Public School ${label} ${n}`,
+      title: `${label} (${n})`,
       category,
       image_url: `/school-assets/gallery/gal${n}.jpg`,
-      caption: "Archived photograph from Sigma Public School, Khordha.",
+      caption:
+        "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha.",
       is_published: true,
       created_at: new Date().toISOString(),
     };
