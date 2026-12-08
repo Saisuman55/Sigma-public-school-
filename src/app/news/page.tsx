@@ -17,7 +17,6 @@ export default async function NewsPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Official Updates"
         title="News, Notices & Events"
         breadcrumb="News & Notices"
         subtitle="Stay informed with official announcements, circulars, and upcoming school events."

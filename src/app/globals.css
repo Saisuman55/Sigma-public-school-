@@ -11,6 +11,11 @@
   --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
+:root {
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -19,9 +24,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  ::selection {
+    background-color: #102B52;
+    color: #FFFFFF;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -29,8 +39,13 @@
     font-family: var(--font-sans);
     background-color: #FFFFFF;
     color: #1E293B;
+    caret-color: #102B52;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+  }
+
+  a {
+    text-underline-offset: 4px;
   }
 
   button,
@@ -41,7 +56,6 @@
     touch-action: manipulation;
   }
 
-  /* Accessible focus indicator */
   :focus-visible {
     outline: 2px solid #1D4F91;
     outline-offset: 2px;

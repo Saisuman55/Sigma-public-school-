@@ -51,10 +51,9 @@ export default async function MandatoryPublicDisclosurePage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="CBSE Revised Appendix-IX • Pre-Nursery to Class X"
-        title="Mandatory Public Disclosure"
+        title="Mandatory Public Disclosure (CBSE Appendix-IX)"
         breadcrumb="Mandatory Public Disclosure"
-        subtitle={`${settings.school_name}, ${settings.location_label} (Est. ${settings.established_year})`}
+        subtitle={`${settings.school_name}, ${settings.location_label} • Est. ${settings.established_year} • Pre-Nursery to Class X`}
       >
         <PrintDisclosureButton />
       </PageBanner>

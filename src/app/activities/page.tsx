@@ -58,7 +58,6 @@ export default function ActivitiesPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Beyond Textbooks"
         title="Activities & Co-Curriculars"
         breadcrumb="Activities"
         subtitle="Balanced co-curricular programmes that build confidence, creativity, teamwork, and leadership alongside academics from Pre-Nursery to Class X."

@@ -17,7 +17,6 @@ export default async function GalleryPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Life on Campus"
         title="Campus Gallery"
         breadcrumb="Gallery"
         subtitle="Moments from classrooms, laboratories, sports days, and school celebrations at Sigma Public School, Khordha."

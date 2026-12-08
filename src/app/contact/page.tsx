@@ -29,7 +29,6 @@ export default async function ContactPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Get in Touch"
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
         subtitle="Reach out to our School Office in Khordha, Odisha for admissions, campus visits, or general enquiries."

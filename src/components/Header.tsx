@@ -11,16 +11,17 @@ import {
   X,
 } from "lucide-react";
 import type { SchoolSettings } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { SchoolLogo } from "./SchoolLogo";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About Us" },
+  { href: "/about", label: "About" },
   { href: "/academics", label: "Academics" },
   { href: "/facilities", label: "Facilities" },
   { href: "/activities", label: "Activities" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/news", label: "News & Notices" },
+  { href: "/news", label: "Notices" },
   { href: "/admissions", label: "Admissions" },
   { href: "/contact", label: "Contact" },
 ];
@@ -107,11 +108,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
-      {/* Top Institutional Bar */}
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      {/* Top Institutional Strip */}
       <div className="bg-[#102B52] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <p className="text-xs font-medium text-slate-200 min-w-0">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
+          <p className="min-w-0 text-xs font-medium text-slate-200">
             <span>{settings.location_label}</span>
             <span className="mx-1.5 text-[#D9A441]" aria-hidden="true">
               •
@@ -132,7 +133,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={erp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:bg-white/10"
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors duration-150 hover:bg-white/10"
               >
                 <span>{erp.label}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -144,7 +145,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-emerald-600"
+                className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition-colors duration-150 hover:bg-emerald-600"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
@@ -153,7 +154,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
             <Link
               href="/mandatory-public-disclosure"
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md bg-[#D9A441] px-3 py-1 text-xs font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#e5b354]"
+              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md bg-[#D9A441] px-3 py-1 text-xs font-bold text-[#102B52] transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] active:scale-[0.98]"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mandatory Public Disclosure</span>
@@ -164,10 +165,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
       {/* Main Navigation Bar */}
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="flex min-w-0 items-center gap-3 rounded-lg"
-        >
+        <Link href="/" className="flex min-w-0 items-center gap-3 rounded-lg">
           <SchoolLogo
             logoUrl={settings.logo_url}
             schoolName={settings.school_name}
@@ -189,7 +187,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
         {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex"
         >
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
@@ -198,11 +196,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                   active
-                    ? "bg-[#102B52] text-white font-semibold"
+                    ? "bg-[#102B52] font-semibold text-white"
                     : "text-slate-700 hover:bg-slate-100 hover:text-[#1D4F91]"
-                }`}
+                )}
               >
                 {link.label}
               </Link>
@@ -217,7 +216,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             aria-label="Open navigation menu"
             aria-expanded={isDrawerOpen}
             aria-controls="mobile-nav-drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#102B52] transition-colors hover:bg-slate-50"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-slate-50 active:scale-[0.96]"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -253,7 +252,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               type="button"
               onClick={closeDrawer}
               aria-label="Close navigation menu"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors duration-150 hover:bg-slate-100"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -261,7 +260,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <nav
             aria-label="Mobile navigation"
-            className="flex-1 space-y-1 overflow-y-auto p-4"
+            className="flex flex-1 flex-col gap-1 overflow-y-auto p-4"
           >
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
@@ -270,28 +269,29 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
+                  className={cn(
+                    "flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-150",
                     active
                       ? "bg-[#102B52] font-semibold text-white"
                       : "text-slate-700 hover:bg-slate-100"
-                  }`}
+                  )}
                 >
                   {link.label}
                 </Link>
               );
             })}
 
-            <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4">
+            <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-200 pt-4">
               <Link
                 href="/mandatory-public-disclosure"
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                 <span>Mandatory Public Disclosure</span>
               </Link>
               <Link
                 href="/admissions"
-                className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D4F91]"
               >
                 Admission Enquiry
               </Link>

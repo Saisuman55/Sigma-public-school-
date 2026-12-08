@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react";
 interface PageBannerProps {
   title: string;
   subtitle: string;
-  eyebrow?: string;
   breadcrumb?: string;
   children?: React.ReactNode;
 }
@@ -12,40 +11,32 @@ interface PageBannerProps {
 export function PageBanner({
   title,
   subtitle,
-  eyebrow,
   breadcrumb,
   children,
 }: PageBannerProps) {
   return (
     <section className="relative overflow-hidden border-b border-[#102B52]/10 bg-[#102B52] py-12 text-white sm:py-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(29,79,145,0.22)_0%,transparent_55%)]"
-      />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
             <nav
               aria-label="Breadcrumb"
-              className="mb-3 flex items-center gap-1.5 text-xs font-medium text-slate-300"
+              className="mb-4 flex items-center gap-1.5 text-xs font-medium text-slate-300"
             >
               <Link
                 href="/"
-                className="transition-colors hover:text-[#D9A441]"
+                className="transition-colors duration-150 hover:text-[#D9A441]"
               >
                 Home
               </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-              <span className="text-[#D9A441]">{breadcrumb || title}</span>
+              <ChevronRight
+                className="h-3.5 w-3.5 text-slate-400"
+                aria-hidden="true"
+              />
+              <span className="text-[#F4D08A]">{breadcrumb || title}</span>
             </nav>
 
-            {eyebrow && (
-              <p className="text-xs font-semibold tracking-wide text-[#D9A441]">
-                {eyebrow}
-              </p>
-            )}
-
-            <h1 className="mt-1.5 font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {title}
             </h1>
 

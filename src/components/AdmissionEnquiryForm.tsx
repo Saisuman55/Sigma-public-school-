@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   ALLOWED_CLASSES,
   type AllowedClass,
@@ -25,7 +26,9 @@ export function AdmissionEnquiryForm() {
   const [studentName, setStudentName] = useState("");
   const [interestedClass, setInterestedClass] = useState<AllowedClass | "">("");
   const [callbackMethod, setCallbackMethod] = useState<CallbackMethod>("Phone");
-  const [callbackTime, setCallbackTime] = useState("Morning (9:00 AM – 12:00 PM)");
+  const [callbackTime, setCallbackTime] = useState(
+    "Morning (9:00 AM – 12:00 PM)"
+  );
   const [message, setMessage] = useState("");
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -63,31 +66,35 @@ export function AdmissionEnquiryForm() {
     });
   }, []);
 
-  const validateField = (field: keyof FormErrors, value: unknown): string | undefined => {
+  const validateField = (
+    field: keyof FormErrors,
+    value: unknown
+  ): string | undefined => {
     switch (field) {
       case "parentName":
         if (typeof value !== "string" || value.trim().length < 2) {
-          return "Please enter the parent or guardian full name.";
+          return "Enter the parent or guardian full name.";
         }
         return undefined;
       case "mobile": {
-        const cleaned = typeof value === "string" ? value.replace(/\D/g, "") : "";
+        const cleaned =
+          typeof value === "string" ? value.replace(/\D/g, "") : "";
         if (!/^[6-9]\d{9}$/.test(cleaned)) {
-          return "Please enter a valid 10-digit Indian mobile number.";
+          return "Enter a valid 10-digit Indian mobile number starting with 6–9.";
         }
         return undefined;
       }
       case "email": {
         if (typeof value === "string" && value.trim().length > 0) {
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
-            return "Please enter a valid email address or leave it blank.";
+            return "Enter a valid email address or leave this field blank.";
           }
         }
         return undefined;
       }
       case "studentName":
         if (typeof value !== "string" || value.trim().length < 2) {
-          return "Please enter the prospective student's full name.";
+          return "Enter the prospective student's full name.";
         }
         return undefined;
       case "interestedClass":
@@ -95,12 +102,12 @@ export function AdmissionEnquiryForm() {
           typeof value !== "string" ||
           !ALLOWED_CLASSES.includes(value as AllowedClass)
         ) {
-          return "Please select a class between Pre-Nursery and Class X.";
+          return "Select a class between Pre-Nursery and Class X.";
         }
         return undefined;
       case "dpdpConsent":
         if (value !== true) {
-          return "Please confirm consent so our School Office can contact you.";
+          return "Confirm DPDP consent so the School Office can contact you.";
         }
         return undefined;
     }
@@ -214,8 +221,8 @@ export function AdmissionEnquiryForm() {
               Admission Enquiry Received
             </h3>
             <p className="mt-2 text-sm text-emerald-900">
-              Thank you for contacting Sigma Public School, Khordha. Your
-              enquiry has been recorded with reference number:
+              Your enquiry has been recorded with Sigma Public School, Khordha.
+              Keep this reference number for follow-up:
             </p>
             <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-white px-4 py-2 font-mono text-base font-bold text-[#102B52]">
               {referenceNumber}
@@ -235,7 +242,7 @@ export function AdmissionEnquiryForm() {
       onSubmit={handleSubmit}
       noValidate
       aria-labelledby="enquiry-form-heading"
-      className="space-y-5"
+      className="flex flex-col gap-5"
     >
       {/* Hidden Spam Honeypot */}
       <div className="hidden" aria-hidden="true">
@@ -274,11 +281,14 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("parentName", parentName)}
             aria-invalid={Boolean(errors.parentName)}
             aria-describedby={errors.parentName ? "parent-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="e.g., Rajesh Mohanty…"
           />
           {errors.parentName && (
-            <p id="parent-name-err" className="mt-1.5 text-xs font-medium text-red-700">
+            <p
+              id="parent-name-err"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.parentName}
             </p>
           )}
@@ -313,14 +323,17 @@ export function AdmissionEnquiryForm() {
             }}
             aria-invalid={Boolean(errors.mobile)}
             aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="10-digit mobile number…"
           />
           <p id="mobile-help" className="mt-1 text-xs text-slate-600">
             Enter 10 digits without +91 prefix.
           </p>
           {errors.mobile && (
-            <p id="mobile-err" className="mt-1 text-xs font-medium text-red-700">
+            <p
+              id="mobile-err"
+              className="mt-1 text-xs font-medium text-red-700"
+            >
               {errors.mobile}
             </p>
           )}
@@ -350,11 +363,14 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("studentName", studentName)}
             aria-invalid={Boolean(errors.studentName)}
             aria-describedby={errors.studentName ? "student-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="Student's full name…"
           />
           {errors.studentName && (
-            <p id="student-name-err" className="mt-1.5 text-xs font-medium text-red-700">
+            <p
+              id="student-name-err"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.studentName}
             </p>
           )}
@@ -381,7 +397,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("interestedClass", interestedClass)}
             aria-invalid={Boolean(errors.interestedClass)}
             aria-describedby={errors.interestedClass ? "class-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="">Select Class</option>
             {ALLOWED_CLASSES.map((cls) => (
@@ -391,7 +407,10 @@ export function AdmissionEnquiryForm() {
             ))}
           </select>
           {errors.interestedClass && (
-            <p id="class-err" className="mt-1.5 text-xs font-medium text-red-700">
+            <p
+              id="class-err"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.interestedClass}
             </p>
           )}
@@ -421,11 +440,14 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("email", email)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="parent@example.com…"
           />
           {errors.email && (
-            <p id="email-err" className="mt-1.5 text-xs font-medium text-red-700">
+            <p
+              id="email-err"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.email}
             </p>
           )}
@@ -442,8 +464,10 @@ export function AdmissionEnquiryForm() {
             id="preferred_callback_method"
             name="preferred_callback_method"
             value={callbackMethod}
-            onChange={(e) => setCallbackMethod(e.target.value as CallbackMethod)}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            onChange={(e) =>
+              setCallbackMethod(e.target.value as CallbackMethod)
+            }
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="Phone">Phone Call</option>
             <option value="WhatsApp">WhatsApp</option>
@@ -463,7 +487,7 @@ export function AdmissionEnquiryForm() {
             name="preferred_callback_time"
             value={callbackTime}
             onChange={(e) => setCallbackTime(e.target.value)}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="Morning (9:00 AM – 12:00 PM)">
               Morning (9:00 AM – 12:00 PM)
@@ -491,7 +515,7 @@ export function AdmissionEnquiryForm() {
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
           placeholder="Any specific question regarding admission or campus visit…"
         />
       </div>
@@ -530,7 +554,10 @@ export function AdmissionEnquiryForm() {
           </span>
         </label>
         {errors.dpdpConsent && (
-          <p id="consent-err" className="mt-2 text-xs font-medium text-red-700">
+          <p
+            id="consent-err"
+            className="mt-2 text-xs font-medium text-red-700"
+          >
             {errors.dpdpConsent}
           </p>
         )}
@@ -546,23 +573,26 @@ export function AdmissionEnquiryForm() {
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
-      >
-        {isSubmitting ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Submitting Enquiry…</span>
-          </>
-        ) : (
-          <>
-            <Send className="h-4 w-4" aria-hidden="true" />
-            <span>Submit Admission Enquiry</span>
-          </>
-        )}
-      </button>
+      <div>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={isSubmitting}
+          className="w-full sm:w-auto"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Submitting Enquiry…</span>
+            </>
+          ) : (
+            <>
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span>Submit Admission Enquiry</span>
+            </>
+          )}
+        </Button>
+      </div>
     </form>
   );
 }

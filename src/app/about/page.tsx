@@ -27,10 +27,9 @@ export default async function AboutPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow={`Est. ${settings.established_year} • Khordha, Odisha`}
         title={`About ${settings.school_name}`}
         breadcrumb="About Us"
-        subtitle="Three decades of commitment to foundational learning, conceptual clarity, and character development from Pre-Nursery to Class X."
+        subtitle={`Est. ${settings.established_year} in Khordha, Odisha — three decades of commitment to foundational learning, conceptual clarity, and character development from Pre-Nursery to Class X.`}
       />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
@@ -76,7 +75,7 @@ export default async function AboutPage() {
         </section>
 
         {/* Principal's Message with Portrait Slot */}
-        <section className="rounded-2xl border border-slate-200/90 border-l-4 border-l-[#D9A441] bg-white p-6 shadow-xs sm:p-8">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <div className="grid gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-4">
               <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">

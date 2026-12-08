@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { CheckCircle2, ClipboardList, FileText, School } from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { PageBanner } from "@/components/PageBanner";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Admissions (Pre-Nursery to Class X)",
@@ -11,24 +13,24 @@ export const metadata: Metadata = {
 
 const STEPS = [
   {
-    step: "01",
+    step: "Step 01",
     title: "Online Enquiry",
-    desc: "Submit the admission enquiry form below to receive a reference number.",
+    desc: "Submit the form below to receive a reference number from our School Office.",
   },
   {
-    step: "02",
+    step: "Step 02",
     title: "Campus Visit",
     desc: "Visit the Khordha campus with your child during office hours for interaction.",
   },
   {
-    step: "03",
+    step: "Step 03",
     title: "Document Verification",
     desc: "Submit required age proof, transfer certificate (where applicable), and photos.",
   },
   {
-    step: "04",
+    step: "Step 04",
     title: "Enrolment",
-    desc: "Complete admission formalities at the School Office.",
+    desc: "Complete admission formalities directly at the School Office.",
   },
 ];
 
@@ -44,111 +46,109 @@ export default function AdmissionsPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Pre-Nursery to Class X Only"
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
-        subtitle="We welcome admission enquiries for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X)."
+        subtitle="Enquire for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X) admissions in Khordha."
       />
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
-        {/* Process Timeline */}
-        <section>
+      {/* Process Band */}
+      <section className="border-b border-slate-200 bg-[#F8FAFC] py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-2xl font-bold text-[#102B52]">
-            Admission Process
+            Four-Step Admission Process
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((item) => (
-              <div
-                key={item.step}
-                className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-5"
-              >
-                <span className="inline-block rounded-lg bg-[#102B52] px-2.5 py-1 text-xs font-bold tabular-nums text-[#D9A441]">
-                  Step {item.step}
-                </span>
+              <Card key={item.step} className="p-5">
+                <Badge variant="navy" className="tabular-nums">
+                  {item.step}
+                </Badge>
                 <h3 className="mt-3 font-heading text-base font-bold text-[#102B52]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-slate-600">{item.desc}</p>
-              </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {item.desc}
+                </p>
+              </Card>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Overview + Checklist */}
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <div className="flex items-center gap-2 text-[#1D4F91]">
-              <School className="h-5 w-5" aria-hidden="true" />
-              <h2 className="font-heading text-xl font-bold text-[#102B52]">
-                Class-Wise Overview
-              </h2>
-            </div>
-            <ul className="mt-4 space-y-3 text-sm text-slate-700">
-              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <strong className="text-[#102B52]">Foundational:</strong>{" "}
-                Pre-Nursery, Nursery, LKG &amp; UKG
-              </li>
-              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <strong className="text-[#102B52]">Preparatory:</strong>{" "}
-                Classes I, II, III, IV &amp; V
-              </li>
-              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <strong className="text-[#102B52]">Middle:</strong> Classes VI,
-                VII &amp; VIII
-              </li>
-              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
-                <strong className="text-[#102B52]">Secondary:</strong> Classes
-                IX &amp; X
-              </li>
-            </ul>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
-            <div className="flex items-center gap-2 text-[#1D4F91]">
-              <ClipboardList className="h-5 w-5" aria-hidden="true" />
-              <h2 className="font-heading text-xl font-bold text-[#102B52]">
-                Document Checklist
-              </h2>
-            </div>
-            <ul className="mt-4 space-y-3 text-sm text-slate-700">
-              {DOCUMENTS.map((doc) => (
-                <li key={doc} className="flex items-start gap-2.5">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
-                    aria-hidden="true"
-                  />
-                  <span>{doc}</span>
+      {/* Overview, Checklist & Enquiry Form */}
+      <section className="bg-white py-14">
+        <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Card className="p-6">
+              <div className="flex items-center gap-2 text-[#1D4F91]">
+                <School className="h-5 w-5" aria-hidden="true" />
+                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                  Class-Wise Overview (Pre-Nursery to Class X)
+                </h2>
+              </div>
+              <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-700">
+                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                  <strong className="text-[#102B52]">Foundational:</strong>{" "}
+                  Pre-Nursery, Nursery, LKG &amp; UKG
                 </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                  <strong className="text-[#102B52]">Preparatory:</strong>{" "}
+                  Classes I, II, III, IV &amp; V
+                </li>
+                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                  <strong className="text-[#102B52]">Middle:</strong> Classes
+                  VI, VII &amp; VIII
+                </li>
+                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                  <strong className="text-[#102B52]">Secondary:</strong> Classes
+                  IX &amp; X
+                </li>
+              </ul>
+            </Card>
 
-        {/* Online Admission Enquiry Form */}
-        <section
-          id="enquiry-form"
-          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8"
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            <span>Online Enquiry</span>
+            <Card className="p-6">
+              <div className="flex items-center gap-2 text-[#1D4F91]">
+                <ClipboardList className="h-5 w-5" aria-hidden="true" />
+                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                  Document Checklist
+                </h2>
+              </div>
+              <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-700">
+                {DOCUMENTS.map((doc) => (
+                  <li key={doc} className="flex items-start gap-2.5">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
+                      aria-hidden="true"
+                    />
+                    <span>{doc}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           </div>
-          <h2
-            id="enquiry-form-heading"
-            className="mt-1 font-heading text-2xl font-bold text-[#102B52]"
-          >
-            Submit Admission Enquiry
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Fields marked with <span className="text-red-600">*</span> are
-            required. No fee or payment is collected on this website.
-          </p>
 
-          <div className="mt-6">
-            <AdmissionEnquiryForm />
-          </div>
-        </section>
-      </div>
+          <Card id="enquiry-form" className="p-6 sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>Online Enquiry Form</span>
+            </div>
+            <h2
+              id="enquiry-form-heading"
+              className="mt-1 font-heading text-2xl font-bold text-[#102B52]"
+            >
+              Submit Admission Enquiry
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Fields marked with <span className="text-red-600">*</span> are
+              required. No fee or payment is collected on this website.
+            </p>
+
+            <div className="mt-6">
+              <AdmissionEnquiryForm />
+            </div>
+          </Card>
+        </div>
+      </section>
     </div>
   );
 }

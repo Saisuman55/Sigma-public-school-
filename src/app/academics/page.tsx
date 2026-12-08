@@ -89,8 +89,7 @@ export default async function AcademicsPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Pre-Nursery to Class X Only"
-        title="Academics & Curriculum"
+        title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
         subtitle="A progressive four-stage academic pathway from Pre-Nursery to Class X designed to build strong fundamentals, critical thinking, and board readiness."
       />

@@ -105,7 +105,6 @@ export default function FacilitiesPage() {
   return (
     <div className="bg-white">
       <PageBanner
-        eyebrow="Campus Infrastructure"
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
         subtitle="Thoughtfully maintained learning spaces, laboratories, library, playgrounds, and safety systems supporting students from Pre-Nursery to Class X."
@@ -121,7 +120,7 @@ export default function FacilitiesPage() {
                 className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-colors hover:border-[#1D4F91]/40"
               >
                 {item.image && (
-                  <div className="aspect-16/9 overflow-hidden bg-slate-100">
+                  <div className="relative aspect-16/9 overflow-hidden bg-slate-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -131,6 +130,9 @@ export default function FacilitiesPage() {
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
+                    <span className="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-medium text-white">
+                      Illustrative Sample — Replace in Admin CMS
+                    </span>
                   </div>
                 )}
                 <div className="p-6">

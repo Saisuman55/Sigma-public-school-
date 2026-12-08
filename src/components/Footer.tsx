@@ -21,7 +21,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
-          <div className="space-y-4 md:col-span-5">
+          <div className="flex flex-col gap-4 md:col-span-5">
             <div className="flex items-center gap-3">
               <SchoolLogo
                 logoUrl={settings.logo_url}
@@ -35,7 +35,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 >
                   {settings.school_name}
                 </h2>
-                <p className="text-xs font-semibold text-[#D9A441]">
+                <p className="text-xs font-semibold text-[#F4D08A]">
                   Est. {settings.established_year} • {settings.classes_offered}
                 </p>
               </div>
@@ -48,7 +48,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <div>
               <Link
                 href="/mandatory-public-disclosure"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98]"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                 <span>CBSE Mandatory Public Disclosure</span>
@@ -75,7 +75,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-0.5 text-slate-300 transition-colors hover:text-[#D9A441]"
+                    className="inline-block py-0.5 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
                   >
                     {item.label}
                   </Link>
@@ -89,7 +89,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <h3 className="font-heading text-sm font-semibold text-white">
               School Office
             </h3>
-            <ul className="mt-4 space-y-3.5 text-sm text-slate-300">
+            <ul className="mt-4 flex flex-col gap-3.5 text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
                 <MapPin
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
@@ -112,7 +112,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 {settings.phone ? (
                   <a
                     href={`tel:${settings.phone}`}
-                    className="transition-colors hover:text-white"
+                    className="transition-colors duration-150 hover:text-white"
                   >
                     {settings.phone}
                   </a>
@@ -130,7 +130,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 {settings.email ? (
                   <a
                     href={`mailto:${settings.email}`}
-                    className="break-all transition-colors hover:text-white"
+                    className="break-all transition-colors duration-150 hover:text-white"
                   >
                     {settings.email}
                   </a>
@@ -146,7 +146,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-2 font-medium text-emerald-300 transition-colors hover:text-emerald-200"
+                    className="inline-flex min-h-[40px] items-center gap-2 font-medium text-emerald-300 transition-colors duration-150 hover:text-emerald-200"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Message on WhatsApp</span>
@@ -165,16 +165,19 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
           <div className="flex flex-wrap items-center gap-5">
             <Link
               href="/privacy-policy"
-              className="transition-colors hover:text-white"
+              className="transition-colors duration-150 hover:text-white"
             >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-white">
+            <Link
+              href="/terms"
+              className="transition-colors duration-150 hover:text-white"
+            >
               Terms of Use
             </Link>
             <Link
               href="/mandatory-public-disclosure"
-              className="transition-colors hover:text-white"
+              className="transition-colors duration-150 hover:text-white"
             >
               Public Disclosure
             </Link>
