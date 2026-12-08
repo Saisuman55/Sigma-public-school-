@@ -48,16 +48,33 @@ export default async function AboutPage() {
         {/* School History */}
         <Reveal>
           <section className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-              <History className="h-4 w-4" aria-hidden="true" />
-              <span>Our Heritage (Est. 1994)</span>
+            <div className="grid gap-8 md:grid-cols-12 md:items-center">
+              <div className="md:col-span-8">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+                  <History className="h-4 w-4" aria-hidden="true" />
+                  <span>Our Heritage (Est. 1994)</span>
+                </div>
+                <h2 className="mt-2 font-heading text-2xl font-bold text-[#1E2A3A]">
+                  School History
+                </h2>
+                <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
+                  {settings.about_history}
+                </p>
+              </div>
+
+              <div className="flex justify-center md:col-span-4 md:justify-end">
+                <div className="relative flex size-44 items-center justify-center rounded-full border-2 border-dashed border-[#D9A441]/70 bg-[#D4CCB9]/60 p-3 shadow-inner sm:size-48">
+                  <div className="animate-slow-spin flex size-36 items-center justify-center overflow-hidden rounded-full border-4 border-[#D9A441] bg-white shadow-lg ring-4 ring-[#102B52]/10 sm:size-40">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={settings.logo_url || "/school-assets/logo.jpg"}
+                      alt={`${settings.school_name} official emblem`}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
-            <h2 className="mt-2 font-heading text-2xl font-bold text-[#1E2A3A]">
-              School History
-            </h2>
-            <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
-              {settings.about_history}
-            </p>
           </section>
         </Reveal>
 

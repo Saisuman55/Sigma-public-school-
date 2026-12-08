@@ -170,9 +170,23 @@ dialog::backdrop {
   will-change: transform, opacity;
 }
 
+@keyframes sps-slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .animate-ambient-glow {
   animation: sps-ambient-glow 9s ease-in-out infinite alternate;
   will-change: transform, opacity;
+}
+
+.animate-slow-spin {
+  animation: sps-slow-spin 24s linear infinite;
+  will-change: transform;
 }
 
 /* Form control baseline sizing — prevent iOS Safari auto-zoom (<16px) */
