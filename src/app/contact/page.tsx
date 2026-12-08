@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Phone,
 } from "lucide-react";
+import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
 import { getSchoolSettings } from "@/lib/data";
 import {
@@ -79,7 +80,7 @@ export default async function ContactPage() {
   const hasSafeMapLink = isSafeLinkUrl(settings.google_maps_link);
 
   return (
-    <div className="bg-[#D5CDBE]">
+    <div className="bg-[#D5CDBE] pb-20 md:pb-0">
       <PageBanner
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
@@ -262,6 +263,12 @@ export default async function ContactPage() {
           </div>
         </div>
       </div>
+
+      <MobileQuickActionBar
+        telHref={primaryTelHref}
+        whatsappUrl={whatsappUrl}
+        enquireHref="/admissions#enquiry-form"
+      />
     </div>
   );
 }

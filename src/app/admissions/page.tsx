@@ -11,10 +11,14 @@ import {
   School,
 } from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
+import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
+import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { getSchoolSettings } from "@/lib/data";
+import { isPlaceholderValue, normalizeTelHref } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Admissions (Pre-Nursery to Class X)",
@@ -81,9 +85,22 @@ const FAQS = [
   },
 ];
 
-export default function AdmissionsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdmissionsPage() {
+  const settings = await getSchoolSettings();
+  const hasPhone =
+    !isPlaceholderValue(settings.phone) && normalizeTelHref(settings.phone) !== "";
+  const telHref = hasPhone ? normalizeTelHref(settings.phone) : "";
+  const whatsappDigits = !isPlaceholderValue(settings.whatsapp_number)
+    ? settings.whatsapp_number.replace(/\D/g, "")
+    : "";
+  const whatsappUrl = whatsappDigits
+    ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
+    : "";
+
   return (
-    <div className="bg-[#D5CDBE]">
+    <div className="bg-[#D5CDBE] pb-20 md:pb-0">
       <PageBanner
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
@@ -136,6 +153,8 @@ export default function AdmissionsPage() {
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
       <section className="bg-[#D5CDBE] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+          <BilingualAdmissionSummary />
+
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-5">
               <div className="flex items-center gap-2 text-[#1D4F91]">
@@ -267,6 +286,12 @@ export default function AdmissionsPage() {
           </Card>
         </div>
       </section>
+
+      <MobileQuickActionBar
+        telHref={telHref}
+        whatsappUrl={whatsappUrl}
+        enquireHref="#enquiry-form"
+      />
     </div>
   );
 }

@@ -20,13 +20,13 @@ export function SchoolLogo({
   if (logoUrl && logoUrl.trim().length > 0) {
     return (
       <div
-        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-2xl bg-[#F2EDE2] p-1 border-2 border-[#D9A441] ring-2 ring-[#D9A441]/30 shadow-md overflow-hidden`}
+        className={`${sizeClasses} shrink-0 flex items-center justify-center rounded-2xl bg-white p-0.5 border-2 border-[#D9A441] ring-2 ring-[#D9A441]/40 shadow-md overflow-hidden`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={logoUrl}
           alt={`${schoolName} official logo`}
-          className="max-h-full max-w-full object-contain"
+          className="h-full w-full object-contain"
         />
       </div>
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, Search } from "lucide-react";
+import { Download, MessageCircle, Phone, Search } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
 
@@ -94,8 +94,11 @@ export function AdminEnquiriesClient({
       "UTM Campaign",
     ];
 
-    const escapeCell = (val: string) =>
-      `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const escapeCell = (val: string) => {
+      const str = String(val ?? "");
+      const safe = /^[=+\-@]/.test(str) ? `'${str}` : str;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
 
     const rows = filtered.map((e) =>
       [
@@ -117,7 +120,7 @@ export function AdminEnquiriesClient({
         .join(",")
     );
 
-    const csv = [headers.join(","), ...rows].join("\n");
+    const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -141,7 +144,7 @@ export function AdminEnquiriesClient({
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1D4F91]"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1D4F91] sm:w-auto cursor-pointer"
         >
           <Download className="h-4 w-4" />
           <span>Export CSV ({filtered.length})</span>
@@ -222,14 +225,31 @@ export function AdminEnquiriesClient({
                   <h2 className="mt-1 font-heading text-base font-bold text-[#102B52]">
                     {item.student_name} — {item.interested_class}
                   </h2>
-                  <p className="text-xs text-slate-600">
-                    Parent: <strong>{item.parent_name}</strong> • Mobile:{" "}
-                    <strong>{item.mobile}</strong>
+                  <p className="text-xs text-[#2B384A]">
+                    Parent: <strong>{item.parent_name}</strong>
                     {item.email ? ` • ${item.email}` : ""}
                   </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <a
+                      href={`tel:${item.mobile.replace(/\D/g, "").length === 10 ? `+91${item.mobile.replace(/\D/g, "")}` : item.mobile}`}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#9E947E] bg-[#D4CCB9] px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
+                    >
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{item.mobile}</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${item.mobile.replace(/\D/g, "").length === 10 ? `91${item.mobile.replace(/\D/g, "")}` : item.mobile.replace(/\D/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex w-full items-center gap-2 sm:w-auto">
                   <select
                     aria-label={`Status for ${item.reference_number}`}
                     value={item.status}
@@ -239,7 +259,7 @@ export function AdminEnquiriesClient({
                         status: e.target.value as EnquiryStatus,
                       })
                     }
-                    className="rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs font-bold text-[#102B52]"
+                    className="min-h-[44px] w-full rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base font-bold text-[#102B52] sm:w-auto sm:text-xs"
                   >
                     {STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
