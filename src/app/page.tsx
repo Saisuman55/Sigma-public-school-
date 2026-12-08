@@ -169,7 +169,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[#102B52] text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.16),transparent_55%)]"
+          className="animate-ambient-glow pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.18),transparent_55%)]"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
@@ -714,7 +714,7 @@ export default async function HomePage() {
                         alt={photo.title}
                         width={480}
                         height={360}
-                        className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
                       />
                     </div>
                     <p className="truncate p-3 font-heading text-xs font-semibold text-[#1E2A3A]">

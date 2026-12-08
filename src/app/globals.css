@@ -130,18 +130,18 @@ dialog::backdrop {
 @keyframes sps-fade-up {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 8px, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes sps-tab-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
+    transform: translate3d(0, 4px, 0);
   }
   to {
     opacity: 1;
@@ -149,13 +149,29 @@ dialog::backdrop {
   }
 }
 
+@keyframes sps-ambient-glow {
+  from {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
 .animate-fade-up {
-  animation: sps-fade-up 780ms var(--ease-out-expo) both;
+  animation: sps-fade-up 850ms var(--ease-out-expo) both;
   will-change: transform, opacity;
 }
 
 .animate-tab-enter {
-  animation: sps-tab-enter 420ms var(--ease-out-expo) both;
+  animation: sps-tab-enter 440ms var(--ease-out-expo) both;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-glow {
+  animation: sps-ambient-glow 9s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 

@@ -70,7 +70,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   alt={item.title}
                   width={640}
                   height={480}
-                  className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
                 />
               </div>
               <div className="p-4">
