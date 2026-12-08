@@ -45,7 +45,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs"
+              className="animate-fade-up rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 hover:shadow-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">

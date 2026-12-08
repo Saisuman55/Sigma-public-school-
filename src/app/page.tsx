@@ -396,7 +396,8 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Principal's Message */}
-            <Card className="flex flex-col justify-between p-6 shadow-xs sm:p-8 lg:col-span-7">
+            <Reveal className="lg:col-span-7">
+              <Card className="flex h-full flex-col justify-between p-6 shadow-xs sm:p-8">
               <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
                 <div className="sm:col-span-4">
                   <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#B3AA96] bg-[#C9D3E0]">
@@ -450,10 +451,12 @@ export default async function HomePage() {
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-            </Card>
+              </Card>
+            </Reveal>
 
             {/* Live Notice Board & Events */}
-            <Card className="p-6 shadow-xs lg:col-span-5">
+            <Reveal delayMs={140} className="lg:col-span-5">
+              <Card className="h-full p-6 shadow-xs">
               <div className="flex items-center justify-between border-b border-[#B3AA96] pb-4">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
@@ -533,7 +536,8 @@ export default async function HomePage() {
                   );
                 })}
               </ul>
-            </Card>
+              </Card>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -561,41 +565,42 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FACILITY_PILLARS.map((item) => {
+            {FACILITY_PILLARS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="rounded-2xl border border-white/15 bg-[#16345E] p-6"
-                >
-                  <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D9A441]/15 text-[#D9A441]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+                <Reveal key={item.title} delayMs={idx * 100}>
+                  <div className="h-full rounded-2xl border border-white/15 bg-[#16345E] p-6 transition-[transform,border-color,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#D9A441]/60">
+                    <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D9A441]/15 text-[#D9A441]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-4 font-heading text-base font-bold text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                      {item.desc}
+                    </p>
                   </div>
-                  <h3 className="mt-4 font-heading text-base font-bold text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                    {item.desc}
-                  </p>
-                </div>
+                </Reveal>
               );
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-[#16345E]/70 p-5">
-            {SAFETY_PILLARS.map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.label}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-slate-100"
-                >
-                  <Icon className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-                  <span>{feat.label}</span>
-                </div>
-              );
-            })}
-          </div>
+          <Reveal delayMs={120}>
+            <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-[#16345E]/70 p-5">
+              {SAFETY_PILLARS.map((feat) => {
+                const Icon = feat.icon;
+                return (
+                  <div
+                    key={feat.label}
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-slate-100 transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#D9A441]/60"
+                  >
+                    <Icon className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+                    <span>{feat.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -696,12 +701,12 @@ export default async function HomePage() {
                 </Link>
               </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {gallery.map((photo) => (
-                  <Link
-                    key={photo.id}
-                    href="/gallery"
-                    className="group overflow-hidden rounded-xl border border-[#B3AA96] bg-[#E4DDD0]"
-                  >
+                {gallery.map((photo, idx) => (
+                  <Reveal key={photo.id} delayMs={idx * 100}>
+                    <Link
+                      href="/gallery"
+                      className="group block h-full overflow-hidden rounded-xl border border-[#B3AA96] bg-[#E4DDD0] transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/70 hover:shadow-md"
+                    >
                     <div className="aspect-4/3 overflow-hidden bg-[#D4CCB9]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -716,6 +721,7 @@ export default async function HomePage() {
                       {photo.title}
                     </p>
                   </Link>
+                  </Reveal>
                 ))}
               </div>
             </div>

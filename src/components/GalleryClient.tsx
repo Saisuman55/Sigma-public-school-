@@ -61,7 +61,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => setActiveItem(item)}
-              className="group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-colors duration-150 hover:border-[#1D4F91] cursor-pointer"
+              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91] hover:shadow-md cursor-pointer"
             >
               <div className="aspect-4/3 overflow-hidden bg-[#D4CCB9]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

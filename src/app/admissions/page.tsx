@@ -14,6 +14,7 @@ import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
+import { Reveal } from "@/components/Reveal";
 import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -122,29 +123,31 @@ export default async function AdmissionsPage() {
             Four-Step Admission Process
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((item) => (
-              <Card key={item.step} className="flex flex-col justify-between p-5">
-                <div>
-                  <Badge variant="navy" className="tabular-nums">
-                    {item.step}
-                  </Badge>
-                  <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#2B384A]">
-                    {item.desc}
-                  </p>
-                </div>
-                {item.step === "Step 01" && (
-                  <a
-                    href="#enquiry-form"
-                    className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
-                  >
-                    <span>Online Enquiry</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
-              </Card>
+            {STEPS.map((item, idx) => (
+              <Reveal key={item.step} delayMs={idx * 100}>
+                <Card className="flex h-full flex-col justify-between p-5 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 hover:shadow-sm">
+                  <div>
+                    <Badge variant="navy" className="tabular-nums">
+                      {item.step}
+                    </Badge>
+                    <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#2B384A]">
+                      {item.desc}
+                    </p>
+                  </div>
+                  {item.step === "Step 01" && (
+                    <a
+                      href="#enquiry-form"
+                      className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
+                    >
+                      <span>Online Enquiry</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </Card>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -153,7 +156,9 @@ export default async function AdmissionsPage() {
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
       <section className="bg-[#D5CDBE] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
-          <BilingualAdmissionSummary />
+          <Reveal>
+            <BilingualAdmissionSummary />
+          </Reveal>
 
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-5">
