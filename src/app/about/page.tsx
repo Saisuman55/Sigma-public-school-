@@ -63,7 +63,7 @@ export default async function AboutPage() {
                 </p>
               </div>
 
-              <div className="flex justify-center md:col-span-4 md:justify-end">
+              <div className="flex justify-center md:col-span-4 md:justify-center md:pr-6">
                 <SchoolCrest3D
                   logoUrl={settings.logo_url || "/school-assets/logo.jpg"}
                   schoolName={settings.school_name}
