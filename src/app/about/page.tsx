@@ -10,6 +10,7 @@ import {
   Target,
   UserCheck,
 } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 import { getSchoolSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -25,42 +26,33 @@ export default async function AboutPage() {
 
   return (
     <div className="bg-white">
-      {/* Page Header */}
-      <section className="bg-[#102B52] py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
-            Est. {settings.established_year} • Khordha, Odisha
-          </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
-            About {settings.school_name}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            Three decades of commitment to foundational learning, conceptual
-            clarity, and character development from Pre-Nursery to Class X.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow={`Est. ${settings.established_year} • Khordha, Odisha`}
+        title={`About ${settings.school_name}`}
+        breadcrumb="About Us"
+        subtitle="Three decades of commitment to foundational learning, conceptual clarity, and character development from Pre-Nursery to Class X."
+      />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {/* School History */}
-        <section className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
-            <History className="h-4 w-4" />
+        <section className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+            <History className="h-4 w-4" aria-hidden="true" />
             <span>Our Heritage (Est. 1994)</span>
           </div>
           <h2 className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
             School History
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
+          <p className="mt-3 max-w-prose text-sm leading-relaxed text-slate-700 sm:text-base">
             {settings.about_history}
           </p>
         </section>
 
         {/* Vision & Mission */}
         <section className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7">
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-              <Eye className="h-5 w-5" />
+              <Eye className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mt-4 font-heading text-xl font-bold text-[#102B52]">
               Our Vision
@@ -70,9 +62,9 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7">
             <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-              <Target className="h-5 w-5" />
+              <Target className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mt-4 font-heading text-xl font-bold text-[#102B52]">
               Our Mission
@@ -84,21 +76,26 @@ export default async function AboutPage() {
         </section>
 
         {/* Principal's Message with Portrait Slot */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+        <section className="rounded-2xl border border-slate-200/90 border-l-4 border-l-[#D9A441] bg-white p-6 shadow-xs sm:p-8">
           <div className="grid gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-4">
-              <div className="aspect-4/5 overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] flex items-center justify-center">
+              <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
                 {settings.principal_photo_url ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={settings.principal_photo_url}
                     alt={`Principal ${settings.principal_name}`}
+                    width={400}
+                    height={500}
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="p-6 text-center">
-                    <UserCheck className="mx-auto h-12 w-12 text-slate-400" />
-                    <p className="mt-2 text-xs text-slate-500">
+                    <UserCheck
+                      className="mx-auto h-12 w-12 text-slate-400"
+                      aria-hidden="true"
+                    />
+                    <p className="mt-2 text-xs text-slate-600">
                       Principal Portrait (Upload via CMS)
                     </p>
                   </div>
@@ -108,20 +105,20 @@ export default async function AboutPage() {
                 <p className="font-heading text-base font-bold text-[#102B52]">
                   {settings.principal_name}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-600">
                   Principal • {settings.principal_qualification}
                 </p>
               </div>
             </div>
 
             <div className="md:col-span-8">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
+              <p className="text-xs font-semibold text-[#1D4F91]">
                 Leadership Message
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#102B52]">
                 Principal&apos;s Message
               </h2>
-              <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
+              <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-relaxed text-slate-700 sm:text-base">
                 {settings.principal_message}
               </p>
             </div>
@@ -130,8 +127,8 @@ export default async function AboutPage() {
 
         {/* Philosophy, Management & Methodology */}
         <section className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <Compass className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <Compass className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               Educational Philosophy
             </h2>
@@ -140,8 +137,11 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <HeartHandshake className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <HeartHandshake
+              className="h-5 w-5 text-[#1D4F91]"
+              aria-hidden="true"
+            />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               Management &amp; Governance
             </h2>
@@ -150,8 +150,11 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <BookOpenCheck className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <BookOpenCheck
+              className="h-5 w-5 text-[#1D4F91]"
+              aria-hidden="true"
+            />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               Teaching Methodology
             </h2>
@@ -162,7 +165,7 @@ export default async function AboutPage() {
         </section>
 
         {/* CTA */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#102B52] p-6 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#102B52] p-6 text-white sm:p-7">
           <div>
             <h2 className="font-heading text-lg font-bold">
               Explore Our Academic Programme (Pre-Nursery to Class X)
@@ -174,10 +177,10 @@ export default async function AboutPage() {
           </div>
           <Link
             href="/academics"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] hover:bg-[#e5b354]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
           >
             <span>View Academics</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

@@ -7,6 +7,7 @@ import {
   Sparkles,
   Trophy,
 } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 
 export const metadata: Metadata = {
   title: "Activities & Co-Curriculars",
@@ -56,21 +57,12 @@ const ACTIVITY_AREAS = [
 export default function ActivitiesPage() {
   return (
     <div className="bg-white">
-      <section className="bg-[#102B52] py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
-            Beyond Textbooks
-          </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
-            Activities &amp; Co-Curriculars
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            Balanced co-curricular programmes that build confidence, creativity,
-            teamwork, and leadership alongside academics from Pre-Nursery to
-            Class X.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Beyond Textbooks"
+        title="Activities & Co-Curriculars"
+        breadcrumb="Activities"
+        subtitle="Balanced co-curricular programmes that build confidence, creativity, teamwork, and leadership alongside academics from Pre-Nursery to Class X."
+      />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -79,10 +71,10 @@ export default function ActivitiesPage() {
             return (
               <div
                 key={area.title}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
               >
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <h2 className="mt-4 font-heading text-lg font-bold text-[#102B52]">
                   {area.title}

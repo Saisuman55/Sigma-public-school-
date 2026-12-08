@@ -202,10 +202,13 @@ export function AdmissionEnquiryForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
       >
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700 mt-0.5" />
+          <CheckCircle2
+            className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700"
+            aria-hidden="true"
+          />
           <div>
             <h3 className="font-heading text-xl font-bold text-emerald-950">
               Admission Enquiry Received
@@ -214,7 +217,7 @@ export function AdmissionEnquiryForm() {
               Thank you for contacting Sigma Public School, Khordha. Your
               enquiry has been recorded with reference number:
             </p>
-            <p className="mt-3 inline-block rounded-lg bg-white px-4 py-2 font-mono text-base font-bold text-[#102B52] border border-emerald-200">
+            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-white px-4 py-2 font-mono text-base font-bold text-[#102B52]">
               {referenceNumber}
             </p>
             <p className="mt-3 text-xs text-emerald-800">
@@ -271,11 +274,11 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("parentName", parentName)}
             aria-invalid={Boolean(errors.parentName)}
             aria-describedby={errors.parentName ? "parent-name-err" : undefined}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
-            placeholder="e.g., Rajesh Mohanty"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            placeholder="e.g., Rajesh Mohanty…"
           />
           {errors.parentName && (
-            <p id="parent-name-err" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="parent-name-err" className="mt-1.5 text-xs font-medium text-red-700">
               {errors.parentName}
             </p>
           )}
@@ -294,6 +297,7 @@ export function AdmissionEnquiryForm() {
             name="mobile"
             type="tel"
             inputMode="numeric"
+            spellCheck={false}
             maxLength={10}
             required
             autoComplete="tel-national"
@@ -309,14 +313,14 @@ export function AdmissionEnquiryForm() {
             }}
             aria-invalid={Boolean(errors.mobile)}
             aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
-            placeholder="10-digit mobile number"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            placeholder="10-digit mobile number…"
           />
-          <p id="mobile-help" className="mt-1 text-xs text-slate-500">
+          <p id="mobile-help" className="mt-1 text-xs text-slate-600">
             Enter 10 digits without +91 prefix.
           </p>
           {errors.mobile && (
-            <p id="mobile-err" className="mt-1 text-xs font-medium text-red-600">
+            <p id="mobile-err" className="mt-1 text-xs font-medium text-red-700">
               {errors.mobile}
             </p>
           )}
@@ -337,6 +341,7 @@ export function AdmissionEnquiryForm() {
             name="student_name"
             type="text"
             required
+            autoComplete="off"
             value={studentName}
             onChange={(e) => {
               setStudentName(e.target.value);
@@ -345,11 +350,11 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("studentName", studentName)}
             aria-invalid={Boolean(errors.studentName)}
             aria-describedby={errors.studentName ? "student-name-err" : undefined}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
-            placeholder="Student's full name"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            placeholder="Student's full name…"
           />
           {errors.studentName && (
-            <p id="student-name-err" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="student-name-err" className="mt-1.5 text-xs font-medium text-red-700">
               {errors.studentName}
             </p>
           )}
@@ -376,7 +381,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("interestedClass", interestedClass)}
             aria-invalid={Boolean(errors.interestedClass)}
             aria-describedby={errors.interestedClass ? "class-err" : undefined}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
           >
             <option value="">Select Class</option>
             {ALLOWED_CLASSES.map((cls) => (
@@ -386,7 +391,7 @@ export function AdmissionEnquiryForm() {
             ))}
           </select>
           {errors.interestedClass && (
-            <p id="class-err" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="class-err" className="mt-1.5 text-xs font-medium text-red-700">
               {errors.interestedClass}
             </p>
           )}
@@ -406,6 +411,7 @@ export function AdmissionEnquiryForm() {
             id="email"
             name="email"
             type="email"
+            spellCheck={false}
             autoComplete="email"
             value={email}
             onChange={(e) => {
@@ -415,11 +421,11 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("email", email)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-err" : undefined}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
-            placeholder="parent@example.com"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+            placeholder="parent@example.com…"
           />
           {errors.email && (
-            <p id="email-err" className="mt-1.5 text-xs font-medium text-red-600">
+            <p id="email-err" className="mt-1.5 text-xs font-medium text-red-700">
               {errors.email}
             </p>
           )}
@@ -437,7 +443,7 @@ export function AdmissionEnquiryForm() {
             name="preferred_callback_method"
             value={callbackMethod}
             onChange={(e) => setCallbackMethod(e.target.value as CallbackMethod)}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
           >
             <option value="Phone">Phone Call</option>
             <option value="WhatsApp">WhatsApp</option>
@@ -457,7 +463,7 @@ export function AdmissionEnquiryForm() {
             name="preferred_callback_time"
             value={callbackTime}
             onChange={(e) => setCallbackTime(e.target.value)}
-            className="mt-1.5 w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
           >
             <option value="Morning (9:00 AM – 12:00 PM)">
               Morning (9:00 AM – 12:00 PM)
@@ -485,14 +491,17 @@ export function AdmissionEnquiryForm() {
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4F91]"
-          placeholder="Any specific question regarding admission or campus visit..."
+          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors focus:border-[#1D4F91]"
+          placeholder="Any specific question regarding admission or campus visit…"
         />
       </div>
 
       {/* DPDP Privacy Consent Checkbox */}
       <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
-        <div className="flex items-start gap-3">
+        <label
+          htmlFor="dpdp_consent"
+          className="flex cursor-pointer items-start gap-3"
+        >
           <input
             ref={consentRef}
             id="dpdp_consent"
@@ -505,9 +514,9 @@ export function AdmissionEnquiryForm() {
             }}
             aria-invalid={Boolean(errors.dpdpConsent)}
             aria-describedby={errors.dpdpConsent ? "consent-err" : undefined}
-            className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 accent-[#102B52]"
+            className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-400 accent-[#102B52]"
           />
-          <label htmlFor="dpdp_consent" className="text-xs leading-relaxed text-slate-700">
+          <span className="text-xs leading-relaxed text-slate-700">
             I consent to Sigma Public School, Khordha storing and using the
             above details solely to respond to this admission enquiry in
             accordance with the{" "}
@@ -518,10 +527,10 @@ export function AdmissionEnquiryForm() {
               Privacy Policy
             </Link>{" "}
             (DPDP Act). <span className="text-red-600">*</span>
-          </label>
-        </div>
+          </span>
+        </label>
         {errors.dpdpConsent && (
-          <p id="consent-err" className="mt-2 text-xs font-medium text-red-600">
+          <p id="consent-err" className="mt-2 text-xs font-medium text-red-700">
             {errors.dpdpConsent}
           </p>
         )}
@@ -530,6 +539,7 @@ export function AdmissionEnquiryForm() {
       {serverError && (
         <div
           role="alert"
+          aria-live="polite"
           className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
         >
           {serverError}
@@ -539,16 +549,16 @@ export function AdmissionEnquiryForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
       >
         {isSubmitting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Submitting Enquiry...</span>
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span>Submitting Enquiry…</span>
           </>
         ) : (
           <>
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" aria-hidden="true" />
             <span>Submit Admission Enquiry</span>
           </>
         )}

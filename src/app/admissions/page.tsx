@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircle2, ClipboardList, FileText, School } from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
+import { PageBanner } from "@/components/PageBanner";
 
 export const metadata: Metadata = {
   title: "Admissions (Pre-Nursery to Class X)",
@@ -42,21 +43,12 @@ const DOCUMENTS = [
 export default function AdmissionsPage() {
   return (
     <div className="bg-white">
-      <section className="bg-[#102B52] py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
-            Pre-Nursery to Class X Only
-          </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
-            Admissions &amp; Online Enquiry
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            We welcome admission enquiries for Foundational (Pre-Nursery to
-            UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and
-            Secondary (Classes IX–X).
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Pre-Nursery to Class X Only"
+        title="Admissions & Online Enquiry"
+        breadcrumb="Admissions"
+        subtitle="We welcome admission enquiries for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X)."
+      />
 
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
         {/* Process Timeline */}
@@ -68,9 +60,9 @@ export default function AdmissionsPage() {
             {STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-5"
+                className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-5"
               >
-                <span className="inline-block rounded-lg bg-[#102B52] px-2.5 py-1 text-xs font-bold text-[#D9A441]">
+                <span className="inline-block rounded-lg bg-[#102B52] px-2.5 py-1 text-xs font-bold tabular-nums text-[#D9A441]">
                   Step {item.step}
                 </span>
                 <h3 className="mt-3 font-heading text-base font-bold text-[#102B52]">
@@ -84,44 +76,47 @@ export default function AdmissionsPage() {
 
         {/* Overview + Checklist */}
         <section className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-2 text-[#1D4F91]">
-              <School className="h-5 w-5" />
+              <School className="h-5 w-5" aria-hidden="true" />
               <h2 className="font-heading text-xl font-bold text-[#102B52]">
                 Class-Wise Overview
               </h2>
             </div>
             <ul className="mt-4 space-y-3 text-sm text-slate-700">
-              <li className="rounded-lg bg-[#F8FAFC] p-3">
+              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
                 <strong className="text-[#102B52]">Foundational:</strong>{" "}
                 Pre-Nursery, Nursery, LKG &amp; UKG
               </li>
-              <li className="rounded-lg bg-[#F8FAFC] p-3">
+              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
                 <strong className="text-[#102B52]">Preparatory:</strong>{" "}
                 Classes I, II, III, IV &amp; V
               </li>
-              <li className="rounded-lg bg-[#F8FAFC] p-3">
+              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
                 <strong className="text-[#102B52]">Middle:</strong> Classes VI,
                 VII &amp; VIII
               </li>
-              <li className="rounded-lg bg-[#F8FAFC] p-3">
+              <li className="rounded-xl bg-[#F8FAFC] p-3.5">
                 <strong className="text-[#102B52]">Secondary:</strong> Classes
                 IX &amp; X
               </li>
             </ul>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-2 text-[#1D4F91]">
-              <ClipboardList className="h-5 w-5" />
+              <ClipboardList className="h-5 w-5" aria-hidden="true" />
               <h2 className="font-heading text-xl font-bold text-[#102B52]">
                 Document Checklist
               </h2>
             </div>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
+            <ul className="mt-4 space-y-3 text-sm text-slate-700">
               {DOCUMENTS.map((doc) => (
                 <li key={doc} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D9A441] mt-0.5" />
+                  <CheckCircle2
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
+                    aria-hidden="true"
+                  />
                   <span>{doc}</span>
                 </li>
               ))}
@@ -132,10 +127,10 @@ export default function AdmissionsPage() {
         {/* Online Admission Enquiry Form */}
         <section
           id="enquiry-form"
-          className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs"
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8"
         >
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
-            <FileText className="h-4 w-4" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+            <FileText className="h-4 w-4" aria-hidden="true" />
             <span>Online Enquiry</span>
           </div>
           <h2

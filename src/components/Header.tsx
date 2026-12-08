@@ -107,15 +107,19 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
-      {/* Top Utility & Identity Bar */}
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200/90 bg-white/95 backdrop-blur-md">
+      {/* Top Institutional Bar */}
       <div className="bg-[#102B52] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <p className="text-xs font-medium text-slate-200">
+          <p className="text-xs font-medium text-slate-200 min-w-0">
             <span>{settings.location_label}</span>
-            <span className="mx-1.5 text-[#D9A441]">•</span>
+            <span className="mx-1.5 text-[#D9A441]" aria-hidden="true">
+              •
+            </span>
             <span>Est. {settings.established_year}</span>
-            <span className="mx-1.5 text-[#D9A441]">•</span>
+            <span className="mx-1.5 text-[#D9A441]" aria-hidden="true">
+              •
+            </span>
             <span className="font-semibold text-white">
               {settings.classes_offered}
             </span>
@@ -128,10 +132,10 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={erp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-md border border-white/20 px-2.5 py-1 text-xs font-medium text-slate-100 transition hover:bg-white/10"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-xs font-medium text-slate-100 transition-colors hover:bg-white/10"
               >
-                {erp.label}
-                <ExternalLink className="h-3 w-3" />
+                <span>{erp.label}</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             ))}
 
@@ -140,18 +144,18 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500"
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-emerald-600"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>WhatsApp</span>
               </a>
             )}
 
             <Link
               href="/mandatory-public-disclosure"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#D9A441] px-3 py-1 text-xs font-bold text-[#102B52] shadow-xs transition hover:bg-[#e5b354]"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md bg-[#D9A441] px-3 py-1 text-xs font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#e5b354]"
             >
-              <FileCheck2 className="h-3.5 w-3.5" />
+              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Mandatory Public Disclosure</span>
             </Link>
           </div>
@@ -162,25 +166,31 @@ export function Header({ settings }: { settings: SchoolSettings }) {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-[#1D4F91]"
+          className="flex min-w-0 items-center gap-3 rounded-lg"
         >
           <SchoolLogo
             logoUrl={settings.logo_url}
             schoolName={settings.school_name}
             size="md"
           />
-          <div>
-            <span className="block font-heading text-lg font-bold leading-tight text-[#102B52] sm:text-xl">
+          <div className="min-w-0">
+            <span
+              translate="no"
+              className="block truncate font-heading text-lg font-bold leading-tight text-[#102B52] sm:text-xl"
+            >
               {settings.school_name}
             </span>
-            <span className="block text-xs font-medium text-slate-500">
+            <span className="block truncate text-xs font-medium text-slate-600">
               Khordha, Odisha • Est. {settings.established_year}
             </span>
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+        {/* Desktop Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-1 lg:flex"
+        >
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
             return (
@@ -188,9 +198,9 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#102B52]/10 text-[#102B52] font-semibold"
+                    ? "bg-[#102B52] text-white font-semibold"
                     : "text-slate-700 hover:bg-slate-100 hover:text-[#1D4F91]"
                 }`}
               >
@@ -207,9 +217,9 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             aria-label="Open navigation menu"
             aria-expanded={isDrawerOpen}
             aria-controls="mobile-nav-drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#102B52] hover:bg-slate-50"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#102B52] transition-colors hover:bg-slate-50"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -223,31 +233,36 @@ export function Header({ settings }: { settings: SchoolSettings }) {
       >
         <div
           data-drawer-panel
-          className="flex h-full w-full flex-col bg-white shadow-2xl border-l border-slate-200"
+          className="flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl"
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <SchoolLogo
                 logoUrl={settings.logo_url}
                 schoolName={settings.school_name}
                 size="sm"
               />
-              <span className="font-heading text-sm font-bold text-[#102B52]">
+              <span
+                translate="no"
+                className="truncate font-heading text-sm font-bold text-[#102B52]"
+              >
                 {settings.school_name}
               </span>
             </div>
             <button
               type="button"
               onClick={closeDrawer}
-              autoFocus
               aria-label="Close navigation menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
 
-          <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto p-4 space-y-1">
+          <nav
+            aria-label="Mobile navigation"
+            className="flex-1 space-y-1 overflow-y-auto p-4"
+          >
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
               return (
@@ -255,9 +270,9 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`block rounded-xl px-4 py-3 text-sm font-medium transition ${
+                  className={`flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-[#102B52] text-white font-semibold"
+                      ? "bg-[#102B52] font-semibold text-white"
                       : "text-slate-700 hover:bg-slate-100"
                   }`}
                 >
@@ -266,17 +281,17 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               );
             })}
 
-            <div className="pt-4 mt-4 border-t border-slate-200 space-y-2">
+            <div className="mt-4 space-y-2.5 border-t border-slate-200 pt-4">
               <Link
                 href="/mandatory-public-disclosure"
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-4 py-3 text-sm font-bold text-[#102B52]"
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
               >
-                <FileCheck2 className="h-4 w-4" />
+                <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                 <span>Mandatory Public Disclosure</span>
               </Link>
               <Link
                 href="/admissions"
-                className="flex items-center justify-center rounded-xl bg-[#102B52] px-4 py-3 text-sm font-semibold text-white"
+                className="flex min-h-[44px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
               >
                 Admission Enquiry
               </Link>

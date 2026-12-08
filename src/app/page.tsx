@@ -82,72 +82,143 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden bg-[#102B52] text-white">
+      {/* Institutional Hero */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-[#102B52] text-white">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.16),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(29,79,145,0.28)_0%,transparent_55%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/40 bg-[#D9A441]/15 px-3.5 py-1 text-xs font-semibold text-[#D9A441]">
-              <Award className="h-3.5 w-3.5" />
-              <span>
-                Est. {settings.established_year} • Khordha, Odisha •{" "}
-                {settings.classes_offered}
-              </span>
+        <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-22 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/45 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold text-[#F4D08A]">
+                <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+                <span>
+                  Est. {settings.established_year} • Khordha, Odisha •{" "}
+                  {settings.classes_offered}
+                </span>
+              </div>
+
+              <h1 className="mt-5 font-heading text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+                Nurturing Strong Foundations &amp; Character Since 1994
+              </h1>
+
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                Welcome to{" "}
+                <strong className="font-semibold text-white">
+                  {settings.school_name}
+                </strong>
+                , Khordha, Odisha. We provide structured, child-centred school
+                education from{" "}
+                <strong className="font-semibold text-white">
+                  Pre-Nursery to Class X
+                </strong>{" "}
+                in a safe, disciplined, and welcoming campus.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/admissions"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#e5b354]"
+                >
+                  <span>Admission Enquiry</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/mandatory-public-disclosure"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+                >
+                  <FileCheck2
+                    className="h-4 w-4 text-[#D9A441]"
+                    aria-hidden="true"
+                  />
+                  <span>Mandatory Public Disclosure</span>
+                </Link>
+              </div>
             </div>
 
-            <h1 className="mt-5 font-heading text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              Nurturing Strong Foundations &amp; Character Since 1994
-            </h1>
+            {/* Architectural Institutional Wing Summary */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#D9A441]/30 bg-[#0C2242]/80 p-6 shadow-lg sm:p-7">
+                <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                  <div>
+                    <p className="text-xs font-semibold text-[#D9A441]">
+                      Academic Scope
+                    </p>
+                    <h2 className="mt-0.5 font-heading text-lg font-bold text-white">
+                      Pre-Nursery to Class X
+                    </h2>
+                  </div>
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D9A441]/40 bg-[#102B52] text-[#D9A441]">
+                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                </div>
 
-            <p className="mt-5 text-base leading-relaxed text-slate-200 sm:text-lg">
-              Welcome to <strong>{settings.school_name}</strong>, Khordha,
-              Odisha. We provide structured, child-centred school education from{" "}
-              <strong>Pre-Nursery to Class X</strong> in a safe, disciplined,
-              and welcoming campus.
-            </p>
+                <ul className="mt-4 divide-y divide-white/10 text-sm">
+                  <li className="py-3">
+                    <p className="font-heading font-semibold text-white">
+                      Foundational Wing
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Pre-Nursery, Nursery, LKG &amp; UKG
+                    </p>
+                  </li>
+                  <li className="py-3">
+                    <p className="font-heading font-semibold text-white">
+                      Preparatory &amp; Middle Wing
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Classes I to VIII
+                    </p>
+                  </li>
+                  <li className="py-3">
+                    <p className="font-heading font-semibold text-white">
+                      Secondary Wing
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-300">
+                      Classes IX &amp; X
+                    </p>
+                  </li>
+                </ul>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/admissions"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#D9A441] px-6 py-3.5 text-sm font-bold text-[#102B52] shadow-sm transition hover:bg-[#e5b354]"
-              >
-                <span>Admission Enquiry</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-
-              <Link
-                href="/mandatory-public-disclosure"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/20"
-              >
-                <FileCheck2 className="h-4 w-4 text-[#D9A441]" />
-                <span>Mandatory Public Disclosure</span>
-              </Link>
+                <div className="mt-4 border-t border-white/15 pt-4">
+                  <Link
+                    href="/academics"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4D08A] transition-colors hover:text-white"
+                  >
+                    <span>Explore curriculum &amp; school timings</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+        <div
+          aria-hidden="true"
+          className="h-[3px] w-full bg-gradient-to-r from-[#D9A441] via-[#D9A441]/40 to-transparent"
+        />
       </section>
 
       {/* Academic Stages Showcase */}
-      <section className="bg-[#F8FAFC] py-16">
+      <section className="bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
+              <p className="text-xs font-semibold text-[#1D4F91]">
                 Academic Continuum
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
-                Pre-Nursery to Class X
+                Structured Learning from Pre-Nursery to Class X
               </h2>
             </div>
             <Link
               href="/academics"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
             >
               <span>Explore Academics</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -157,15 +228,15 @@ export default async function HomePage() {
               return (
                 <div
                   key={stage.title}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-[#1D4F91]/40 hover:shadow-md"
+                  className="rounded-xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
                 >
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="mt-4 font-heading text-lg font-bold text-[#102B52]">
                     {stage.title}
                   </h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-[#D9A441]">
+                  <p className="mt-1 text-xs font-semibold text-[#9A6E1B]">
                     {stage.classes}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">
@@ -179,19 +250,19 @@ export default async function HomePage() {
       </section>
 
       {/* Principal's Message & Live Notice Board */}
-      <section className="py-16">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
-            {/* Principal's Message Preview */}
-            <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
-                <UserCheck className="h-4 w-4" />
+            {/* Editorial Principal's Message Preview */}
+            <div className="rounded-xl border border-slate-200/90 border-l-4 border-l-[#D9A441] bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
                 <span>From the Principal&apos;s Desk</span>
               </div>
               <h2 className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
                 A Message to Parents &amp; Students
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+              <p className="mt-4 max-w-prose text-sm leading-relaxed text-slate-700 sm:text-base">
                 {settings.principal_message}
               </p>
 
@@ -200,32 +271,32 @@ export default async function HomePage() {
                   <p className="font-heading text-sm font-bold text-[#102B52]">
                     {settings.principal_name}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Principal • {settings.principal_qualification}
                   </p>
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#102B52] transition hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:bg-slate-50"
                 >
                   <span>Read Full Message</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
             {/* Live Notice Board & Upcoming Events */}
-            <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-xs">
+            <div className="rounded-xl border border-slate-200/90 bg-[#F8FAFC] p-6 shadow-xs lg:col-span-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-[#D9A441]" />
+                  <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
                   <h2 className="font-heading text-lg font-bold text-[#102B52]">
                     Notice Board &amp; Events
                   </h2>
                 </div>
                 <Link
                   href="/news"
-                  className="text-xs font-semibold text-[#1D4F91] hover:underline"
+                  className="text-xs font-semibold text-[#1D4F91] transition-colors hover:underline"
                 >
                   View All
                 </Link>
@@ -253,8 +324,8 @@ export default async function HomePage() {
                         </span>
                       )}
                       {item.event_date && (
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                          <Calendar className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+                          <Calendar className="h-3 w-3" aria-hidden="true" />
                           {item.event_date}
                         </span>
                       )}
@@ -262,7 +333,7 @@ export default async function HomePage() {
                     <h3 className="mt-2 font-heading text-sm font-bold text-[#102B52]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600 line-clamp-2">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
                       {item.summary}
                     </p>
                   </li>
@@ -274,11 +345,11 @@ export default async function HomePage() {
       </section>
 
       {/* Campus Infrastructure & Facilities */}
-      <section className="bg-[#F8FAFC] py-16">
+      <section className="bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
+              <p className="text-xs font-semibold text-[#1D4F91]">
                 Campus Environment
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
@@ -287,10 +358,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/facilities"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
             >
               <span>All Facilities</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -300,10 +371,10 @@ export default async function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs transition-colors hover:border-[#1D4F91]/40"
                 >
                   <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="mt-4 font-heading text-base font-bold text-[#102B52]">
                     {item.title}
@@ -319,11 +390,11 @@ export default async function HomePage() {
       </section>
 
       {/* Campus Gallery Preview Strip */}
-      <section className="py-16">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
+              <p className="text-xs font-semibold text-[#1D4F91]">
                 Life at Sigma Public School
               </p>
               <h2 className="mt-1 font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
@@ -332,10 +403,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:underline"
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
             >
               <span>Open Gallery</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -345,18 +416,21 @@ export default async function HomePage() {
                 <Link
                   key={photo.id}
                   href="/gallery"
-                  className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                  className="group overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs transition-colors hover:border-[#1D4F91]/40"
                 >
                   <div className="aspect-4/3 overflow-hidden bg-slate-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={photo.image_url}
                       alt={photo.title}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      width={480}
+                      height={360}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  <div className="p-3">
-                    <p className="font-heading text-sm font-semibold text-[#102B52] truncate">
+                  <div className="p-3.5">
+                    <p className="truncate font-heading text-sm font-semibold text-[#102B52]">
                       {photo.title}
                     </p>
                   </div>
@@ -374,7 +448,7 @@ export default async function HomePage() {
                 className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:underline"
               >
                 <span>Visit Gallery Page</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -382,11 +456,11 @@ export default async function HomePage() {
       </section>
 
       {/* Admission Enquiry Banner + Map Preview */}
-      <section className="border-t border-slate-200 bg-[#F8FAFC] py-16">
+      <section className="border-t border-slate-200 bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="rounded-xl bg-[#102B52] p-8 text-white shadow-sm">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
+            <div className="rounded-2xl bg-[#102B52] p-8 text-white shadow-sm">
+              <p className="text-xs font-semibold text-[#F4D08A]">
                 Admissions • Pre-Nursery to Class X
               </p>
               <h2 className="mt-2 font-heading text-2xl font-bold sm:text-3xl">
@@ -400,23 +474,26 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link
                   href="/admissions"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-3 text-sm font-bold text-[#102B52] transition hover:bg-[#e5b354]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
                 >
                   <span>Submit Admission Enquiry</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                 >
                   <span>Contact Office</span>
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
               <div className="flex items-start gap-3">
-                <MapPin className="h-5 w-5 shrink-0 text-[#D9A441] mt-0.5" />
+                <MapPin
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
+                  aria-hidden="true"
+                />
                 <div>
                   <h3 className="font-heading text-base font-bold text-[#102B52]">
                     Campus Location — Khordha, Odisha
@@ -428,7 +505,7 @@ export default async function HomePage() {
               </div>
 
               {settings.google_maps_embed_url ? (
-                <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 aspect-16/9">
+                <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-slate-200">
                   <iframe
                     src={settings.google_maps_embed_url}
                     title="Sigma Public School Khordha Map"
@@ -439,7 +516,7 @@ export default async function HomePage() {
                 </div>
               ) : (
                 <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-center">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-slate-600">
                     Google Map embed URL to be updated by School Office via CMS.
                   </p>
                 </div>

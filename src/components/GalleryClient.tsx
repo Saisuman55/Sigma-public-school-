@@ -96,7 +96,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               role="tab"
               aria-selected={active}
               onClick={() => setSelectedCategory(cat.value)}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
                 active
                   ? "bg-[#102B52] text-white"
                   : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -116,14 +116,17 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => openLightbox(item)}
-              className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xs transition hover:border-[#1D4F91]/40 hover:shadow-md"
+              className="group overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-left shadow-xs transition-colors hover:border-[#1D4F91]/40"
             >
               <div className="aspect-4/3 overflow-hidden bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image_url}
                   alt={item.title}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
               <div className="p-4">
@@ -134,7 +137,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   {item.title}
                 </h2>
                 {item.caption && (
-                  <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  <p className="mt-1 line-clamp-2 text-xs text-slate-600">
                     {item.caption}
                   </p>
                 )}
@@ -143,8 +146,11 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-12 text-center">
-          <ImageIcon className="mx-auto h-10 w-10 text-slate-400" />
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-12 text-center">
+          <ImageIcon
+            className="mx-auto h-10 w-10 text-slate-400"
+            aria-hidden="true"
+          />
           <h2 className="mt-3 font-heading text-base font-bold text-[#102B52]">
             No Photographs Published Yet
           </h2>
@@ -157,7 +163,10 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
 
       {/* Parental Consent Note */}
       <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 text-xs text-slate-600">
-        <ShieldCheck className="h-4 w-4 shrink-0 text-[#1D4F91] mt-0.5" />
+        <ShieldCheck
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]"
+          aria-hidden="true"
+        />
         <p>
           <strong>Privacy &amp; Parental Consent Notice:</strong> All student
           and campus photographs published on the official Sigma Public School
@@ -183,19 +192,18 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                 >
                   {activeItem.title}
                 </h2>
-                <p className="text-xs text-slate-500">{activeItem.category}</p>
+                <p className="text-xs text-slate-600">{activeItem.category}</p>
               </div>
               <button
                 type="button"
                 onClick={closeLightbox}
-                autoFocus
                 aria-label="Close photograph preview"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="bg-slate-950 flex items-center justify-center max-h-[70dvh] overflow-hidden">
+            <div className="flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeItem.image_url}
@@ -204,7 +212,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               />
             </div>
             {activeItem.caption && (
-              <p className="px-5 py-3 text-sm text-slate-700 bg-white">
+              <p className="bg-white px-5 py-3 text-sm text-slate-700">
                 {activeItem.caption}
               </p>
             )}

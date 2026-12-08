@@ -1,10 +1,11 @@
+import { cache } from "react";
+import { createClient } from "@supabase/supabase-js";
 import {
   FALLBACK_DISCLOSURE_INFO,
   FALLBACK_GALLERY,
   FALLBACK_NOTICES,
   FALLBACK_SCHOOL_SETTINGS,
 } from "./fallback-data";
-import { createServerSupabaseClient } from "./supabase/server";
 import type {
   DisclosureInfo,
   GalleryItem,
@@ -12,9 +13,22 @@ import type {
   SchoolSettings,
 } from "./types";
 
-export async function getSchoolSettings(): Promise<SchoolSettings> {
+function createPublicSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
+}
+
+export const getSchoolSettings = cache(async (): Promise<SchoolSettings> => {
   try {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     if (!supabase) return FALLBACK_SCHOOL_SETTINGS;
 
     const { data, error } = await supabase
@@ -28,11 +42,11 @@ export async function getSchoolSettings(): Promise<SchoolSettings> {
   } catch {
     return FALLBACK_SCHOOL_SETTINGS;
   }
-}
+});
 
-export async function getDisclosureInfo(): Promise<DisclosureInfo> {
+export const getDisclosureInfo = cache(async (): Promise<DisclosureInfo> => {
   try {
-    const supabase = await createServerSupabaseClient();
+    const supabase = createPublicSupabaseClient();
     if (!supabase) return FALLBACK_DISCLOSURE_INFO;
 
     const { data, error } = await supabase
@@ -55,58 +69,62 @@ export async function getDisclosureInfo(): Promise<DisclosureInfo> {
   } catch {
     return FALLBACK_DISCLOSURE_INFO;
   }
-}
+});
 
-export async function getPublishedNotices(limit?: number): Promise<NoticeEvent[]> {
-  try {
-    const supabase = await createServerSupabaseClient();
-    if (!supabase) {
+export const getPublishedNotices = cache(
+  async (limit?: number): Promise<NoticeEvent[]> => {
+    try {
+      const supabase = createPublicSupabaseClient();
+      if (!supabase) {
+        return limit ? FALLBACK_NOTICES.slice(0, limit) : FALLBACK_NOTICES;
+      }
+
+      let query = supabase
+        .from("notices_events")
+        .select("*")
+        .eq("is_published", true)
+        .order("is_urgent", { ascending: false })
+        .order("created_at", { ascending: false });
+
+      if (limit) {
+        query = query.limit(limit);
+      }
+
+      const { data, error } = await query;
+      if (error || !data || data.length === 0) {
+        return limit ? FALLBACK_NOTICES.slice(0, limit) : FALLBACK_NOTICES;
+      }
+
+      return data as NoticeEvent[];
+    } catch {
       return limit ? FALLBACK_NOTICES.slice(0, limit) : FALLBACK_NOTICES;
     }
-
-    let query = supabase
-      .from("notices_events")
-      .select("*")
-      .eq("is_published", true)
-      .order("is_urgent", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    if (limit) {
-      query = query.limit(limit);
-    }
-
-    const { data, error } = await query;
-    if (error || !data || data.length === 0) {
-      return limit ? FALLBACK_NOTICES.slice(0, limit) : FALLBACK_NOTICES;
-    }
-
-    return data as NoticeEvent[];
-  } catch {
-    return limit ? FALLBACK_NOTICES.slice(0, limit) : FALLBACK_NOTICES;
   }
-}
+);
 
-export async function getPublishedGallery(limit?: number): Promise<GalleryItem[]> {
-  try {
-    const supabase = await createServerSupabaseClient();
-    if (!supabase) {
-      return limit ? FALLBACK_GALLERY.slice(0, limit) : FALLBACK_GALLERY;
+export const getPublishedGallery = cache(
+  async (limit?: number): Promise<GalleryItem[]> => {
+    try {
+      const supabase = createPublicSupabaseClient();
+      if (!supabase) {
+        return limit ? FALLBACK_GALLERY.slice(0, limit) : FALLBACK_GALLERY;
+      }
+
+      let query = supabase
+        .from("gallery_items")
+        .select("*")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+
+      if (limit) {
+        query = query.limit(limit);
+      }
+
+      const { data, error } = await query;
+      if (error || !data) return FALLBACK_GALLERY;
+      return data as GalleryItem[];
+    } catch {
+      return FALLBACK_GALLERY;
     }
-
-    let query = supabase
-      .from("gallery_items")
-      .select("*")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false });
-
-    if (limit) {
-      query = query.limit(limit);
-    }
-
-    const { data, error } = await query;
-    if (error || !data) return FALLBACK_GALLERY;
-    return data as GalleryItem[];
-  } catch {
-    return FALLBACK_GALLERY;
   }
-}
+);

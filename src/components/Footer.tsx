@@ -18,10 +18,10 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
 
   return (
     <footer className="border-t border-slate-200 bg-[#102B52] text-slate-200">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-3">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
-          <div className="space-y-4">
+          <div className="space-y-4 md:col-span-5">
             <div className="flex items-center gap-3">
               <SchoolLogo
                 logoUrl={settings.logo_url}
@@ -29,97 +29,90 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 size="md"
               />
               <div>
-                <h2 className="font-heading text-lg font-bold text-white">
+                <h2
+                  translate="no"
+                  className="font-heading text-lg font-bold text-white"
+                >
                   {settings.school_name}
                 </h2>
-                <p className="text-xs text-[#D9A441] font-medium">
+                <p className="text-xs font-semibold text-[#D9A441]">
                   Est. {settings.established_year} • {settings.classes_offered}
                 </p>
               </div>
             </div>
-            <p className="text-sm leading-relaxed text-slate-300">
+            <p className="max-w-sm text-sm leading-relaxed text-slate-300">
               Dedicated to nurturing strong academic foundations and ethical
               values for learners from Pre-Nursery to Class X in Khordha,
               Odisha.
             </p>
-            <Link
-              href="/mandatory-public-disclosure"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#D9A441] px-3.5 py-2 text-xs font-bold text-[#102B52] transition hover:bg-[#e5b354]"
-            >
-              <FileCheck2 className="h-4 w-4" />
-              <span>CBSE Mandatory Public Disclosure</span>
-            </Link>
+            <div>
+              <Link
+                href="/mandatory-public-disclosure"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
+              >
+                <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                <span>CBSE Mandatory Public Disclosure</span>
+              </Link>
+            </div>
           </div>
 
           {/* Column 2: Quick Links */}
-          <div>
-            <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white">
+          <div className="md:col-span-3">
+            <h3 className="font-heading text-sm font-semibold text-white">
               Explore School
             </h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-              <li>
-                <Link href="/about" className="hover:text-[#D9A441] transition">
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/academics" className="hover:text-[#D9A441] transition">
-                  Academics
-                </Link>
-              </li>
-              <li>
-                <Link href="/facilities" className="hover:text-[#D9A441] transition">
-                  Facilities
-                </Link>
-              </li>
-              <li>
-                <Link href="/activities" className="hover:text-[#D9A441] transition">
-                  Activities
-                </Link>
-              </li>
-              <li>
-                <Link href="/gallery" className="hover:text-[#D9A441] transition">
-                  Campus Gallery
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="hover:text-[#D9A441] transition">
-                  News & Notices
-                </Link>
-              </li>
-              <li>
-                <Link href="/admissions" className="hover:text-[#D9A441] transition">
-                  Admissions
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-[#D9A441] transition">
-                  Contact Us
-                </Link>
-              </li>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm md:grid-cols-1">
+              {[
+                { href: "/about", label: "About Us" },
+                { href: "/academics", label: "Academics" },
+                { href: "/facilities", label: "Facilities" },
+                { href: "/activities", label: "Activities" },
+                { href: "/gallery", label: "Campus Gallery" },
+                { href: "/news", label: "News & Notices" },
+                { href: "/admissions", label: "Admissions" },
+                { href: "/contact", label: "Contact Us" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-block py-0.5 text-slate-300 transition-colors hover:text-[#D9A441]"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Column 3: Contact */}
-          <div>
-            <h3 className="font-heading text-sm font-semibold uppercase tracking-wider text-white">
+          {/* Column 3: School Office */}
+          <div className="md:col-span-4">
+            <h3 className="font-heading text-sm font-semibold text-white">
               School Office
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-slate-300">
+            <ul className="mt-4 space-y-3.5 text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 shrink-0 text-[#D9A441] mt-0.5" />
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                  aria-hidden="true"
+                />
                 <span>{settings.address_line}</span>
               </li>
               <li className="flex items-start gap-2.5">
-                <Clock className="h-4 w-4 shrink-0 text-[#D9A441] mt-0.5" />
+                <Clock
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                  aria-hidden="true"
+                />
                 <span>{settings.office_hours}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-[#D9A441]" />
+                <Phone
+                  className="h-4 w-4 shrink-0 text-[#D9A441]"
+                  aria-hidden="true"
+                />
                 {settings.phone ? (
                   <a
                     href={`tel:${settings.phone}`}
-                    className="hover:text-white transition"
+                    className="transition-colors hover:text-white"
                   >
                     {settings.phone}
                   </a>
@@ -130,11 +123,14 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 )}
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-[#D9A441]" />
+                <Mail
+                  className="h-4 w-4 shrink-0 text-[#D9A441]"
+                  aria-hidden="true"
+                />
                 {settings.email ? (
                   <a
                     href={`mailto:${settings.email}`}
-                    className="hover:text-white transition"
+                    className="break-all transition-colors hover:text-white"
                   >
                     {settings.email}
                   </a>
@@ -150,9 +146,9 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-emerald-300 hover:text-emerald-200 transition font-medium"
+                    className="inline-flex min-h-[40px] items-center gap-2 font-medium text-emerald-300 transition-colors hover:text-emerald-200"
                   >
-                    <MessageCircle className="h-4 w-4" />
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Message on WhatsApp</span>
                   </a>
                 </li>
@@ -161,21 +157,24 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-slate-400 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-slate-300 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {settings.school_name}, Khordha, Odisha.
             All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/privacy-policy" className="hover:text-white transition">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/privacy-policy"
+              className="transition-colors hover:text-white"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-white transition">
+            <Link href="/terms" className="transition-colors hover:text-white">
               Terms of Use
             </Link>
             <Link
               href="/mandatory-public-disclosure"
-              className="hover:text-white transition"
+              className="transition-colors hover:text-white"
             >
               Public Disclosure
             </Link>

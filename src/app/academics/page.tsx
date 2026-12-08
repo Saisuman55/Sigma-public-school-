@@ -10,6 +10,7 @@ import {
   Layers,
   Sparkles,
 } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 import { getSchoolSettings } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -87,21 +88,12 @@ export default async function AcademicsPage() {
 
   return (
     <div className="bg-white">
-      <section className="bg-[#102B52] py-14 text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
-            Pre-Nursery to Class X Only
-          </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold sm:text-4xl">
-            Academics &amp; Curriculum
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-            A progressive four-stage academic pathway from Pre-Nursery to Class
-            X designed to build strong fundamentals, critical thinking, and
-            board readiness.
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        eyebrow="Pre-Nursery to Class X Only"
+        title="Academics & Curriculum"
+        breadcrumb="Academics"
+        subtitle="A progressive four-stage academic pathway from Pre-Nursery to Class X designed to build strong fundamentals, critical thinking, and board readiness."
+      />
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         {/* Stage Cards */}
@@ -111,11 +103,11 @@ export default async function AcademicsPage() {
             return (
               <div
                 key={stage.name}
-                className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors hover:border-[#1D4F91]/40"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
+                    <p className="text-xs font-semibold text-[#9A6E1B]">
                       {stage.classes}
                     </p>
                     <h2 className="mt-1 font-heading text-xl font-bold text-[#102B52]">
@@ -123,7 +115,7 @@ export default async function AcademicsPage() {
                     </h2>
                   </div>
                   <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -132,7 +124,7 @@ export default async function AcademicsPage() {
                 </p>
 
                 <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <p className="text-xs font-semibold text-slate-600">
                     Core Subjects &amp; Learning Areas
                   </p>
                   <ul className="mt-2.5 flex flex-wrap gap-2">
@@ -153,8 +145,8 @@ export default async function AcademicsPage() {
 
         {/* School Timings, Assessment & Calendar */}
         <section className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <Clock className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <Clock className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               School Timings
             </h2>
@@ -163,8 +155,8 @@ export default async function AcademicsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <BookOpen className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <BookOpen className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               Assessment Approach
             </h2>
@@ -175,8 +167,8 @@ export default async function AcademicsPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
-            <Calendar className="h-5 w-5 text-[#1D4F91]" />
+          <div className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <Calendar className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
               Annual Academic Calendar
             </h2>
@@ -185,20 +177,20 @@ export default async function AcademicsPage() {
                 href={settings.academic_calendar_pdf_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#102B52] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
               >
                 <span>Download Academic Calendar PDF</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-slate-600">
                 Pending upload by School Office.
               </p>
             )}
           </div>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
           <div>
             <h2 className="font-heading text-lg font-bold text-[#102B52]">
               Admissions Open for Pre-Nursery to Class X
@@ -210,10 +202,10 @@ export default async function AcademicsPage() {
           </div>
           <Link
             href="/admissions"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4F91]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
           >
             <span>Enquire for Admission</span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

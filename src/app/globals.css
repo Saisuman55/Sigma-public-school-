@@ -16,11 +16,13 @@
     scroll-behavior: smooth;
     color: #0F172A;
     background-color: #FFFFFF;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   body {
@@ -28,6 +30,15 @@
     background-color: #FFFFFF;
     color: #1E293B;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
   }
 
   /* Accessible focus indicator */
@@ -35,9 +46,22 @@
     outline: 2px solid #1D4F91;
     outline-offset: 2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-/* Modal dialog scroll containment (modern-web-guidance) */
+/* Modal dialog scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
 }
