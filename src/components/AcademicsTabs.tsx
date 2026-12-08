@@ -115,7 +115,7 @@ export function AcademicsTabs() {
                   {stage.subjects.map((sub) => (
                     <li
                       key={sub}
-                      className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-semibold text-[#102B52]"
+                      className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] px-3.5 py-1.5 text-xs font-semibold text-[#102B52]"
                     >
                       {sub}
                     </li>

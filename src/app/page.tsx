@@ -144,7 +144,7 @@ export default async function HomePage() {
 
                 <Link
                   href="/mandatory-public-disclosure"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20 active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-6 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98]"
                 >
                   <FileCheck2
                     className="h-4 w-4 text-[#D9A441]"
@@ -157,7 +157,7 @@ export default async function HomePage() {
 
             {/* Right Column: School At-a-Glance Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-[#0C2242]/90 p-6 shadow-xl sm:p-7">
+              <div className="rounded-2xl border border-white/15 bg-[#16345E]/90 p-6 shadow-xl sm:p-7">
                 <div className="flex items-center justify-between border-b border-white/15 pb-4">
                   <div>
                     <h2 className="font-heading text-lg font-bold text-white">
@@ -181,7 +181,7 @@ export default async function HomePage() {
                       <span className="font-heading font-semibold text-white">
                         {item.stage}
                       </span>
-                      <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold text-[#F4D08A]">
+                      <span className="rounded-md bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#F4D08A]">
                         {item.classes}
                       </span>
                     </li>
@@ -214,15 +214,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. Academic Journey Bento Grid (Pure White #FFFFFF) */}
-      <section className="bg-white py-20 lg:py-24">
+      {/* 2. Academic Journey Bento Grid (Warm Alabaster #F3F0E8) */}
+      <section className="bg-[#F3F0E8] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-heading text-2xl font-bold text-[#102B52] sm:text-3xl">
+              <h2 className="font-heading text-2xl font-bold text-[#1E2A3A] sm:text-3xl">
                 Academic Journey: Pre-Nursery to Class X
               </h2>
-              <p className="mt-2 max-w-2xl text-sm text-slate-600 sm:text-base">
+              <p className="mt-2 max-w-2xl text-sm text-[#3B495C] sm:text-base">
                 A clear, age-appropriate learning progression tailored to every
                 stage of school life.
               </p>
@@ -242,20 +242,20 @@ export default async function HomePage() {
               return (
                 <Card
                   key={stage.stage}
-                  className="overflow-hidden transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/50"
+                  className="overflow-hidden shadow-xs transition-[transform,border-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60"
                 >
                   <div className="h-1.5 w-full bg-[#D9A441]" aria-hidden="true" />
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#102B52]/5 text-[#102B52]">
+                      <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#EFECE4] text-[#102B52]">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </div>
                       <Badge variant="gold">{stage.classes}</Badge>
                     </div>
-                    <h3 className="mt-4 font-heading text-lg font-bold text-[#102B52]">
+                    <h3 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
                       {stage.stage}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
                       {stage.summary}
                     </p>
                   </div>
@@ -266,15 +266,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. Editorial Principal's Message & Live Notice Board (Soft Surface Grey #F8FAFC) */}
-      <section className="border-y border-slate-200 bg-[#F8FAFC] py-20 lg:py-24">
+      {/* 3. Editorial Principal's Message & Live Notice Board (Muted Cool Slate-Tint #E8EDF4) */}
+      <section className="border-y border-[#DBD5C9] bg-[#E8EDF4] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Principal's Message */}
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-7">
+            <Card className="flex flex-col justify-between p-6 shadow-xs sm:p-8 lg:col-span-7">
               <div className="grid gap-6 sm:grid-cols-12 sm:items-start">
                 <div className="sm:col-span-4">
-                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC]">
+                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#DBD5C9] bg-[#E8EDF4]">
                     {settings.principal_photo_url ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -287,10 +287,10 @@ export default async function HomePage() {
                     ) : (
                       <div className="p-4 text-center">
                         <UserCheck
-                          className="mx-auto h-10 w-10 text-slate-400"
+                          className="mx-auto h-10 w-10 text-[#102B52]/60"
                           aria-hidden="true"
                         />
-                        <p className="mt-2 text-[11px] font-medium text-slate-600">
+                        <p className="mt-2 text-[11px] font-medium text-[#3B495C]">
                           Principal Portrait (CMS)
                         </p>
                       </div>
@@ -299,40 +299,40 @@ export default async function HomePage() {
                 </div>
 
                 <div className="sm:col-span-8">
-                  <h2 className="font-heading text-2xl font-bold text-[#102B52]">
+                  <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
                     From the Principal&apos;s Desk
                   </h2>
-                  <blockquote className="mt-4 border-l-2 border-[#D9A441] pl-4 text-sm leading-relaxed text-slate-700 sm:text-base">
+                  <blockquote className="mt-4 border-l-2 border-[#D9A441] pl-4 text-sm leading-relaxed text-[#3B495C] sm:text-base">
                     {settings.principal_message}
                   </blockquote>
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#DBD5C9] pt-5">
                 <div>
-                  <p className="font-heading text-sm font-bold text-[#102B52]">
+                  <p className="font-heading text-sm font-bold text-[#1E2A3A]">
                     {settings.principal_name}
                   </p>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-[#3B495C]">
                     Principal • {settings.principal_qualification}
                   </p>
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#C9C2B4] bg-[#EFECE4] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#E3EAF3]"
                 >
                   <span>About Our School</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
-            </div>
+            </Card>
 
             {/* Live Notice Board & Events */}
-            <Card className="p-6 lg:col-span-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <Card className="p-6 shadow-xs lg:col-span-5">
+              <div className="flex items-center justify-between border-b border-[#DBD5C9] pb-4">
                 <div className="flex items-center gap-2">
                   <Bell className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
-                  <h2 className="font-heading text-lg font-bold text-[#102B52]">
+                  <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
                     Notice Board &amp; Events
                   </h2>
                 </div>
@@ -348,7 +348,7 @@ export default async function HomePage() {
                 {notices.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4"
+                    className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 transition-colors duration-150 hover:bg-[#E8EDF4]"
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge variant={item.type === "EVENT" ? "navy" : "outline"}>
@@ -358,16 +358,16 @@ export default async function HomePage() {
                         <Badge variant="amber">Important</Badge>
                       )}
                       {item.event_date && (
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-600">
+                        <span className="inline-flex items-center gap-1 text-xs text-[#3B495C]">
                           <Calendar className="h-3 w-3" aria-hidden="true" />
                           {item.event_date}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 font-heading text-sm font-bold text-[#102B52]">
+                    <h3 className="mt-2 font-heading text-sm font-bold text-[#1E2A3A]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#3B495C]">
                       {item.summary}
                     </p>
                   </li>
@@ -406,7 +406,7 @@ export default async function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-6"
+                  className="rounded-2xl border border-white/15 bg-[#16345E] p-6"
                 >
                   <div className="inline-flex size-10 items-center justify-center rounded-xl bg-[#D9A441]/15 text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -422,13 +422,13 @@ export default async function HomePage() {
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-[#0C2242] p-5">
+          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-white/15 bg-[#16345E]/70 p-5">
             {SAFETY_PILLARS.map((feat) => {
               const Icon = feat.icon;
               return (
                 <div
                   key={feat.label}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-100"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-slate-100"
                 >
                   <Icon className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
                   <span>{feat.label}</span>
@@ -439,16 +439,16 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. Transparent Compliance & Parent Trust Strip (Pure White #FFFFFF) */}
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-8">
+      {/* 5. Transparent Compliance & Admissions Band (Warm Alabaster #F3F0E8) */}
+      <section className="bg-[#F3F0E8] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
+          <Card className="p-6 shadow-xs sm:p-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h2 className="font-heading text-xl font-bold text-[#102B52] sm:text-2xl">
+                <h2 className="font-heading text-xl font-bold text-[#1E2A3A] sm:text-2xl">
                   Transparent Governance &amp; Parent Documents
                 </h2>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-[#3B495C]">
                   Access CBSE Appendix-IX disclosures, fee structure, and
                   academic schedules directly.
                 </p>
@@ -465,7 +465,7 @@ export default async function HomePage() {
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Link
                 href="/mandatory-public-disclosure"
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
               >
                 <span>CBSE Appendix-IX</span>
                 <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -476,7 +476,7 @@ export default async function HomePage() {
                   href={disclosure.academic_calendar_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
                 >
                   <span>Annual Academic Calendar</span>
                   <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -484,7 +484,7 @@ export default async function HomePage() {
               ) : (
                 <Link
                   href="/academics"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
                 >
                   <span>Academic Calendar</span>
                   <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -496,7 +496,7 @@ export default async function HomePage() {
                   href={disclosure.fee_structure_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
                 >
                   <span>Fee Structure PDF</span>
                   <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -504,7 +504,7 @@ export default async function HomePage() {
               ) : (
                 <Link
                   href="/mandatory-public-disclosure#section-c"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
                 >
                   <span>Fee Structure (Section C)</span>
                   <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
@@ -513,19 +513,19 @@ export default async function HomePage() {
 
               <Link
                 href="/admissions"
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91]"
+                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#E8EDF4]"
               >
                 <span>Schedule Campus Visit</span>
                 <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </Card>
 
           {/* Campus Gallery Preview */}
           {gallery.length > 0 && (
-            <div className="mt-14">
+            <div>
               <div className="flex items-center justify-between">
-                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
                   Campus Gallery
                 </h2>
                 <Link
@@ -540,9 +540,9 @@ export default async function HomePage() {
                   <Link
                     key={photo.id}
                     href="/gallery"
-                    className="group overflow-hidden rounded-xl border border-slate-200 bg-white"
+                    className="group overflow-hidden rounded-xl border border-[#DBD5C9] bg-[#FAF8F4]"
                   >
-                    <div className="aspect-4/3 overflow-hidden bg-slate-100">
+                    <div className="aspect-4/3 overflow-hidden bg-[#EFECE4]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.image_url}
@@ -553,7 +553,7 @@ export default async function HomePage() {
                         className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />
                     </div>
-                    <p className="truncate p-3 font-heading text-xs font-semibold text-[#102B52]">
+                    <p className="truncate p-3 font-heading text-xs font-semibold text-[#1E2A3A]">
                       {photo.title}
                     </p>
                   </Link>
@@ -561,12 +561,8 @@ export default async function HomePage() {
               </div>
             </div>
           )}
-        </div>
-      </section>
 
-      {/* 6. Admission Enquiry CTA Banner + Map Preview (Soft Surface Grey #F8FAFC) */}
-      <section className="border-t border-slate-200 bg-[#F8FAFC] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Admission Enquiry CTA + Map Preview */}
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
             <div className="rounded-2xl bg-[#102B52] p-8 text-white">
               <Badge variant="gold" className="bg-[#D9A441]/20 text-[#F4D08A]">
@@ -590,31 +586,31 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
                 >
                   <span>Contact Office</span>
                 </Link>
               </div>
             </div>
 
-            <Card className="p-6">
+            <Card className="p-6 shadow-xs">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="font-heading text-base font-bold text-[#102B52]">
+                  <h3 className="font-heading text-base font-bold text-[#1E2A3A]">
                     Campus Location — Khordha, Odisha
                   </h3>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-[#3B495C]">
                     {settings.address_line}
                   </p>
                 </div>
               </div>
 
               {settings.google_maps_embed_url ? (
-                <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-slate-200">
+                <div className="mt-4 aspect-16/9 overflow-hidden rounded-xl border border-[#DBD5C9]">
                   <iframe
                     src={settings.google_maps_embed_url}
                     title="Sigma Public School Khordha Map"
@@ -624,8 +620,8 @@ export default async function HomePage() {
                   />
                 </div>
               ) : (
-                <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-6 text-center">
-                  <p className="text-sm text-slate-600">
+                <div className="mt-4 flex aspect-16/9 items-center justify-center rounded-xl border border-dashed border-[#C9C2B4] bg-[#EFECE4] p-6 text-center">
+                  <p className="text-sm text-[#3B495C]">
                     Google Map embed URL to be updated by School Office via CMS.
                   </p>
                 </div>

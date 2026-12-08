@@ -44,7 +44,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-colors duration-150 cursor-pointer ${
                 active
                   ? "bg-[#102B52] text-white"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  : "border border-[#DBD5C9] bg-[#FAF8F4] text-[#1E2A3A] hover:bg-[#EFECE4]"
               }`}
             >
               {cat.label}
@@ -61,9 +61,9 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => setActiveItem(item)}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition-colors duration-150 hover:border-[#1D4F91] cursor-pointer"
+              className="group overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] text-left transition-colors duration-150 hover:border-[#1D4F91] cursor-pointer"
             >
-              <div className="aspect-4/3 overflow-hidden bg-slate-100">
+              <div className="aspect-4/3 overflow-hidden bg-[#EFECE4]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image_url}
@@ -91,15 +91,15 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-[#F8FAFC] p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-[#C9C2B4] bg-[#FAF8F4] p-12 text-center">
           <ImageIcon
-            className="mx-auto h-10 w-10 text-slate-400"
+            className="mx-auto h-10 w-10 text-[#102B52]/50"
             aria-hidden="true"
           />
-          <h2 className="mt-3 font-heading text-base font-bold text-[#102B52]">
+          <h2 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
             No Photographs Published Yet
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#3B495C]">
             Campus photographs for this category will appear here once uploaded
             through the School Website CMS.
           </p>
@@ -107,7 +107,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
       )}
 
       {/* Parental Consent Note */}
-      <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 text-xs text-slate-600">
+      <div className="flex items-start gap-3 rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-4 text-xs text-[#3B495C]">
         <ShieldCheck
           className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]"
           aria-hidden="true"

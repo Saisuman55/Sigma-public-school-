@@ -9,14 +9,15 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-white">
+    <div className="bg-[#F3F0E8]">
       <PageBanner
         title="Terms of Use"
         breadcrumb="Terms of Use"
         subtitle="Sigma Public School, Khordha, Odisha"
       />
 
-      <div className="mx-auto max-w-4xl space-y-6 px-4 py-12 text-sm leading-relaxed text-slate-700 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="space-y-6 rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 text-sm leading-relaxed text-[#3B495C] sm:p-8">
         <section>
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             1. Informational Purpose
@@ -53,6 +54,7 @@ export default function TermsPage() {
             respective service terms and privacy policies.
           </p>
         </section>
+        </div>
       </div>
     </div>
   );

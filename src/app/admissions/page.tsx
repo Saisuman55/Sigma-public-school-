@@ -60,7 +60,7 @@ const FAQS = [
 
 export default function AdmissionsPage() {
   return (
-    <div className="bg-white">
+    <div className="bg-[#F3F0E8]">
       <PageBanner
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
@@ -68,9 +68,9 @@ export default function AdmissionsPage() {
       />
 
       {/* Process Band */}
-      <section className="border-b border-slate-200 bg-[#F8FAFC] py-14">
+      <section className="border-b border-[#DBD5C9] bg-[#E8EDF4] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-2xl font-bold text-[#102B52]">
+          <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Four-Step Admission Process
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -79,10 +79,10 @@ export default function AdmissionsPage() {
                 <Badge variant="navy" className="tabular-nums">
                   {item.step}
                 </Badge>
-                <h3 className="mt-3 font-heading text-base font-bold text-[#102B52]">
+                <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#3B495C]">
                   {item.desc}
                 </p>
               </Card>
@@ -92,30 +92,30 @@ export default function AdmissionsPage() {
       </section>
 
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
-      <section className="bg-white py-14">
+      <section className="bg-[#F3F0E8] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-5">
               <div className="flex items-center gap-2 text-[#1D4F91]">
                 <School className="h-5 w-5" aria-hidden="true" />
-                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
                   Class-Wise Overview
                 </h2>
               </div>
-              <ul className="mt-4 flex flex-col gap-3 text-sm text-slate-700">
-                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+              <ul className="mt-4 flex flex-col gap-3 text-sm text-[#3B495C]">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
                   <strong className="text-[#102B52]">Foundational:</strong>{" "}
                   Pre-Nursery, Nursery, LKG &amp; UKG
                 </li>
-                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
                   <strong className="text-[#102B52]">Preparatory:</strong>{" "}
                   Classes I, II, III, IV &amp; V
                 </li>
-                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
                   <strong className="text-[#102B52]">Middle:</strong> Classes
                   VI, VII &amp; VIII
                 </li>
-                <li className="rounded-xl bg-[#F8FAFC] p-3.5">
+                <li className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-3.5">
                   <strong className="text-[#102B52]">Secondary:</strong> Classes
                   IX &amp; X
                 </li>

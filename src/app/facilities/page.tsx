@@ -103,7 +103,7 @@ const SAFETY_FEATURES = [
 
 export default function FacilitiesPage() {
   return (
-    <div className="bg-white">
+    <div className="bg-[#F3F0E8]">
       <PageBanner
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
@@ -117,10 +117,10 @@ export default function FacilitiesPage() {
             return (
               <div
                 key={item.title}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-colors hover:border-[#1D4F91]/40"
+                className="overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-colors hover:border-[#1D4F91]/50"
               >
                 {item.image && (
-                  <div className="relative aspect-16/9 overflow-hidden bg-slate-100">
+                  <div className="relative aspect-16/9 overflow-hidden bg-[#EFECE4]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -130,7 +130,7 @@ export default function FacilitiesPage() {
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute bottom-2 left-2 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="absolute bottom-2 left-2 rounded-md bg-[#102B52]/85 px-2 py-0.5 text-[10px] font-medium text-white">
                       Illustrative Preview — Replace in Admin CMS
                     </span>
                   </div>
@@ -139,13 +139,13 @@ export default function FacilitiesPage() {
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-heading text-xl font-bold text-[#102B52]">
+                  <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
                     {item.description}
                   </p>
-                  <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+                  <ul className="mt-4 space-y-2 border-t border-[#DBD5C9] pt-4 text-sm text-[#3B495C]">
                     {item.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <span
@@ -162,11 +162,11 @@ export default function FacilitiesPage() {
           })}
         </section>
 
-        <section className="rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6 sm:p-8">
-          <h2 className="font-heading text-2xl font-bold text-[#102B52]">
+        <section className="rounded-2xl border border-[#DBD5C9] bg-[#E8EDF4] p-6 sm:p-8">
+          <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Campus Safety &amp; Student Well-being
           </h2>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[#3B495C]">
             Student safety and hygiene are foundational priorities across every
             part of the school day.
           </p>
@@ -176,13 +176,13 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-slate-200 bg-white p-4"
+                  className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4"
                 >
                   <Icon className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-                  <h3 className="mt-3 font-heading text-sm font-bold text-[#102B52]">
+                  <h3 className="mt-3 font-heading text-sm font-bold text-[#1E2A3A]">
                     {feat.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1 text-xs leading-relaxed text-[#3B495C]">
                     {feat.detail}
                   </p>
                 </div>

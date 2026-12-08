@@ -13,8 +13,8 @@ export const buttonVariants = {
     default: "bg-[#102B52] text-white hover:bg-[#1D4F91]",
     gold: "bg-[#D9A441] text-[#102B52] font-bold hover:bg-[#e5b354]",
     outline:
-      "border border-slate-300 bg-white text-[#102B52] hover:border-[#102B52] hover:bg-[#F8FAFC]",
-    ghost: "text-[#102B52] hover:bg-slate-100",
+      "border border-[#C9C2B4] bg-[#FAF8F4] text-[#102B52] hover:border-[#102B52] hover:bg-[#EFECE4]",
+    ghost: "text-[#102B52] hover:bg-[#EFECE4]",
   },
   size: {
     sm: "min-h-[38px] px-3.5 py-1.5 text-xs",

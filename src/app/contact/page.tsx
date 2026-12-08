@@ -27,7 +27,7 @@ export default async function ContactPage() {
     : "";
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#F3F0E8]">
       <PageBanner
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
@@ -38,7 +38,7 @@ export default async function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-[#F8FAFC] p-6">
+            <div className="space-y-5 rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
@@ -149,7 +149,7 @@ export default async function ContactPage() {
 
           {/* Map Embed */}
           <div className="lg:col-span-7">
-            <div className="h-full rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+            <div className="h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-4 shadow-xs">
               {settings.google_maps_embed_url ? (
                 <iframe
                   src={settings.google_maps_embed_url}
@@ -159,15 +159,15 @@ export default async function ContactPage() {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-8 text-center">
+                <div className="flex h-full min-h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-[#C9C2B4] bg-[#EFECE4] p-8 text-center">
                   <MapPin
-                    className="h-10 w-10 text-slate-400"
+                    className="h-10 w-10 text-[#102B52]/50"
                     aria-hidden="true"
                   />
-                  <h2 className="mt-3 font-heading text-base font-bold text-[#102B52]">
+                  <h2 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
                     Campus Map Preview
                   </h2>
-                  <p className="mt-1 max-w-md text-sm text-slate-600">
+                  <p className="mt-1 max-w-md text-sm text-[#3B495C]">
                     Google Maps Embed URL to be updated by the School Office via
                     Website CMS Settings.
                   </p>

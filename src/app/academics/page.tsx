@@ -31,7 +31,7 @@ export default async function AcademicsPage() {
     disclosure.academic_calendar_pdf_url || settings.academic_calendar_pdf_url;
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#F3F0E8]">
       <PageBanner
         title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
@@ -46,31 +46,31 @@ export default async function AcademicsPage() {
 
         {/* School Timings, Curriculum Overview & Official PDFs */}
         <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="bg-[#F8FAFC] p-6">
+          <Card className="p-6">
             <Clock className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               School Timings
             </h2>
-            <p className="mt-2 text-sm text-slate-700">
+            <p className="mt-2 text-sm text-[#3B495C]">
               {settings.school_timings}
             </p>
           </Card>
 
-          <Card className="bg-[#F8FAFC] p-6">
+          <Card className="p-6">
             <BookOpen className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               NCERT &amp; Assessment
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-[#3B495C]">
               Continuous observation in Foundational years, followed by NCERT
               curriculum, periodic tests, projects, and term exams in Classes
               I–X.
             </p>
           </Card>
 
-          <Card className="bg-[#F8FAFC] p-6">
+          <Card className="p-6">
             <Calendar className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Academic Calendar
             </h2>
             {calendarUrl ? (
@@ -84,15 +84,15 @@ export default async function AcademicsPage() {
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#3B495C]">
                 Pending upload by School Office.
               </p>
             )}
           </Card>
 
-          <Card className="bg-[#F8FAFC] p-6">
+          <Card className="p-6">
             <FileText className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#102B52]">
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Annual School Report
             </h2>
             {disclosure.annual_report_pdf_url ? (
@@ -106,19 +106,19 @@ export default async function AcademicsPage() {
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-[#3B495C]">
                 Published before 15 Sept annually (Pending upload).
               </p>
             )}
           </Card>
         </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6">
           <div>
-            <h2 className="font-heading text-lg font-bold text-[#102B52]">
+            <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
               Admissions Open for Pre-Nursery to Class X
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-[#3B495C]">
               Have questions about class eligibility or subjects? Submit an
               admission enquiry.
             </p>

@@ -52,7 +52,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-[#DBD5C9] bg-[#FAF8F4]/95 backdrop-blur-md">
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
@@ -141,8 +141,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-[#102B52]/10 font-semibold text-[#102B52]"
-                      : "text-slate-700 hover:bg-slate-100 hover:text-[#1D4F91]"
+                      ? "bg-[#E3EAF3] font-semibold text-[#102B52]"
+                      : "text-[#1E2A3A] hover:bg-[#EFECE4] hover:text-[#1D4F91]"
                   )}
                 >
                   {link.label}
@@ -167,7 +167,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-slate-50 active:scale-[0.96] cursor-pointer"
+            className="inline-flex size-11 items-center justify-center rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#EFECE4] active:scale-[0.96] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -207,8 +207,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "flex min-h-[44px] items-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors duration-150",
                     active
-                      ? "bg-[#102B52] font-semibold text-white"
-                      : "text-slate-700 hover:bg-slate-100"
+                      ? "bg-[#E3EAF3] font-semibold text-[#102B52]"
+                      : "text-[#1E2A3A] hover:bg-[#EFECE4]"
                   )}
                 >
                   {link.label}

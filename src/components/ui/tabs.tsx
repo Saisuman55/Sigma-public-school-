@@ -42,7 +42,7 @@ export function TabsList({
     <div
       role="tablist"
       className={cn(
-        "inline-flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-1.5",
+        "inline-flex flex-wrap gap-2 rounded-2xl border border-[#DBD5C9] bg-[#EFECE4] p-1.5",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ export function TabsTrigger({
         "min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer",
         active
           ? "bg-[#102B52] text-white"
-          : "text-slate-700 hover:bg-white hover:text-[#102B52]",
+          : "text-[#1E2A3A] hover:bg-[#FAF8F4] hover:text-[#102B52]",
         className
       )}
     >

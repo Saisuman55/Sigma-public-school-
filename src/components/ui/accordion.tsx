@@ -14,7 +14,7 @@ export function Accordion({
   return (
     <div
       className={cn(
-        "divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white",
+        "divide-y divide-[#DBD5C9] rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4]",
         className
       )}
     >

@@ -79,9 +79,9 @@ export function Sheet({
     >
       <div
         data-sheet-panel
-        className="flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-2xl"
+        className="flex h-full w-full flex-col border-l border-[#DBD5C9] bg-[#FAF8F4] shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#DBD5C9] px-4 py-3.5">
           {headerLeft || (
             <span className="font-heading text-sm font-bold text-[#102B52]">
               {title}

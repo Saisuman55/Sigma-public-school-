@@ -281,7 +281,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("parentName", parentName)}
             aria-invalid={Boolean(errors.parentName)}
             aria-describedby={errors.parentName ? "parent-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="e.g., Rajesh Mohanty…"
           />
           {errors.parentName && (
@@ -323,7 +323,7 @@ export function AdmissionEnquiryForm() {
             }}
             aria-invalid={Boolean(errors.mobile)}
             aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="10-digit mobile number…"
           />
           <p id="mobile-help" className="mt-1 text-xs text-slate-600">
@@ -363,7 +363,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("studentName", studentName)}
             aria-invalid={Boolean(errors.studentName)}
             aria-describedby={errors.studentName ? "student-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="Student's full name…"
           />
           {errors.studentName && (
@@ -397,7 +397,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("interestedClass", interestedClass)}
             aria-invalid={Boolean(errors.interestedClass)}
             aria-describedby={errors.interestedClass ? "class-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="">Select Class</option>
             {ALLOWED_CLASSES.map((cls) => (
@@ -440,7 +440,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("email", email)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
             placeholder="parent@example.com…"
           />
           {errors.email && (
@@ -467,7 +467,7 @@ export function AdmissionEnquiryForm() {
             onChange={(e) =>
               setCallbackMethod(e.target.value as CallbackMethod)
             }
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="Phone">Phone Call</option>
             <option value="WhatsApp">WhatsApp</option>
@@ -487,7 +487,7 @@ export function AdmissionEnquiryForm() {
             name="preferred_callback_time"
             value={callbackTime}
             onChange={(e) => setCallbackTime(e.target.value)}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
           >
             <option value="Morning (9:00 AM – 12:00 PM)">
               Morning (9:00 AM – 12:00 PM)
@@ -515,13 +515,13 @@ export function AdmissionEnquiryForm() {
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition-colors duration-150 focus:border-[#1D4F91]"
+          className="mt-1.5 w-full rounded-xl border border-[#C9C2B4] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91]"
           placeholder="Any specific question regarding admission or campus visit…"
         />
       </div>
 
       {/* DPDP Privacy Consent Checkbox */}
-      <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4">
+      <div className="rounded-xl border border-[#DDD7CA] bg-[#EFECE4] p-4">
         <label
           htmlFor="dpdp_consent"
           className="flex cursor-pointer items-start gap-3"
