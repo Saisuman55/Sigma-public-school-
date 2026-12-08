@@ -35,35 +35,47 @@ as $$
   );
 $$;
 
--- Admins can read their own allowlist row; super admins can manage allowlist
-create policy "Admins can read admin_users"
+create or replace function public.is_super_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.admin_users au
+    where lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+      and au.is_active = true
+      and au.role = 'SUPER_ADMIN'
+  );
+$$;
+
+-- Users can read only their own allowlist row (avoids self-referential RLS recursion)
+create policy "Admins can read own admin_users row"
   on public.admin_users
   for select
   to authenticated
-  using (public.is_school_admin());
+  using (lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
 
-create policy "Super admins can manage admin_users"
+create policy "Super admins can insert admin_users"
   on public.admin_users
-  for all
+  for insert
   to authenticated
-  using (
-    exists (
-      select 1
-      from public.admin_users au
-      where lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
-        and au.is_active = true
-        and au.role = 'SUPER_ADMIN'
-    )
-  )
-  with check (
-    exists (
-      select 1
-      from public.admin_users au
-      where lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
-        and au.is_active = true
-        and au.role = 'SUPER_ADMIN'
-    )
-  );
+  with check (public.is_super_admin());
+
+create policy "Super admins can update admin_users"
+  on public.admin_users
+  for update
+  to authenticated
+  using (public.is_super_admin())
+  with check (public.is_super_admin());
+
+create policy "Super admins can delete admin_users"
+  on public.admin_users
+  for delete
+  to authenticated
+  using (public.is_super_admin());
 
 -- ----------------------------------------------------------------------------
 -- 2. SCHOOL SETTINGS (SINGLETON ROW id = 1)
