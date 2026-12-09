@@ -51,7 +51,7 @@ export function FloatingQuickActions({
         <Link
           href="/admissions#enquiry-form"
           aria-label="New Admission Enquiry"
-          className={`motion-safe:animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#16345E] hover:shadow-lg active:scale-95 ${
+          className={`animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#16345E] hover:shadow-lg active:scale-95 ${
             isAdmissionsPage ? "opacity-85 hover:opacity-100" : ""
           }`}
         >
@@ -81,7 +81,7 @@ export function FloatingQuickActions({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
-            className="motion-safe:animate-attention-bounce-delayed relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#15803D]/95 backdrop-blur-sm text-white ring-1 ring-white/25 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#166534] hover:shadow-lg active:scale-95"
+            className="animate-attention-bounce-delayed relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#15803D]/95 backdrop-blur-sm text-white ring-1 ring-white/25 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#166534] hover:shadow-lg active:scale-95"
           >
             <span
               aria-hidden="true"
