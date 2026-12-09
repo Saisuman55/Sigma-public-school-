@@ -108,7 +108,7 @@ export function AdminSettingsClient({
     <form onSubmit={handleSave} className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-[#102B52]">
+          <h1 className="font-heading text-2xl font-bold text-[#2a2137]">
             School Settings &amp; Content
           </h1>
           <p className="text-sm text-[#4A586E]">
@@ -120,7 +120,7 @@ export function AdminSettingsClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#2a2137] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#c93418] disabled:opacity-60 sm:w-auto"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -137,15 +137,15 @@ export function AdminSettingsClient({
           className={`rounded-xl border px-4 py-3 text-sm font-semibold ${
             isError
               ? "border-red-200 bg-red-50 text-red-700"
-              : "border-[#B3AA96] bg-[#E4DDD0] text-[#1D4F91]"
+              : "border-[#dcdde3] bg-[#ffffff] text-[#c93418]"
           }`}
         >
           {statusMsg}
         </div>
       )}
 
-      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-5">
-        <h2 className="font-heading text-lg font-bold text-[#102B52]">
+      <div className="rounded-xl border border-[#dcdde3] bg-[#ffffff] p-6 space-y-5">
+        <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           General Contact, Media &amp; Principal
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -170,10 +170,10 @@ export function AdminSettingsClient({
                     type="text"
                     value={String(form[field.key] ?? "")}
                     onChange={(e) => handleChange(field.key, e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                    className="w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3 py-2 text-sm text-[#1e2130]"
                   />
                   {uploadKey && (
-                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#c7c9d3] bg-[#eceef2] px-3 py-2 text-xs font-semibold text-[#2a2137] hover:bg-[#dde8ea]">
                       {uploadingField === uploadKey ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -208,8 +208,8 @@ export function AdminSettingsClient({
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-5">
-        <h2 className="font-heading text-lg font-bold text-[#102B52]">
+      <div className="rounded-xl border border-[#dcdde3] bg-[#ffffff] p-6 space-y-5">
+        <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           About Us &amp; Principal&apos;s Message
         </h2>
         <div className="space-y-4">
@@ -226,16 +226,16 @@ export function AdminSettingsClient({
                 rows={3}
                 value={String(form[field.key] ?? "")}
                 onChange={(e) => handleChange(field.key, e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3 py-2 text-sm text-[#1e2130]"
               />
             </div>
           ))}
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-4">
+      <div className="rounded-xl border border-[#dcdde3] bg-[#ffffff] p-6 space-y-4">
         <div>
-          <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          <h2 className="font-heading text-lg font-bold text-[#2a2137]">
             Optional External ERP Links (Zero-ERP Policy)
           </h2>
           <p className="text-xs text-[#5A6778]">
@@ -262,7 +262,7 @@ export function AdminSettingsClient({
                 value={form[item.key]}
                 onChange={(e) => handleChange(item.key, e.target.value)}
                 placeholder="https://..."
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3 py-2 text-sm text-[#1e2130]"
               />
             </div>
           ))}

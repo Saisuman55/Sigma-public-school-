@@ -15,7 +15,7 @@ export function PageBanner({
   children,
 }: PageBannerProps) {
   return (
-    <section className="relative overflow-hidden border-b border-[#102B52]/10 bg-[#102B52] py-12 text-white sm:py-16">
+    <section className="relative overflow-hidden border-b border-[#2a2137]/10 bg-[#2a2137] py-12 text-white sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl animate-fade-up">
@@ -25,7 +25,7 @@ export function PageBanner({
             >
               <Link
                 href="/"
-                className="transition-colors duration-150 hover:text-[#D9A441]"
+                className="transition-colors duration-150 hover:text-[#f29a1f]"
               >
                 Home
               </Link>
@@ -33,7 +33,7 @@ export function PageBanner({
                 className="h-3.5 w-3.5 text-slate-400"
                 aria-hidden="true"
               />
-              <span className="text-[#F4D08A]">{breadcrumb || title}</span>
+              <span className="text-[#f8c677]">{breadcrumb || title}</span>
             </nav>
 
             <h1 className="font-heading text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -50,7 +50,7 @@ export function PageBanner({
       </div>
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[#D9A441] via-[#D9A441]/50 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-[#f29a1f] via-[#f29a1f]/50 to-transparent"
       />
     </section>
   );

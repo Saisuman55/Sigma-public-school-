@@ -80,7 +80,7 @@ export default async function ContactPage() {
   const hasSafeMapLink = isSafeLinkUrl(settings.google_maps_link);
 
   return (
-    <div className="bg-[#D5CDBE] pb-20 md:pb-0">
+    <div className="bg-[#f5f5f7] pb-20 md:pb-0">
       <PageBanner
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
@@ -90,32 +90,32 @@ export default async function ContactPage() {
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
         {/* Scannable Parent Helpdesk & Visiting Hours Strip */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <Clock className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
+              <Clock className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Visiting Hours</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
+            <p className="mt-2 text-sm font-semibold text-[#1e2130]">
               {settings.school_timings}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <Phone className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
+              <Phone className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Parent Helpdesk</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
+            <p className="mt-2 text-sm font-semibold text-[#1e2130]">
               {hasPrimaryPhone
                 ? settings.phone
                 : "School Office, Khordha"}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <MapPin className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+          <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
+              <MapPin className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Campus Location</span>
             </div>
-            <p className="mt-2 line-clamp-2 text-sm font-semibold text-[#1E2A3A]">
+            <p className="mt-2 line-clamp-2 text-sm font-semibold text-[#1e2130]">
               {displayAddress}
             </p>
           </div>
@@ -123,17 +123,17 @@ export default async function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-12 animate-fade-up">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-5 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
+            <div className="space-y-5 rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6">
               <div className="flex items-start gap-3">
                 <MapPin
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#c93418]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="font-heading text-sm font-bold text-[#102B52]">
+                  <h2 className="font-heading text-sm font-bold text-[#2a2137]">
                     Campus Address
                   </h2>
-                  <p className="mt-1 text-sm text-[#2B384A]">
+                  <p className="mt-1 text-sm text-[#5e606b]">
                     {displayAddress}
                   </p>
                 </div>
@@ -141,14 +141,14 @@ export default async function ContactPage() {
 
               <div className="flex items-start gap-3">
                 <Clock
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#c93418]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="font-heading text-sm font-bold text-[#102B52]">
+                  <h2 className="font-heading text-sm font-bold text-[#2a2137]">
                     Office Hours
                   </h2>
-                  <p className="mt-1 text-sm text-[#2B384A]">
+                  <p className="mt-1 text-sm text-[#5e606b]">
                     {settings.office_hours}
                   </p>
                 </div>
@@ -156,18 +156,18 @@ export default async function ContactPage() {
 
               <div className="flex items-start gap-3">
                 <Phone
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#c93418]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="font-heading text-sm font-bold text-[#102B52]">
+                  <h2 className="font-heading text-sm font-bold text-[#2a2137]">
                     Phone &amp; Helplines
                   </h2>
                   <div className="mt-1.5 space-y-1.5 text-sm">
                     {hasPrimaryPhone && (
                       <a
                         href={primaryTelHref}
-                        className="block font-semibold text-[#1D4F91] hover:underline"
+                        className="block font-semibold text-[#c93418] hover:underline"
                       >
                         {settings.phone.trim()} (Primary Office)
                       </a>
@@ -175,7 +175,7 @@ export default async function ContactPage() {
                     {showLandline && (
                       <a
                         href={normalizeTelHref(landline)}
-                        className="block font-medium text-[#1D4F91] hover:underline"
+                        className="block font-medium text-[#c93418] hover:underline"
                       >
                         {landline} (Landline)
                       </a>
@@ -185,7 +185,7 @@ export default async function ContactPage() {
                         <a
                           key={num}
                           href={normalizeTelHref(num)}
-                          className="font-medium text-[#1D4F91] hover:underline"
+                          className="font-medium text-[#c93418] hover:underline"
                         >
                           {num}
                         </a>
@@ -197,22 +197,22 @@ export default async function ContactPage() {
 
               <div className="flex items-start gap-3">
                 <Mail
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#c93418]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h2 className="font-heading text-sm font-bold text-[#102B52]">
+                  <h2 className="font-heading text-sm font-bold text-[#2a2137]">
                     Email
                   </h2>
                   {hasValidEmail ? (
                     <a
                       href={`mailto:${settings.email.trim()}`}
-                      className="mt-1 block break-all text-sm font-medium text-[#1D4F91] hover:underline"
+                      className="mt-1 block break-all text-sm font-medium text-[#c93418] hover:underline"
                     >
                       {settings.email.trim()}
                     </a>
                   ) : (
-                    <p className="mt-1 text-sm text-[#2B384A]">
+                    <p className="mt-1 text-sm text-[#5e606b]">
                       School Office email to be updated.
                     </p>
                   )}
@@ -232,7 +232,7 @@ export default async function ContactPage() {
               )}
             </div>
 
-            <div className="rounded-2xl bg-[#102B52] p-6 text-white">
+            <div className="rounded-2xl bg-[#2a2137] p-6 text-white">
               <h2 className="font-heading text-lg font-bold">
                 Looking for Admissions?
               </h2>
@@ -241,7 +241,7 @@ export default async function ContactPage() {
               </p>
               <Link
                 href="/admissions"
-                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2.5 text-xs font-bold text-[#102B52] transition-colors hover:bg-[#e5b354]"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#f29a1f] px-4 py-2.5 text-xs font-bold text-[#2a2137] transition-colors hover:bg-[#e5b354]"
               >
                 <span>Open Admission Enquiry Form</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -251,7 +251,7 @@ export default async function ContactPage() {
 
           {/* Map Embed */}
           <div className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-4 shadow-xs">
+            <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-4 shadow-xs">
               {hasSafeMapEmbedUrl ? (
                 <iframe
                   src={settings.google_maps_embed_url}
@@ -261,30 +261,30 @@ export default async function ContactPage() {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-8 text-center">
+                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#c7c9d3] bg-[#eceef2] p-8 text-center">
                   <MapPin
-                    className="h-10 w-10 text-[#102B52]/50"
+                    className="h-10 w-10 text-[#2a2137]/50"
                     aria-hidden="true"
                   />
-                  <h2 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
+                  <h2 className="mt-3 font-heading text-base font-bold text-[#1e2130]">
                     Campus Map Preview
                   </h2>
-                  <p className="mt-1 max-w-md text-sm text-[#2B384A]">
+                  <p className="mt-1 max-w-md text-sm text-[#5e606b]">
                     Campus map details to be updated by the School Office.
                   </p>
                 </div>
               )}
 
               {hasSafeMapLink && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 py-3">
-                  <p className="text-xs font-medium text-[#2B384A]">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dcdde3] bg-[#eceef2] px-4 py-3">
+                  <p className="text-xs font-medium text-[#5e606b]">
                     {displayAddress}
                   </p>
                   <a
                     href={settings.google_maps_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#2a2137] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
                   >
                     <span>Open in Google Maps</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

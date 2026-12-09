@@ -160,14 +160,14 @@ export async function sendEnquiryAdminNotification(
       }
     </style>
   </head>
-  <body style="margin: 0; padding: 0; background-color: #D5CDBE; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color: #D5CDBE;">
+  <body style="margin: 0; padding: 0; background-color: #f5f5f7; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f5f5f7;">
       <tr>
         <td align="center" class="email-shell" style="padding: 16px 12px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; color: #1E2A3A;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; color: #1e2130;">
             <tr>
-              <td class="email-header" style="background: #102B52; color: #FFFFFF; padding: 20px 24px; border-radius: 10px 10px 0 0; border-bottom: 3px solid #D9A441;">
-                <p style="margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D08A;">
+              <td class="email-header" style="background: #2a2137; color: #FFFFFF; padding: 20px 24px; border-radius: 10px 10px 0 0; border-bottom: 3px solid #f29a1f;">
+                <p style="margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: #f8c677;">
                   Sigma Public School &bull; Khordha, Odisha
                 </p>
                 <h1 style="margin: 6px 0 0; font-size: 20px; line-height: 1.25; font-weight: 700; color: #FFFFFF;">
@@ -180,68 +180,68 @@ export async function sendEnquiryAdminNotification(
               </td>
             </tr>
             <tr>
-              <td class="email-body" style="background: #E4DDD0; border: 1px solid #B3AA96; border-top: none; padding: 20px 24px; border-radius: 0 0 10px 10px;">
-                <h2 style="margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+              <td class="email-body" style="background: #ffffff; border: 1px solid #dcdde3; border-top: none; padding: 20px 24px; border-radius: 0 0 10px 10px;">
+                <h2 style="margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #2a2137;">
                   Applicant &amp; Parent Details
                 </h2>
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #C9C0AE; border-radius: 8px; overflow: hidden;">
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #2B384A;">Student Name</td>
-                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #102B52; word-break: break-word;">${escapeHtml(payload.studentName)}</td>
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #e2e4ea; border-radius: 8px; overflow: hidden;">
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #5e606b;">Student Name</td>
+                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #2a2137; word-break: break-word;">${escapeHtml(payload.studentName)}</td>
                   </tr>
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9; background: #EAE4D7;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Class Applying For</td>
-                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #102B52;">${escapeHtml(payload.interestedClass)}</td>
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2; background: #EAE4D7;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Class Applying For</td>
+                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #2a2137;">${escapeHtml(payload.interestedClass)}</td>
                   </tr>
                   <tr class="detail-row">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Parent / Guardian</td>
-                    <td class="detail-value" style="padding: 10px 14px; color: #1E2A3A; word-break: break-word;">${escapeHtml(payload.parentName)}</td>
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Parent / Guardian</td>
+                    <td class="detail-value" style="padding: 10px 14px; color: #1e2130; word-break: break-word;">${escapeHtml(payload.parentName)}</td>
                   </tr>
                 </table>
 
-                <h2 style="margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+                <h2 style="margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #2a2137;">
                   Contact &amp; Callback Preferences
                 </h2>
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #C9C0AE; border-radius: 8px; overflow: hidden;">
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #2B384A;">Mobile Number</td>
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #e2e4ea; border-radius: 8px; overflow: hidden;">
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #5e606b;">Mobile Number</td>
                     <td class="detail-value" style="padding: 10px 14px;">
-                      <a href="${escapeHtml(telHref)}" style="color: #1D4F91; font-weight: 700; text-decoration: none;">+91 ${escapeHtml(cleanDigits)}</a>
+                      <a href="${escapeHtml(telHref)}" style="color: #c93418; font-weight: 700; text-decoration: none;">+91 ${escapeHtml(cleanDigits)}</a>
                     </td>
                   </tr>
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9; background: #EAE4D7;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Parent Email</td>
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2; background: #EAE4D7;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Parent Email</td>
                     <td class="detail-value" style="padding: 10px 14px; word-break: break-all; overflow-wrap: anywhere;">
                       ${
                         payload.email
-                          ? `<a href="mailto:${escapeHtml(payload.email)}" style="color: #1D4F91; text-decoration: none;">${escapeHtml(payload.email)}</a>`
+                          ? `<a href="mailto:${escapeHtml(payload.email)}" style="color: #c93418; text-decoration: none;">${escapeHtml(payload.email)}</a>`
                           : '<span style="color: #64748B;">Not provided</span>'
                       }
                     </td>
                   </tr>
                   <tr class="detail-row">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Preferred Callback</td>
-                    <td class="detail-value" style="padding: 10px 14px; color: #1E2A3A; word-break: break-word;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Preferred Callback</td>
+                    <td class="detail-value" style="padding: 10px 14px; color: #1e2130; word-break: break-word;">
                       <strong>${escapeHtml(payload.callbackMethod)}</strong> (${escapeHtml(payload.callbackTime || "Anytime")})
                     </td>
                   </tr>
                 </table>
 
-                <h2 style="margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #102B52;">
+                <h2 style="margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #2a2137;">
                   Parent Message / Query
                 </h2>
-                <div style="background: #F2EDE2; border: 1px solid #C9C0AE; border-left: 4px solid #D9A441; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #1E2A3A; word-break: break-word; overflow-wrap: anywhere;">
+                <div style="background: #F2EDE2; border: 1px solid #e2e4ea; border-left: 4px solid #f29a1f; padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.55; color: #1e2130; word-break: break-word; overflow-wrap: anywhere;">
                   ${formattedMessageHtml}
                 </div>
 
-                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #B3AA96;">
-                  <a href="${escapeHtml(telHref)}" class="cta-btn" style="display: inline-block; background: #1D4F91; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #dcdde3;">
+                  <a href="${escapeHtml(telHref)}" class="cta-btn" style="display: inline-block; background: #c93418; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
                     Call Parent
                   </a>
                   <a href="${escapeHtml(waHref)}" class="cta-btn" style="display: inline-block; background: #15803D; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
                     WhatsApp Parent
                   </a>
-                  <a href="${escapeHtml(siteUrl)}/admin/enquiries" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
+                  <a href="${escapeHtml(siteUrl)}/admin/enquiries" class="cta-btn" style="display: inline-block; background: #2a2137; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
                     Open Admin CMS
                   </a>
                 </div>
@@ -465,14 +465,14 @@ export async function sendEnquiryParentConfirmation(
       }
     </style>
   </head>
-  <body style="margin: 0; padding: 0; background-color: #D5CDBE; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color: #D5CDBE;">
+  <body style="margin: 0; padding: 0; background-color: #f5f5f7; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f5f5f7;">
       <tr>
         <td align="center" class="email-shell" style="padding: 16px 12px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; color: #1E2A3A;">
+          <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; color: #1e2130;">
             <tr>
-              <td class="email-header" style="background: #102B52; color: #FFFFFF; padding: 20px 24px; border-radius: 10px 10px 0 0; border-bottom: 3px solid #D9A441;">
-                <p style="margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D08A;">
+              <td class="email-header" style="background: #2a2137; color: #FFFFFF; padding: 20px 24px; border-radius: 10px 10px 0 0; border-bottom: 3px solid #f29a1f;">
+                <p style="margin: 0; font-size: 11px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; color: #f8c677;">
                   Sigma Public School &bull; Khordha, Odisha
                 </p>
                 <h1 style="margin: 6px 0 0; font-size: 20px; line-height: 1.25; font-weight: 700; color: #FFFFFF;">
@@ -484,44 +484,44 @@ export async function sendEnquiryParentConfirmation(
               </td>
             </tr>
             <tr>
-              <td class="email-body" style="background: #E4DDD0; border: 1px solid #B3AA96; border-top: none; padding: 20px 24px; border-radius: 0 0 10px 10px;">
-                <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #1E2A3A;">
+              <td class="email-body" style="background: #ffffff; border: 1px solid #dcdde3; border-top: none; padding: 20px 24px; border-radius: 0 0 10px 10px;">
+                <p style="margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: #1e2130;">
                   Dear <strong>${escapeHtml(payload.parentName)}</strong>,
                 </p>
-                <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #2B384A;">
+                <p style="margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #5e606b;">
                   Thank you for reaching out to <strong>Sigma Public School, Khordha</strong> (Est. 1994, Pre-Nursery to Class X). We have received your admission enquiry and our School Office will contact you via <strong>${escapeHtml(payload.callbackMethod)}</strong> during your preferred time window.
                 </p>
 
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #C9C0AE; border-radius: 8px; overflow: hidden;">
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #2B384A;">Reference Number</td>
-                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; font-family: monospace; color: #102B52;">${escapeHtml(payload.referenceNumber)}</td>
+                <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 14px; background: #F2EDE2; border: 1px solid #e2e4ea; border-radius: 8px; overflow: hidden;">
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; width: 38%; color: #5e606b;">Reference Number</td>
+                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; font-family: monospace; color: #2a2137;">${escapeHtml(payload.referenceNumber)}</td>
                   </tr>
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9; background: #EAE4D7;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Student Name</td>
-                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #102B52; word-break: break-word;">${escapeHtml(payload.studentName)}</td>
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2; background: #EAE4D7;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Student Name</td>
+                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #2a2137; word-break: break-word;">${escapeHtml(payload.studentName)}</td>
                   </tr>
-                  <tr class="detail-row" style="border-bottom: 1px solid #D4CCB9;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Class Applying For</td>
-                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #102B52;">${escapeHtml(payload.interestedClass)}</td>
+                  <tr class="detail-row" style="border-bottom: 1px solid #eceef2;">
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Class Applying For</td>
+                    <td class="detail-value" style="padding: 10px 14px; font-weight: 700; color: #2a2137;">${escapeHtml(payload.interestedClass)}</td>
                   </tr>
                   <tr class="detail-row" style="background: #EAE4D7;">
-                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #2B384A;">Preferred Callback</td>
-                    <td class="detail-value" style="padding: 10px 14px; color: #1E2A3A; word-break: break-word;">${escapeHtml(payload.callbackMethod)} (${escapeHtml(payload.callbackTime || "Anytime")})</td>
+                    <td class="detail-label" style="padding: 10px 14px; font-weight: 600; color: #5e606b;">Preferred Callback</td>
+                    <td class="detail-value" style="padding: 10px 14px; color: #1e2130; word-break: break-word;">${escapeHtml(payload.callbackMethod)} (${escapeHtml(payload.callbackTime || "Anytime")})</td>
                   </tr>
                 </table>
 
-                <div style="margin-top: 18px; background: #F2EDE2; border: 1px solid #C9C0AE; border-left: 4px solid #D9A441; padding: 12px 14px; border-radius: 6px; font-size: 13px; line-height: 1.5; color: #2B384A;">
-                  <strong style="color: #102B52;">School Office:</strong> T.L.C. Road, B.D.A. Colony, Khordha, Odisha<br />
-                  <strong style="color: #102B52;">Office Hours:</strong> 8:00 AM &ndash; 5:00 PM (Mon&ndash;Sat)<br />
-                  <strong style="color: #102B52;">Phone:</strong> +91 9439361634, 06755-221029
+                <div style="margin-top: 18px; background: #F2EDE2; border: 1px solid #e2e4ea; border-left: 4px solid #f29a1f; padding: 12px 14px; border-radius: 6px; font-size: 13px; line-height: 1.5; color: #5e606b;">
+                  <strong style="color: #2a2137;">School Office:</strong> T.L.C. Road, B.D.A. Colony, Khordha, Odisha<br />
+                  <strong style="color: #2a2137;">Office Hours:</strong> 8:00 AM &ndash; 5:00 PM (Mon&ndash;Sat)<br />
+                  <strong style="color: #2a2137;">Phone:</strong> +91 9439361634, 06755-221029
                 </div>
 
-                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #B3AA96;">
-                  <a href="${escapeHtml(siteUrl)}/mandatory-public-disclosure" class="cta-btn" style="display: inline-block; background: #D9A441; color: #102B52; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #dcdde3;">
+                  <a href="${escapeHtml(siteUrl)}/mandatory-public-disclosure" class="cta-btn" style="display: inline-block; background: #f29a1f; color: #2a2137; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
                     CBSE Public Disclosure
                   </a>
-                  <a href="tel:+919439361634" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
+                  <a href="tel:+919439361634" class="cta-btn" style="display: inline-block; background: #2a2137; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
                     Call School Office
                   </a>
                 </div>

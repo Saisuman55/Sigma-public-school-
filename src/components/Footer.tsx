@@ -39,7 +39,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
 
   return (
-    <footer className="border-t border-[#0B1F3D] bg-[#102B52] text-slate-200">
+    <footer className="border-t border-[#1e2130] bg-[#2a2137] text-slate-200">
       <div className="mx-auto max-w-7xl px-4 pb-[max(3rem,env(safe-area-inset-bottom))] pt-12 sm:px-6 sm:pt-14 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Column 1: Identity */}
@@ -57,7 +57,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 >
                   {settings.school_name}
                 </h2>
-                <p className="text-xs font-semibold text-[#F4D08A]">
+                <p className="text-xs font-semibold text-[#f8c677]">
                   Affiliated to CBSE, New Delhi • Est. {settings.established_year} •{" "}
                   {settings.classes_offered}
                 </p>
@@ -71,7 +71,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <div>
               <Link
                 href="/mandatory-public-disclosure"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#f29a1f] px-4 py-2 text-xs font-bold text-[#2a2137] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98]"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
                 <span>CBSE Mandatory Public Disclosure</span>
@@ -98,7 +98,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-1.5 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
+                    className="inline-block py-1.5 text-slate-300 transition-colors duration-150 hover:text-[#f29a1f]"
                   >
                     {item.label}
                   </Link>
@@ -115,7 +115,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <ul className="mt-4 flex flex-col gap-3.5 text-sm text-slate-300">
               <li className="flex items-start gap-2.5">
                 <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#f29a1f]"
                   aria-hidden="true"
                 />
                 <span>{displayAddress}</span>
@@ -123,7 +123,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
               {!isPlaceholderValue(settings.office_hours) && (
                 <li className="flex items-start gap-2.5">
                   <Clock
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#f29a1f]"
                     aria-hidden="true"
                   />
                   <span>{settings.office_hours}</span>
@@ -131,7 +131,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
               )}
               <li className="flex items-start gap-2.5">
                 <Phone
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#f29a1f]"
                   aria-hidden="true"
                 />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -161,7 +161,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
               {hasValidEmail && (
                 <li className="flex items-center gap-2.5">
                   <Mail
-                    className="h-4 w-4 shrink-0 text-[#D9A441]"
+                    className="h-4 w-4 shrink-0 text-[#f29a1f]"
                     aria-hidden="true"
                   />
                   <a

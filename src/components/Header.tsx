@@ -111,20 +111,20 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full border-b border-white/15 bg-[#16345E]/88 text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_rgba(11,31,61,0.22)]"
+      className="sticky top-0 z-40 w-full border-b border-white/15 bg-[#4a3a5f]/88 text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_rgba(11,31,61,0.22)]"
     >
       {/* Thin Royal Navy Top Utility Bar */}
-      <div className="bg-[#102B52] text-white">
+      <div className="bg-[#2a2137] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1 sm:px-6 sm:py-1.5 lg:px-8">
           <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-200 sm:text-xs">
             <span>{settings.location_label}</span>
-            <span className="hidden text-[#D9A441] sm:inline" aria-hidden="true">
+            <span className="hidden text-[#f29a1f] sm:inline" aria-hidden="true">
               •
             </span>
             <span className="hidden sm:inline">
               Est. {settings.established_year}
             </span>
-            <span className="text-[#D9A441]" aria-hidden="true">
+            <span className="text-[#f29a1f]" aria-hidden="true">
               •
             </span>
             <span className="font-semibold text-white">
@@ -172,11 +172,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-[22px] font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl"
+              className="block truncate font-heading text-[22px] font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#f8c677] sm:text-3xl"
             >
               {settings.school_name}
             </span>
-            <span className="mt-0.5 block truncate text-xs font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
+            <span className="mt-0.5 block truncate text-xs font-semibold tracking-wide text-[#f8c677] sm:text-[13px]">
               Affiliated to CBSE, New Delhi • Est. {settings.established_year}
             </span>
           </div>
@@ -195,8 +195,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]",
                     active
-                      ? "border-[#D9A441] bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
-                      : "border-white/25 bg-white/[0.04] text-slate-100 hover:border-[#D9A441]/60 hover:bg-white/12 hover:text-white"
+                      ? "border-[#f29a1f] bg-[#2a2137] font-bold text-[#f8c677] shadow-xs"
+                      : "border-white/25 bg-white/[0.04] text-slate-100 hover:border-[#f29a1f]/60 hover:bg-white/12 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -207,7 +207,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="ml-2 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
+            className="ml-2 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#f8c677] bg-[#f29a1f] px-4 py-2 text-sm font-bold text-[#2a2137] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
           >
             <span>Admissions</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm transition-[background-color,transform] duration-150 hover:bg-[#1D4F91] active:scale-[0.96] cursor-pointer"
+            className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#f29a1f]/75 bg-[#2a2137] text-[#f8c677] shadow-sm transition-[background-color,transform] duration-150 hover:bg-[#c93418] active:scale-[0.96] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -242,7 +242,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             />
             <span
               translate="no"
-              className="truncate font-heading text-sm font-bold text-[#102B52]"
+              className="truncate font-heading text-sm font-bold text-[#2a2137]"
             >
               {settings.school_name}
             </span>
@@ -261,8 +261,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium transition-colors duration-150",
                     active
-                      ? "border border-[#D9A441]/60 bg-[#C2CEE0] font-bold text-[#102B52]"
-                      : "text-[#1E2A3A] hover:bg-[#D4CCB9]"
+                      ? "border border-[#f29a1f]/60 bg-[#dde8ea] font-bold text-[#2a2137]"
+                      : "text-[#1e2130] hover:bg-[#eceef2]"
                   )}
                 >
                   {link.label}
@@ -271,10 +271,10 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             }
           )}
 
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#dcdde3] pt-4">
             <Link
               href="/admissions"
-              className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1D4F91]"
+              className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#2a2137] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#c93418]"
             >
               Submit Admission Enquiry
             </Link>
@@ -286,7 +286,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   normalizeTelHref(settings.phone) !== "" && (
                     <a
                       href={normalizeTelHref(settings.phone)}
-                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#c7c9d3] bg-[#eceef2] px-3 py-2 text-xs font-bold text-[#2a2137] hover:bg-[#dde8ea]"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Call Office</span>

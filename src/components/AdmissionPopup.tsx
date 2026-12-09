@@ -69,18 +69,18 @@ export function AdmissionPopup({
       open={open}
       onOpenChange={handleOpenChange}
       title="Admissions Open • 2027–28"
-      className="max-w-md border-[#DBD5C9] bg-[#FAF8F4]"
+      className="max-w-md border-[#dcdde3] bg-[#ffffff]"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#FAF8F4] p-4 sm:p-5 space-y-3.5">
+      <div className="min-h-0 flex-1 overflow-y-auto bg-[#ffffff] p-4 sm:p-5 space-y-3.5">
         {/* Visual Ad Spotlight */}
-        <div className="relative overflow-hidden rounded-2xl border border-[#D9A441]/55 bg-gradient-to-br from-[#102B52] via-[#13325F] to-[#0B1F3D] p-5 text-center text-white shadow-md">
+        <div className="relative overflow-hidden rounded-2xl border border-[#f29a1f]/55 bg-gradient-to-br from-[#2a2137] via-[#13325F] to-[#1e2130] p-5 text-center text-white shadow-md">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-12 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-[#D9A441]/25 blur-2xl"
+            className="pointer-events-none absolute -top-12 left-1/2 h-36 w-36 -translate-x-1/2 rounded-full bg-[#f29a1f]/25 blur-2xl"
           />
 
           <div className="relative flex flex-col items-center">
-            <div className="animate-float-slow mb-3 h-20 w-20 overflow-hidden rounded-full border-2 border-[#D9A441] bg-white p-1 shadow-[0_8px_24px_rgba(217,164,65,0.28)]">
+            <div className="animate-float-slow mb-3 h-20 w-20 overflow-hidden rounded-full border-2 border-[#f29a1f] bg-white p-1 shadow-[0_8px_24px_rgba(217,164,65,0.28)]">
               <Image
                 src={logoUrl}
                 alt="Sigma Public School Crest"
@@ -90,7 +90,7 @@ export function AdmissionPopup({
               />
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D9A441] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#102B52]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f29a1f] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#2a2137]">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               <span>Session 2027–28</span>
             </span>
@@ -109,10 +109,10 @@ export function AdmissionPopup({
           {HIGHLIGHTS.map((item) => (
             <div
               key={item}
-              className="flex items-center justify-center gap-1 rounded-xl border border-[#DBD5C9] bg-[#EFECE4] px-2 py-2 text-[11px] font-bold text-[#102B52]"
+              className="flex items-center justify-center gap-1 rounded-xl border border-[#dcdde3] bg-[#ffffff] px-2 py-2 text-[11px] font-bold text-[#2a2137]"
             >
               <CheckCircle2
-                className="h-3.5 w-3.5 shrink-0 text-[#9A6E1B]"
+                className="h-3.5 w-3.5 shrink-0 text-[#c93418]"
                 aria-hidden="true"
               />
               <span className="truncate">{item}</span>
@@ -125,7 +125,7 @@ export function AdmissionPopup({
           <Link
             href="/admissions#enquiry-form"
             onClick={() => handleOpenChange(false)}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] active:scale-[0.98]"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#d98212] bg-[#f29a1f] px-5 py-2.5 text-sm font-bold text-[#2a2137] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] active:scale-[0.98]"
           >
             <span>Enquire Now</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -140,10 +140,10 @@ export function AdmissionPopup({
               {telHref && (
                 <a
                   href={telHref}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#0B1F3D] bg-[#102B52] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91]"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#1e2130] bg-[#2a2137] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#c93418]"
                 >
                   <Phone
-                    className="h-3.5 w-3.5 text-[#D9A441]"
+                    className="h-3.5 w-3.5 text-[#f29a1f]"
                     aria-hidden="true"
                   />
                   <span>Call Office</span>
@@ -166,7 +166,7 @@ export function AdmissionPopup({
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="mt-0.5 inline-flex min-h-[36px] w-full items-center justify-center rounded-lg text-xs font-semibold text-[#2B384A] transition-colors hover:text-[#102B52] cursor-pointer"
+            className="mt-0.5 inline-flex min-h-[36px] w-full items-center justify-center rounded-lg text-xs font-semibold text-[#5e606b] transition-colors hover:text-[#2a2137] cursor-pointer"
           >
             Maybe Later
           </button>

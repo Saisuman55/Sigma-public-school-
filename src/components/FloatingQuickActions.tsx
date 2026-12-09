@@ -44,10 +44,10 @@ export function FloatingQuickActions({
         <Link
           href="/admissions#enquiry-form"
           aria-label="Enroll Now — Open Admission Enquiry Form"
-          className="animate-enroll-peek absolute right-full mr-2 sm:mr-2.5 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg sm:rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-extrabold tracking-wide text-[#F6D58E] shadow-lg transition-colors hover:bg-[#16345E] hover:text-white active:scale-95 md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
+          className="animate-enroll-peek absolute right-full mr-2 sm:mr-2.5 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg sm:rounded-xl border-2 border-[#f29a1f] bg-[#2a2137] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-extrabold tracking-wide text-[#f8c677] shadow-lg transition-colors hover:bg-[#4a3a5f] hover:text-white active:scale-95 md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
         >
           <GraduationCap
-            className="h-3.5 w-3.5 text-[#D9A441] sm:h-[18px] sm:w-[18px]"
+            className="h-3.5 w-3.5 text-[#f29a1f] sm:h-[18px] sm:w-[18px]"
             aria-hidden="true"
           />
           <span>Enroll Now</span>
@@ -56,7 +56,7 @@ export function FloatingQuickActions({
         <Link
           href="/admissions#enquiry-form"
           aria-label="New Admission Enquiry"
-          className={`animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#16345E] hover:shadow-lg active:scale-95 ${
+          className={`animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a2137]/95 backdrop-blur-sm text-[#f29a1f] ring-1 ring-[#f29a1f]/55 shadow-md transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#4a3a5f] hover:shadow-lg active:scale-95 ${
             isAdmissionsPage ? "opacity-85 hover:opacity-100" : ""
           }`}
         >
@@ -64,8 +64,8 @@ export function FloatingQuickActions({
             aria-hidden="true"
             className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
           >
-            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D9A441] opacity-70" />
-            <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D9A441] ring-2 ring-[#FAF8F4]" />
+            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f29a1f] opacity-70" />
+            <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#f29a1f] ring-2 ring-[#ffffff]" />
           </span>
           <ClipboardEdit className="h-5 w-5" aria-hidden="true" />
         </Link>
@@ -76,7 +76,7 @@ export function FloatingQuickActions({
         <div className="group relative flex items-center justify-end">
           <span
             aria-hidden="true"
-            className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#FAF8F4] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
+            className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#2a2137] px-2.5 py-1 text-xs font-semibold text-[#ffffff] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
           >
             WhatsApp Us
           </span>
@@ -93,7 +93,7 @@ export function FloatingQuickActions({
               className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
             >
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-              <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#FAF8F4]" />
+              <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#ffffff]" />
             </span>
             <svg
               viewBox="0 0 24 24"

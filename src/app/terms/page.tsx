@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-[#D5CDBE]">
+    <div className="bg-[#f5f5f7]">
       <PageBanner
         title="Terms of Use"
         breadcrumb="Terms of Use"
@@ -17,9 +17,9 @@ export default function TermsPage() {
       />
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="animate-fade-up space-y-6 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 text-sm leading-relaxed text-[#2B384A] sm:p-8">
+        <div className="animate-fade-up space-y-6 rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 text-sm leading-relaxed text-[#5e606b] sm:p-8">
         <section>
-          <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          <h2 className="font-heading text-lg font-bold text-[#2a2137]">
             1. Informational Purpose
           </h2>
           <p className="mt-2 max-w-prose">
@@ -33,7 +33,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          <h2 className="font-heading text-lg font-bold text-[#2a2137]">
             2. Intellectual Property
           </h2>
           <p className="mt-2 max-w-prose">
@@ -45,7 +45,7 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          <h2 className="font-heading text-lg font-bold text-[#2a2137]">
             3. External Links
           </h2>
           <p className="mt-2 max-w-prose">

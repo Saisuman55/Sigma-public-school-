@@ -128,23 +128,23 @@ const SAFETY_FEATURES = [
 
 export default function FacilitiesPage() {
   return (
-    <div className="bg-[#D5CDBE]">
+    <div className="bg-[#f5f5f7]">
       <PageBanner
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
         subtitle="Thoughtfully maintained learning spaces, laboratories, library, playgrounds, and safety systems supporting students from Pre-Nursery to Class X."
       />
 
-      {/* Band 1: Illustrated Academic Facilities (Warm Ivory #EFECE4) */}
-      <section className="border-b border-[#B3AA96] bg-[#EFECE4] py-14 sm:py-16">
+      {/* Band 1: Illustrated Academic Facilities (Warm Ivory #ffffff) */}
+      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {ILLUSTRATED_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
-                  <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#dcdde3] bg-[#ffffff] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
+                  <div className="relative aspect-16/9 overflow-hidden bg-[#eceef2]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -153,26 +153,26 @@ export default function FacilitiesPage() {
                       height={450}
                       className="h-full w-full object-cover"
                     />
-                    <span className="absolute bottom-2 left-2 rounded-md bg-[#102B52]/85 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="absolute bottom-2 left-2 rounded-md bg-[#2a2137]/85 px-2 py-0.5 text-[10px] font-medium text-white">
                       Illustrative View
                     </span>
                   </div>
                   <div className="p-6">
-                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
+                    <h2 className="mt-4 font-heading text-xl font-bold text-[#1e2130]">
                       {item.title}
                     </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                    <p className="mt-2 text-sm leading-relaxed text-[#5e606b]">
                       {item.description}
                     </p>
-                    <ul className="mt-4 space-y-2 border-t border-[#B3AA96] pt-4 text-sm text-[#2B384A]">
+                    <ul className="mt-4 space-y-2 border-t border-[#dcdde3] pt-4 text-sm text-[#5e606b]">
                       {item.points.map((point) => (
                         <li key={point} className="flex items-start gap-2">
                           <span
                             aria-hidden="true"
-                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9A441]"
+                            className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f29a1f]"
                           />
                           <span>{point}</span>
                         </li>
@@ -187,30 +187,30 @@ export default function FacilitiesPage() {
         </div>
       </section>
 
-      {/* Band 2: Campus Service Facilities (Warm Sandstone #D5CDBE) */}
-      <section className="border-b border-[#B3AA96] bg-[#D5CDBE] py-14 sm:py-16">
+      {/* Band 2: Campus Service Facilities (Warm Sandstone #f5f5f7) */}
+      <section className="border-b border-[#dcdde3] bg-[#f5f5f7] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {CAMPUS_SERVICE_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h2 className="mt-4 font-heading text-xl font-bold text-[#1E2A3A]">
+                  <h2 className="mt-4 font-heading text-xl font-bold text-[#1e2130]">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#5e606b]">
                     {item.description}
                   </p>
-                  <ul className="mt-4 space-y-2 border-t border-[#B3AA96] pt-4 text-sm text-[#2B384A]">
+                  <ul className="mt-4 space-y-2 border-t border-[#dcdde3] pt-4 text-sm text-[#5e606b]">
                     {item.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <span
                           aria-hidden="true"
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D9A441]"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f29a1f]"
                         />
                         <span>{point}</span>
                       </li>
@@ -224,13 +224,13 @@ export default function FacilitiesPage() {
         </div>
       </section>
 
-      {/* Band 3: Campus Safety & Student Well-being (Cool Slate-Tint #C9D3E0) */}
-      <section className="bg-[#C9D3E0] py-14 sm:py-16">
+      {/* Band 3: Campus Safety & Student Well-being (Cool Slate-Tint #dde8ea) */}
+      <section className="bg-[#dde8ea] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
+          <h2 className="font-heading text-2xl font-bold text-[#1e2130]">
             Campus Safety &amp; Student Well-being
           </h2>
-          <p className="mt-2 text-sm text-[#2B384A]">
+          <p className="mt-2 text-sm text-[#5e606b]">
             Student safety and hygiene are foundational priorities across every
             part of the school day.
           </p>
@@ -240,13 +240,13 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4 shadow-xs"
+                  className="rounded-xl border border-[#dcdde3] bg-[#ffffff] p-4 shadow-xs"
                 >
-                  <Icon className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-                  <h3 className="mt-3 font-heading text-sm font-bold text-[#1E2A3A]">
+                  <Icon className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
+                  <h3 className="mt-3 font-heading text-sm font-bold text-[#1e2130]">
                     {feat.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#2B384A]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#5e606b]">
                     {feat.detail}
                   </p>
                 </div>

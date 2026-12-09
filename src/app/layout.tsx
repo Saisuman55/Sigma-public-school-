@@ -43,11 +43,11 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-[#D5CDBE] text-[#2B384A]">
+      <body className="min-h-screen flex flex-col bg-[#f5f5f7] text-[#5e606b]">
         <JsonLd settings={settings} />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#102B52] focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2a2137] focus:px-4 focus:py-2 focus:text-white focus:shadow-lg"
         >
           Skip to main content
         </a>

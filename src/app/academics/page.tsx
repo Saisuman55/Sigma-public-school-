@@ -37,50 +37,50 @@ export default async function AcademicsPage() {
   );
 
   return (
-    <div className="bg-[#D5CDBE]">
+    <div className="bg-[#f5f5f7]">
       <PageBanner
         title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
         subtitle="A progressive four-stage NEP/CBSE-aligned academic pathway from Pre-Nursery to Class X designed for strong fundamentals, inquiry, and Class X Board readiness."
       />
 
-      {/* Band 1: Interactive Stage Tabs (Warm Ivory #EFECE4) */}
-      <section className="border-b border-[#B3AA96] bg-[#EFECE4] py-14 sm:py-16">
+      {/* Band 1: Interactive Stage Tabs (Warm Ivory #ffffff) */}
+      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <AcademicsTabs />
         </div>
       </section>
 
-      {/* Band 2: School Timings, Curriculum Overview & Official PDFs (Cool Slate-Tint #C9D3E0) */}
-      <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-14 sm:py-16">
+      {/* Band 2: School Timings, Curriculum Overview & Official PDFs (Cool Slate-Tint #dde8ea) */}
+      <section className="border-b border-[#dcdde3] bg-[#dde8ea] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
-            <Clock className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
+              <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+            <Clock className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               School Timings
             </h2>
-            <p className="mt-2 text-sm text-[#2B384A]">
+            <p className="mt-2 text-sm text-[#5e606b]">
               {settings.school_timings}
             </p>
           </Card>
 
-          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
-            <BookOpen className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
+          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+            <BookOpen className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               NCERT &amp; Assessment
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+            <p className="mt-2 text-sm leading-relaxed text-[#5e606b]">
               Continuous observation in Foundational years, followed by NCERT
               curriculum, periodic tests, projects, and term exams in Classes
               I–X.
             </p>
           </Card>
 
-          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
-            <Calendar className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
+          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+            <Calendar className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               Academic Calendar
             </h2>
             {hasSafeCalendarUrl ? (
@@ -88,21 +88,21 @@ export default async function AcademicsPage() {
                 href={calendarUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#2a2137] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
               >
                 <span>Download Calendar PDF</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-[#2B384A]">
+              <p className="mt-2 text-sm text-[#5e606b]">
                 Pending upload by School Office.
               </p>
             )}
           </Card>
 
-          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
-            <FileText className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
-            <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
+          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+            <FileText className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
+            <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               Annual School Report
             </h2>
             {hasSafeAnnualReportUrl ? (
@@ -110,13 +110,13 @@ export default async function AcademicsPage() {
                 href={disclosure.annual_report_pdf_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#2a2137] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
               >
                 <span>Download Annual Report</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : (
-              <p className="mt-2 text-sm text-[#2B384A]">
+              <p className="mt-2 text-sm text-[#5e606b]">
                 Published before 15 Sept annually (Pending upload).
               </p>
             )}
@@ -126,8 +126,8 @@ export default async function AcademicsPage() {
         </div>
       </section>
 
-      {/* Band 3: Admissions Enquiry CTA (Slate-Navy #16345E) */}
-      <section className="border-b border-[#D9A441]/30 bg-[#16345E] py-12 text-white">
+      {/* Band 3: Admissions Enquiry CTA (Slate-Navy #4a3a5f) */}
+      <section className="border-b border-[#f29a1f]/30 bg-[#4a3a5f] py-12 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div>
             <h2 className="font-heading text-xl font-bold">
@@ -140,7 +140,7 @@ export default async function AcademicsPage() {
           </div>
           <Link
             href="/admissions"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354] active:scale-[0.98]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#f29a1f] px-5 py-2.5 text-sm font-bold text-[#2a2137] transition-colors hover:bg-[#e5b354] active:scale-[0.98]"
           >
             <span>Enquire for Admission</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

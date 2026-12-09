@@ -100,7 +100,7 @@ export default async function AdmissionsPage() {
     : "";
 
   return (
-    <div className="bg-[#D5CDBE] pb-20 md:pb-0">
+    <div className="bg-[#f5f5f7] pb-20 md:pb-0">
       <PageBanner
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
@@ -108,7 +108,7 @@ export default async function AdmissionsPage() {
       >
         <a
           href="#enquiry-form"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
+          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#d98212] bg-[#f29a1f] px-5 py-2.5 text-sm font-bold text-[#2a2137] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
         >
           <span>Open Online Enquiry Form</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -116,30 +116,30 @@ export default async function AdmissionsPage() {
       </PageBanner>
 
       {/* Process Band */}
-      <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-14">
+      <section className="border-b border-[#dcdde3] bg-[#dde8ea] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
+          <h2 className="font-heading text-2xl font-bold text-[#1e2130]">
             Four-Step Admission Process
           </h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((item, idx) => (
               <Reveal key={item.step} delayMs={idx * 100}>
-                <Card className="flex h-full flex-col justify-between p-5 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 hover:shadow-sm">
+                <Card className="flex h-full flex-col justify-between p-5 transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 hover:shadow-sm">
                   <div>
                     <Badge variant="navy" className="tabular-nums">
                       {item.step}
                     </Badge>
-                    <h3 className="mt-3 font-heading text-base font-bold text-[#1E2A3A]">
+                    <h3 className="mt-3 font-heading text-base font-bold text-[#1e2130]">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#2B384A]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#5e606b]">
                       {item.desc}
                     </p>
                   </div>
                   {item.step === "Step 01" && (
                     <a
                       href="#enquiry-form"
-                      className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
+                      className="mt-4 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border-2 border-[#1e2130] bg-[#2a2137] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#c93418] hover:bg-[#c93418] hover:shadow-md active:scale-[0.98]"
                     >
                       <span>Online Enquiry</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -153,7 +153,7 @@ export default async function AdmissionsPage() {
       </section>
 
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
-      <section className="bg-[#D5CDBE] py-14">
+      <section className="bg-[#f5f5f7] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <Reveal>
             <BilingualAdmissionSummary />
@@ -161,42 +161,42 @@ export default async function AdmissionsPage() {
 
           <div className="grid gap-6 lg:grid-cols-12">
             <Card className="p-6 lg:col-span-5">
-              <div className="flex items-center gap-2 text-[#1D4F91]">
+              <div className="flex items-center gap-2 text-[#c93418]">
                 <School className="h-5 w-5" aria-hidden="true" />
-                <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
+                <h2 className="font-heading text-xl font-bold text-[#1e2130]">
                   Class-Wise Overview
                 </h2>
               </div>
-              <ul className="mt-4 flex flex-col gap-3 text-sm text-[#2B384A]">
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-3.5">
-                  <strong className="text-[#102B52]">Foundational:</strong>{" "}
+              <ul className="mt-4 flex flex-col gap-3 text-sm text-[#5e606b]">
+                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                  <strong className="text-[#2a2137]">Foundational:</strong>{" "}
                   Pre-Nursery, Nursery, LKG &amp; UKG
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-3.5">
-                  <strong className="text-[#102B52]">Preparatory:</strong>{" "}
+                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                  <strong className="text-[#2a2137]">Preparatory:</strong>{" "}
                   Classes I, II, III, IV &amp; V
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-3.5">
-                  <strong className="text-[#102B52]">Middle:</strong> Classes
+                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                  <strong className="text-[#2a2137]">Middle:</strong> Classes
                   VI, VII &amp; VIII
                 </li>
-                <li className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-3.5">
-                  <strong className="text-[#102B52]">Secondary:</strong> Classes
+                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                  <strong className="text-[#2a2137]">Secondary:</strong> Classes
                   IX &amp; X
                 </li>
               </ul>
 
-              <div className="mt-5 rounded-xl border border-[#B3AA96] bg-[#D4CCB9] p-4">
-                <div className="flex items-center gap-2 text-[#102B52]">
+              <div className="mt-5 rounded-xl border border-[#dcdde3] bg-[#eceef2] p-4">
+                <div className="flex items-center gap-2 text-[#2a2137]">
                   <CalendarCheck
-                    className="h-4 w-4 text-[#9A6E1B]"
+                    className="h-4 w-4 text-[#c93418]"
                     aria-hidden="true"
                   />
                   <h3 className="font-heading text-sm font-bold">
                     Age Eligibility &amp; Interaction (as on 1st April)
                   </h3>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#2B384A]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5e606b]">
                   <strong>3+</strong> Nursery • <strong>4+</strong> LKG •{" "}
                   <strong>5+</strong> UKG / Std-I, followed by a Readiness Test
                   and parent-child interaction at the campus.
@@ -205,9 +205,9 @@ export default async function AdmissionsPage() {
             </Card>
 
             <div className="space-y-4 lg:col-span-7">
-              <div className="flex items-center gap-2 text-[#1D4F91]">
+              <div className="flex items-center gap-2 text-[#c93418]">
                 <HelpCircle className="h-5 w-5" aria-hidden="true" />
-                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                <h2 className="font-heading text-xl font-bold text-[#2a2137]">
                   Document Checklist &amp; Parent FAQs
                 </h2>
               </div>
@@ -216,26 +216,26 @@ export default async function AdmissionsPage() {
               <Card className="p-5">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#102B52]">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#2a2137]">
                       <Clock
-                        className="h-4 w-4 text-[#9A6E1B]"
+                        className="h-4 w-4 text-[#c93418]"
                         aria-hidden="true"
                       />
                       <span>
                         School Timings: 8:00 AM – 5:00 PM (Two Shifts)
                       </span>
                     </div>
-                    <p className="text-xs text-[#2B384A]">
+                    <p className="text-xs text-[#5e606b]">
                       Confirm your child&apos;s shift with the School Office and
                       review our published Fee Structure under Section C.
                     </p>
                   </div>
                   <Link
                     href="/mandatory-public-disclosure#section-c"
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#2a2137] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
                   >
                     <FileCheck2
-                      className="h-4 w-4 text-[#D9A441]"
+                      className="h-4 w-4 text-[#f29a1f]"
                       aria-hidden="true"
                     />
                     <span>View Fee Structure</span>
@@ -247,17 +247,17 @@ export default async function AdmissionsPage() {
           </div>
 
           <Card id="enquiry-form" className="scroll-mt-36 p-6 sm:p-8">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#c93418]">
               <FileText className="h-4 w-4" aria-hidden="true" />
               <span>Online Enquiry Form</span>
             </div>
             <h2
               id="enquiry-form-heading"
-              className="mt-1 font-heading text-2xl font-bold text-[#102B52]"
+              className="mt-1 font-heading text-2xl font-bold text-[#2a2137]"
             >
               Submit Admission Enquiry
             </h2>
-            <p className="mt-2 text-sm text-[#2B384A]">
+            <p className="mt-2 text-sm text-[#5e606b]">
               Fields marked with <span className="text-red-600">*</span> are
               required. No fee or payment is collected on this website.
             </p>

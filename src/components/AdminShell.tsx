@@ -56,9 +56,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               className={`flex min-h-[46px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 active
-                  ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
+                  ? "bg-[#f29a1f] text-[#2a2137] font-bold shadow-xs"
                   : isMobileDrawer
-                    ? "text-[#1E2A3A] hover:bg-[#D4CCB9]"
+                    ? "text-[#1e2130] hover:bg-[#eceef2]"
                     : "text-slate-200 hover:bg-white/10"
               }`}
             >
@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div
         className={`p-3 mt-auto border-t space-y-2 ${
-          isMobileDrawer ? "border-[#B3AA96]" : "border-white/15"
+          isMobileDrawer ? "border-[#dcdde3]" : "border-white/15"
         }`}
       >
         <Link
@@ -80,7 +80,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           rel="noopener noreferrer"
           className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold ${
             isMobileDrawer
-              ? "border-[#9E947E] bg-[#D4CCB9] text-[#102B52] hover:bg-[#C2CEE0]"
+              ? "border-[#c7c9d3] bg-[#eceef2] text-[#2a2137] hover:bg-[#dde8ea]"
               : "border-white/20 text-slate-100 hover:bg-white/10"
           }`}
         >
@@ -104,11 +104,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col lg:flex-row">
+    <div className="min-h-dvh bg-[#f5f5f7] flex flex-col lg:flex-row">
       {/* Mobile Admin Top Bar */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#0B1F3D] bg-[#102B52] px-4 py-3 text-white lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#1e2130] bg-[#2a2137] px-4 py-3 text-white lg:hidden">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#D9A441]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#f29a1f]">
             Website CMS
           </p>
           <h1 className="truncate font-heading text-sm font-bold">
@@ -120,7 +120,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           onClick={() => setDrawerOpen(true)}
           aria-label="Open admin menu"
           aria-expanded={drawerOpen}
-          className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#16345E] text-[#F6D58E] cursor-pointer"
+          className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#f29a1f]/75 bg-[#4a3a5f] text-[#f8c677] cursor-pointer"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -136,9 +136,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </Sheet>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 shrink-0 flex-col border-r border-[#B3AA96] bg-[#102B52] text-white">
+      <aside className="hidden lg:flex lg:w-64 shrink-0 flex-col border-r border-[#dcdde3] bg-[#2a2137] text-white">
         <div className="p-5 border-b border-white/15">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#D9A441]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#f29a1f]">
             Website CMS
           </p>
           <h1 className="mt-1 font-heading text-base font-bold">
