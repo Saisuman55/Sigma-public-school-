@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2, MailCheck, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ALLOWED_CLASSES,
@@ -352,10 +352,19 @@ export function AdmissionEnquiryForm() {
               preferred time window.
             </p>
             {email.trim() && (
-              <p className="mt-1.5 text-xs font-medium text-emerald-900">
-                We have also mailed your enquiry confirmation to{" "}
-                <span className="font-semibold">{email.trim()}</span>.
-              </p>
+              <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#D9A441]/60 bg-[#FAF8F4] px-4 py-3 text-sm sm:text-base font-semibold text-[#102B52] shadow-xs">
+                <MailCheck
+                  className="h-5 w-5 shrink-0 text-[#1D4F91]"
+                  aria-hidden="true"
+                />
+                <span>
+                  We have also mailed your enquiry confirmation to{" "}
+                  <span className="underline decoration-[#D9A441] decoration-2 underline-offset-2 font-bold">
+                    {email.trim()}
+                  </span>
+                  .
+                </span>
+              </div>
             )}
           </div>
         </div>
