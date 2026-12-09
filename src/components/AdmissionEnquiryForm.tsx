@@ -10,6 +10,28 @@ import {
   type CallbackMethod,
 } from "@/lib/types";
 
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "light" | "dark" | "auto";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
 interface FormErrors {
   parentName?: string;
   mobile?: string;
@@ -45,7 +67,10 @@ export function AdmissionEnquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const idempotencyKeyRef = useRef<string>("");
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | undefined>(undefined);
 
   const parentRef = useRef<HTMLInputElement>(null);
   const mobileRef = useRef<HTMLInputElement>(null);
@@ -64,6 +89,62 @@ export function AdmissionEnquiryForm() {
       utm_content: params.get("utm_content") || "",
       landing_page: window.location.pathname,
     });
+  }, []);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || typeof window === "undefined") return;
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (
+        cancelled ||
+        !turnstileContainerRef.current ||
+        !window.turnstile ||
+        turnstileWidgetIdRef.current
+      ) {
+        return;
+      }
+      turnstileWidgetIdRef.current = window.turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "light",
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setServerError("");
+          },
+          "expired-callback": () => setTurnstileToken(""),
+          "error-callback": () => setTurnstileToken(""),
+        }
+      );
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>(
+        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+      );
+      if (existingScript) {
+        existingScript.addEventListener("load", renderWidget);
+      } else {
+        const script = document.createElement("script");
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.addEventListener("load", renderWidget);
+        document.head.appendChild(script);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = undefined;
+      }
+    };
   }, []);
 
   const validateField = (
@@ -172,6 +253,13 @@ export function AdmissionEnquiryForm() {
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setServerError(
+        "Please complete the human verification check before submitting."
+      );
+      return;
+    }
+
     if (!idempotencyKeyRef.current) {
       idempotencyKeyRef.current =
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -196,6 +284,7 @@ export function AdmissionEnquiryForm() {
           message: message.trim(),
           dpdp_consent: dpdpConsent,
           website_url: honeypot,
+          turnstile_token: turnstileToken,
           idempotency_key: idempotencyKeyRef.current,
           ...utmParams,
         }),
@@ -212,6 +301,10 @@ export function AdmissionEnquiryForm() {
         setServerError(
           data?.error || "Unable to submit enquiry right now. Please try again."
         );
+        if (TURNSTILE_SITE_KEY && turnstileWidgetIdRef.current && window.turnstile) {
+          setTurnstileToken("");
+          window.turnstile.reset(turnstileWidgetIdRef.current);
+        }
         return;
       }
 
@@ -619,6 +712,12 @@ export function AdmissionEnquiryForm() {
           )}
         </div>
       </div>
+
+      {TURNSTILE_SITE_KEY && (
+        <div className="pt-1">
+          <div ref={turnstileContainerRef} className="min-h-[65px]" />
+        </div>
+      )}
 
       {serverError && (
         <div
