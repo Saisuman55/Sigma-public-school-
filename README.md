@@ -27,22 +27,43 @@
   <img src="https://img.shields.io/badge/Playwright%20%2B%20axe--core-WCAG%202.2%20AA-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright and axe-core" />
 </p>
 
+<p align="center">
+  <a href="#academic-pathway">Academic Pathway</a> •
+  <a href="#why-this-platform-stands-out">Key Highlights</a> •
+  <a href="#system-architecture">Architecture</a> •
+  <a href="#brand-palette">Brand Palette</a> •
+  <a href="#project-structure">Project Structure</a> •
+  <a href="#application-routes">Routes</a> •
+  <a href="#documentation">Docs</a>
+</p>
+
 ---
 
-> [!NOTE]
-> **Academic Scope & Governance:** Sigma Public School is an English-medium co-educational institution following the CBSE / NCERT curriculum strictly from **Pre-Nursery to Class X** (Foundational, Preparatory, Middle, and Secondary stages), compliant with the RTE & RCFCE Acts and CBSE Revised Appendix-IX Mandatory Public Disclosure.
+> [!IMPORTANT]
+> **Built for Real Indian K–10 School Operations:** Strictly scoped to **Pre-Nursery through Class X** under the CBSE / NCERT framework (RTE & RCFCE Act compliant), combining a low-glare editorial parent experience, **English + ଓଡ଼ିଆ (Odia)** bilingual admissions guidance, and a zero-trust **AAL2 TOTP MFA** administration CMS.
 
 ---
 
-## Key Highlights
+## Academic Pathway
 
-| Pillar | What's Built |
+```mermaid
+flowchart LR
+  A["🌱 Foundational Stage\nPre-Nursery – UKG\nPlay-way & TLM"] --> B["📘 Preparatory Stage\nClasses I – V\nNCERT + Computer Ed"]
+  B --> C["🔬 Middle Stage\nClasses VI – VIII\nLabs, Spoken English & Yoga"]
+  C --> D["🎓 Secondary Stage\nClasses IX – X\nCBSE Board Readiness"]
+```
+
+---
+
+## Why This Platform Stands Out
+
+| Pillar | What's Engineered |
 | :--- | :--- |
-| **Admissions & Enquiry** | Zod-validated enquiry flow (`POST /api/enquiries`), **DPDP Act 2023** consent logging, same-origin + honeypot checks, **Upstash Redis** rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + email outbox persistence. |
-| **CBSE Disclosure** | Print-friendly **Revised Appendix-IX** (`/mandatory-public-disclosure`) covering Sections A–E, TGT/PRT/NTT staff breakdown, Class X 3-year results, and official documents. |
-| **Consent-Gated Gallery** | Two-stage pipeline: uploads enter `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, and immediately unpublish on withdrawal. |
-| **Zero-Trust Admin CMS** | Immutable `auth_user_id` identity, role allowlists (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `CONTENT_EDITOR`, `CMS_EDITOR`, `VIEWER`), enforced **TOTP MFA (`aal2`)**, and audit logging. |
-| **Accessible & Bilingual** | English / Odia (`ଓଡ଼ିଆ`) admissions summary, searchable parent FAQ, responsive across `320px`–`1920px`, and verified with **WCAG 2.2 AA** (`@axe-core/playwright`). |
+| **Admissions & Instant Alerts** | Zod-validated enquiry flow (`POST /api/enquiries`), **DPDP Act 2023** consent logging, same-origin + honeypot checks, **Upstash Redis** distributed rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + email outbox persistence. |
+| **Bilingual & Accessible UX** | English / **ଓଡ଼ିଆ (Odia)** admissions guide, searchable parent FAQ, responsive across `320px`–`1920px`, and verified with **WCAG 2.2 AA** (`@axe-core/playwright`). |
+| **Consent-Gated Photo Pipeline** | Uploads land in `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, and tombstone/unpublish immediately on withdrawal. |
+| **Zero-Trust Admin CMS** | Immutable `auth_user_id` identity, role allowlists (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `CONTENT_EDITOR`, `CMS_EDITOR`, `VIEWER`), enforced **TOTP MFA (`aal2`)**, and structured audit logging. |
+| **CBSE Appendix-IX Ready** | Dedicated `/mandatory-public-disclosure` page with `@media print` support covering Sections A–E, TGT/PRT/NTT staff breakdown, Class X 3-year results, and official documents. |
 
 ---
 
@@ -62,14 +83,33 @@ flowchart LR
 
 ---
 
-## Brand & Design Tokens
+## Brand Palette
 
-| Token | Hex | Usage |
-| :--- | :--- | :--- |
-| **Royal Navy** | `#102B52` | Primary brand, header, hero, footer |
-| **Professional Blue** | `#1D4F91` | Secondary actions & interactive accents |
-| **Warm Gold** | `#D9A441` | Primary CTAs, crest borders, active highlights |
-| **Warm Ivory / Paper** | `#EFECE4` / `#FAF8F4` | Low-glare academic canvas & elevated cards |
+<p>
+  <img src="https://img.shields.io/badge/Royal%20Navy-%23102B52-102B52?style=for-the-badge" alt="Royal Navy #102B52" />
+  <img src="https://img.shields.io/badge/Professional%20Blue-%231D4F91-1D4F91?style=for-the-badge" alt="Professional Blue #1D4F91" />
+  <img src="https://img.shields.io/badge/Warm%20Gold-%23D9A441-D9A441?style=for-the-badge" alt="Warm Gold #D9A441" />
+  <img src="https://img.shields.io/badge/Warm%20Ivory-%23EFECE4-EFECE4?style=for-the-badge" alt="Warm Ivory #EFECE4" />
+  <img src="https://img.shields.io/badge/Warm%20Paper-%23FAF8F4-FAF8F4?style=for-the-badge" alt="Warm Paper #FAF8F4" />
+</p>
+
+> Low-glare warm academic surfaces paired with high-contrast Royal Navy typography and Warm Gold accents for comfortable reading on mobile and desktop.
+
+---
+
+## Project Structure
+
+```text
+├── src/
+│   ├── app/                  # 12 public pages, 7 admin pages, 5 API route handlers
+│   ├── components/           # Reusable UI, forms, bilingual guide, and CMS components
+│   ├── lib/                  # Auth guards, Turnstile, Redis rate-limit, outbox, media security
+│   └── __tests__/            # Vitest unit & security test suite
+├── supabase/migrations/      # PostgreSQL schema, RLS policies, atomic RPCs & storage rules
+├── e2e/                      # Playwright E2E, responsive (8 viewports) & axe-core specs
+├── public/school-assets/     # Official school crest & verified assets
+└── docs/                     # Audit, security, deployment, privacy & testing reports
+```
 
 ---
 
@@ -112,7 +152,7 @@ flowchart LR
 
 ---
 
-## Local Development
+## Local Development & Verification
 
 ```bash
 # 1. Install dependencies
@@ -124,12 +164,6 @@ npm install
 # 3. Start local development server (Turbopack)
 npm run dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Scripts & Verification
 
 | Command | Purpose |
 | :--- | :--- |
@@ -145,7 +179,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Documentation
 
-Database schemas and incremental security/consent migrations live under `supabase/migrations/`. Engineering, security, and QA reports are maintained in `docs/`:
+Engineering, security, and QA reports are maintained in `docs/`:
 
 - [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 - [Security Implementation](docs/SECURITY_IMPLEMENTATION.md)
