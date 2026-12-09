@@ -151,36 +151,31 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const outboxResult = await enqueueEnquiryEmails({
-    enquiryId: inserted.id,
-    deferProcessing: true,
-    payload: {
-      referenceNumber: inserted.reference_number,
-      parentName: data.parent_name,
-      studentName: data.student_name,
-      interestedClass: data.interested_class,
-      mobile: data.mobile,
-      email: data.email,
-      callbackMethod: data.preferred_callback_method,
-      callbackTime: data.preferred_callback_time,
-      message: data.message,
-    },
-  });
-
-  if (outboxResult.queued) {
-    after(async () => {
-      await processEmailOutboxBatch(`req-${inserted.id.slice(0, 8)}`, 2);
+  after(async () => {
+    const outboxResult = await enqueueEnquiryEmails({
+      enquiryId: inserted.id,
+      deferProcessing: true,
+      payload: {
+        referenceNumber: inserted.reference_number,
+        parentName: data.parent_name,
+        studentName: data.student_name,
+        interestedClass: data.interested_class,
+        mobile: data.mobile,
+        email: data.email,
+        callbackMethod: data.preferred_callback_method,
+        callbackTime: data.preferred_callback_time,
+        message: data.message,
+      },
     });
-  }
+    if (outboxResult.queued) {
+      await processEmailOutboxBatch(`req-${inserted.id.slice(0, 8)}`, 2);
+    }
+  });
 
   return NextResponse.json(
     {
       reference_number: inserted.reference_number,
-      notification_status: outboxResult.immediateSent
-        ? "SENT"
-        : outboxResult.queued
-          ? "QUEUED"
-          : "PENDING_PROVIDER",
+      notification_status: "QUEUED",
     },
     { status: 201 }
   );
