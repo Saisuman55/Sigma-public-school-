@@ -195,36 +195,7 @@ export const FALLBACK_NOTICES: NoticeEvent[] = [
   },
 ];
 
-export const FALLBACK_GALLERY: GalleryItem[] = Array.from(
-  { length: 25 },
-  (_, idx) => {
-    const n = idx + 1;
-    let category: GalleryItem["category"];
-    let label: string;
-
-    if (n <= 3 || (n >= 13 && n <= 15)) {
-      category = "CAMPUS";
-      label = "Morning Assembly & Campus Life";
-    } else if (n <= 6 || (n >= 16 && n <= 18)) {
-      category = "ACADEMICS";
-      label = "Classroom & TLM Learning";
-    } else if (n <= 9 || (n >= 19 && n <= 21)) {
-      category = "SPORTS";
-      label = "Sports & Drill Practice";
-    } else {
-      category = "EVENTS";
-      label = "Cultural & Annual Celebrations";
-    }
-
-    return {
-      id: `old-site-gal-${n}`,
-      title: `${label} (${n})`,
-      category,
-      image_url: `/school-assets/gallery/gal${n}.jpg`,
-      caption:
-        "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha.",
-      is_published: true,
-      created_at: new Date().toISOString(),
-    };
-  }
-);
+// Unverified static files under public/school-assets/gallery/gal1.jpg..gal25.jpg
+// are intentionally excluded from fallback display until documented parental
+// consent and senior admin approval are recorded in `gallery_items`.
+export const FALLBACK_GALLERY: GalleryItem[] = [];
