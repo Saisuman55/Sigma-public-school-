@@ -1,3 +1,4 @@
+import "server-only";
 import nodemailer from "nodemailer";
 import { FALLBACK_SCHOOL_SETTINGS } from "./fallback-data";
 import { createServiceRoleClient } from "./supabase/admin";
@@ -23,15 +24,24 @@ function escapeHtml(input: string): string {
     .replaceAll("'", "&#39;");
 }
 
-const DEFAULT_ENQUIRY_ADMIN_EMAIL = "swaggersamantaray@gmail.com";
+export function sanitizeEmailHeader(input: string): string {
+  return input.replace(/[\r\n]+/g, " ").trim();
+}
 
-async function resolveAdminEmail(): Promise<string> {
-  const envEmail = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
-  if (envEmail) return envEmail;
+export function isValidEmailAddress(email: string): boolean {
+  const cleaned = sanitizeEmailHeader(email);
+  return (
+    cleaned.length > 3 &&
+    cleaned.length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)
+  );
+}
 
-  if (DEFAULT_ENQUIRY_ADMIN_EMAIL) {
-    return DEFAULT_ENQUIRY_ADMIN_EMAIL;
-  }
+export async function resolveAdminEmail(): Promise<string> {
+  const envEmail =
+    process.env.SCHOOL_ENQUIRY_EMAIL?.trim() ||
+    process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+  if (envEmail && isValidEmailAddress(envEmail)) return sanitizeEmailHeader(envEmail);
 
   try {
     const supabaseAdmin = createServiceRoleClient();
@@ -41,15 +51,17 @@ async function resolveAdminEmail(): Promise<string> {
         .select("email")
         .eq("id", 1)
         .maybeSingle();
-      if (data?.email && String(data.email).trim().length > 0) {
-        return String(data.email).trim();
+      if (data?.email && isValidEmailAddress(String(data.email))) {
+        return sanitizeEmailHeader(String(data.email));
       }
     }
   } catch {
     // Fall back to default school email below
   }
 
-  return FALLBACK_SCHOOL_SETTINGS.email;
+  return isValidEmailAddress(FALLBACK_SCHOOL_SETTINGS.email)
+    ? FALLBACK_SCHOOL_SETTINGS.email
+    : "";
 }
 
 /**
@@ -92,7 +104,9 @@ export async function sendEnquiryAdminNotification(
       ? `https://wa.me/91${cleanDigits}`
       : `https://wa.me/${cleanDigits}`;
 
-  const subject = `[Admission Enquiry] ${payload.referenceNumber} — ${payload.studentName} (${payload.interestedClass})`;
+  const subject = sanitizeEmailHeader(
+    `[Admission Enquiry] ${payload.referenceNumber} — ${payload.studentName} (${payload.interestedClass})`
+  );
 
   const textBody = [
     "SIGMA PUBLIC SCHOOL, KHORDHA — NEW ADMISSION ENQUIRY",
@@ -264,13 +278,14 @@ export async function sendEnquiryAdminNotification(
   });
 }
 
-async function deliverEmail({
+export async function deliverEmail({
   to,
   replyTo,
   subject,
   text,
   html,
   webhookPayload,
+  messageId,
 }: {
   to: string;
   replyTo?: string;
@@ -278,13 +293,30 @@ async function deliverEmail({
   text: string;
   html: string;
   webhookPayload?: EnquiryNotificationPayload;
+  messageId?: string;
 }): Promise<{
   sent: boolean;
+  permanentFailure?: boolean;
   provider?: "smtp" | "resend" | "webhook";
   reason?: string;
 }> {
+  const safeTo = sanitizeEmailHeader(to);
+  if (!isValidEmailAddress(safeTo)) {
+    return {
+      sent: false,
+      permanentFailure: true,
+      reason: "Invalid recipient email address",
+    };
+  }
+  const safeSubject = sanitizeEmailHeader(subject);
+  const safeReplyTo =
+    replyTo && isValidEmailAddress(replyTo)
+      ? sanitizeEmailHeader(replyTo)
+      : undefined;
+
   const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
+  const smtpPass =
+    process.env.SMTP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim();
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
   const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
 
@@ -296,9 +328,11 @@ async function deliverEmail({
     try {
       const smtpHost = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
       const smtpPort = Number(process.env.SMTP_PORT || "465");
-      const smtpFrom =
-        process.env.SMTP_FROM_EMAIL?.trim() ||
-        `Sigma Public School <${smtpUser}>`;
+      const smtpFrom = sanitizeEmailHeader(
+        process.env.SMTP_FROM?.trim() ||
+          process.env.SMTP_FROM_EMAIL?.trim() ||
+          `Sigma Public School <${smtpUser}>`
+      );
 
       const transporter = nodemailer.createTransport({
         host: smtpHost,
@@ -315,24 +349,35 @@ async function deliverEmail({
 
       await transporter.sendMail({
         from: smtpFrom,
-        to,
-        ...(replyTo ? { replyTo } : {}),
-        subject,
+        to: safeTo,
+        ...(safeReplyTo ? { replyTo: safeReplyTo } : {}),
+        ...(messageId ? { messageId } : {}),
+        subject: safeSubject,
         text,
         html,
       });
 
       return { sent: true, provider: "smtp" };
     } catch (err) {
-      console.error("[enquiry-email] SMTP send failed:", err);
+      const msg = err instanceof Error ? err.message : "SMTP send failed";
+      const responseCode =
+        typeof err === "object" && err !== null && "responseCode" in err
+          ? Number((err as { responseCode?: number }).responseCode)
+          : 0;
+      const permanentFailure = responseCode >= 500 && responseCode < 600;
+      console.error("[enquiry-email] SMTP send failed:", responseCode || "ERR");
+      if (permanentFailure && !resendApiKey && !webhookUrl) {
+        return { sent: false, permanentFailure: true, reason: msg };
+      }
     }
   }
 
   if (resendApiKey) {
     try {
-      const fromAddress =
+      const fromAddress = sanitizeEmailHeader(
         process.env.RESEND_FROM_EMAIL?.trim() ||
-        "Sigma Public School <onboarding@resend.dev>";
+          "Sigma Public School <onboarding@resend.dev>"
+      );
 
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -342,9 +387,9 @@ async function deliverEmail({
         },
         body: JSON.stringify({
           from: fromAddress,
-          to: [to],
-          ...(replyTo ? { reply_to: replyTo } : {}),
-          subject,
+          to: [safeTo],
+          ...(safeReplyTo ? { reply_to: safeReplyTo } : {}),
+          subject: safeSubject,
           text,
           html,
         }),
@@ -355,8 +400,8 @@ async function deliverEmail({
         return { sent: true, provider: "resend" };
       }
       console.error("[enquiry-email] Resend returned status", res.status);
-    } catch (err) {
-      console.error("[enquiry-email] Resend request failed:", err);
+    } catch {
+      console.error("[enquiry-email] Resend request failed");
     }
   }
 
@@ -366,8 +411,8 @@ async function deliverEmail({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          to,
-          subject,
+          to: safeTo,
+          subject: safeSubject,
           text,
           enquiry: webhookPayload,
         }),
@@ -376,8 +421,8 @@ async function deliverEmail({
       if (res.ok) {
         return { sent: true, provider: "webhook" };
       }
-    } catch (err) {
-      console.error("[enquiry-email] Webhook request failed:", err);
+    } catch {
+      console.error("[enquiry-email] Webhook request failed");
     }
   }
 

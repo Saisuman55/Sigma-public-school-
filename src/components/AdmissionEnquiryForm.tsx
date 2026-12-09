@@ -45,6 +45,7 @@ export function AdmissionEnquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
+  const idempotencyKeyRef = useRef<string>("");
 
   const parentRef = useRef<HTMLInputElement>(null);
   const mobileRef = useRef<HTMLInputElement>(null);
@@ -171,6 +172,13 @@ export function AdmissionEnquiryForm() {
       return;
     }
 
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `enq-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -188,6 +196,7 @@ export function AdmissionEnquiryForm() {
           message: message.trim(),
           dpdp_consent: dpdpConsent,
           website_url: honeypot,
+          idempotency_key: idempotencyKeyRef.current,
           ...utmParams,
         }),
       });
@@ -212,6 +221,7 @@ export function AdmissionEnquiryForm() {
       }
 
       setReferenceNumber(data.reference_number);
+      idempotencyKeyRef.current = "";
     } catch {
       setServerError(
         "Network error while submitting your enquiry. Please try again."

@@ -63,10 +63,10 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
 
   return (
     <div className="space-y-8">
-      {/* Category Filter Tabs */}
+      {/* Category Filter Buttons */}
       <div
-        role="tablist"
-        aria-label="Gallery categories"
+        role="group"
+        aria-label="Filter gallery by category"
         className="flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#9E947E] bg-[#C9C0AE] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap"
       >
         {CATEGORIES.map((cat) => {
@@ -75,8 +75,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
             <button
               key={cat.value}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setSelectedCategory(cat.value)}
               className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
                 active

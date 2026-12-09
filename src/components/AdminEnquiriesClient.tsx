@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download, MessageCircle, Phone, Search } from "lucide-react";
+import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
 
@@ -15,14 +16,18 @@ const STATUS_OPTIONS: EnquiryStatus[] = [
 
 export function AdminEnquiriesClient({
   initialEnquiries,
+  initialTotalCount,
+  initialError,
 }: {
   initialEnquiries: AdmissionEnquiry[];
+  initialTotalCount?: number;
+  initialError?: string;
 }) {
   const [enquiries, setEnquiries] = useState<AdmissionEnquiry[]>(initialEnquiries);
   const [statusFilter, setStatusFilter] = useState<"ALL" | EnquiryStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState("");
+  const [feedback, setFeedback] = useState(initialError || "");
 
   const filtered = useMemo(() => {
     return enquiries.filter((item) => {
@@ -94,14 +99,9 @@ export function AdminEnquiriesClient({
       "UTM Campaign",
     ];
 
-    const escapeCell = (val: string) => {
-      const str = String(val ?? "");
-      const safe = /^[=+\-@]/.test(str) ? `'${str}` : str;
-      return `"${safe.replace(/"/g, '""')}"`;
-    };
-
-    const rows = filtered.map((e) =>
-      [
+    const csvBody = buildSafeCsv(
+      headers,
+      filtered.map((e) => [
         e.reference_number,
         e.created_at,
         e.parent_name,
@@ -115,12 +115,10 @@ export function AdminEnquiriesClient({
         e.follow_up_notes,
         e.utm_source,
         e.utm_campaign,
-      ]
-        .map(escapeCell)
-        .join(",")
+      ])
     );
 
-    const csv = `\uFEFF${[headers.join(","), ...rows].join("\n")}`;
+    const csv = `\uFEFF${csvBody}`;
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -136,6 +134,11 @@ export function AdminEnquiriesClient({
         <div>
           <h1 className="font-heading text-2xl font-bold text-[#102B52]">
             Admission Enquiries Inbox
+            {typeof initialTotalCount === "number" && (
+              <span className="ml-2 text-sm font-semibold text-[#1D4F91]">
+                ({initialTotalCount})
+              </span>
+            )}
           </h1>
           <p className="text-sm text-slate-600">
             Track parent enquiries, follow-up notes, and UTM sources.

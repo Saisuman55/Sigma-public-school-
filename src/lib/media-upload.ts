@@ -1,10 +1,7 @@
-import { createBrowserSupabaseClient } from "./supabase/client";
-
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
-  "image/svg+xml",
 ]);
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -15,7 +12,7 @@ export async function uploadSchoolMediaImage(
 ): Promise<{ url?: string; error?: string }> {
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     return {
-      error: "Invalid file type. Please upload a PNG, JPG, WebP, or SVG image.",
+      error: "Invalid file type. Please upload a PNG, JPG, or WebP image (SVG is not permitted).",
     };
   }
 
@@ -25,22 +22,23 @@ export async function uploadSchoolMediaImage(
     };
   }
 
-  const supabase = createBrowserSupabaseClient();
-  if (!supabase) {
-    return { error: "Supabase is not configured." };
+  const formData = new FormData();
+  formData.set("file", file);
+  formData.set("kind", "image");
+  formData.set("folder", folder);
+  formData.set("publishNow", "true");
+
+  try {
+    const res = await fetch("/api/admin/media", {
+      method: "POST",
+      body: formData,
+    });
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !data.url) {
+      return { error: data.error || "Upload failed." };
+    }
+    return { url: data.url };
+  } catch {
+    return { error: "Network error while uploading image." };
   }
-
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `${folder}/${folder}-${Date.now()}.${ext}`;
-
-  const { error } = await supabase.storage
-    .from("school-media")
-    .upload(path, file, { upsert: true, contentType: file.type });
-
-  if (error) {
-    return { error: `Upload failed: ${error.message}` };
-  }
-
-  const { data } = supabase.storage.from("school-media").getPublicUrl(path);
-  return { url: data.publicUrl };
 }
