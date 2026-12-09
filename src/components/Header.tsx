@@ -193,7 +193,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
         {/* Desktop Nav + Admissions CTA */}
         <div className="hidden items-center gap-1.5 lg:flex">
-          <nav aria-label="Main navigation" className="flex items-center gap-0.5">
+          <nav aria-label="Main navigation" className="flex items-center gap-1">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
               return (
@@ -202,10 +202,10 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-2.5 py-2 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                    "rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]",
                     active
-                      ? "border border-[#D9A441]/70 bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
-                      : "text-slate-100 hover:bg-white/10 hover:text-white"
+                      ? "border-[#D9A441] bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
+                      : "border-white/25 bg-white/[0.04] text-slate-100 hover:border-[#D9A441]/60 hover:bg-white/12 hover:text-white"
                   )}
                 >
                   {link.label}
