@@ -56,9 +56,11 @@ export default function AdminMfaPage() {
       }
 
       // Clean up any stale unverified TOTP factors from an interrupted onboarding
-      // so re-visiting or refreshing /admin/mfa can cleanly re-enroll with QR/secret.
+      // (`factorsData.totp` only includes verified factors; `all` includes unverified).
       const unverifiedTotp =
-        factorsData?.totp?.filter((f) => f.status !== "verified") ?? [];
+        factorsData?.all?.filter(
+          (f) => f.factor_type === "totp" && f.status !== "verified"
+        ) ?? [];
       for (const stale of unverifiedTotp) {
         await supabase.auth.mfa.unenroll({ factorId: stale.id });
       }
@@ -67,7 +69,7 @@ export default function AdminMfaPage() {
       const { data: enrolled, error: enrollErr } =
         await supabase.auth.mfa.enroll({
           factorType: "totp",
-          friendlyName: `Sigma CMS (${new Date().toISOString().slice(0, 10)})`,
+          friendlyName: `Sigma CMS (${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 6)})`,
         });
 
       if (!active) return;
