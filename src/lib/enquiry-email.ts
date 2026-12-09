@@ -489,7 +489,7 @@ export function buildEnquiryParentEmailContent(
     "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha",
     "Phone: +91 9439361634, 06755-221029",
     "Office Hours: 8:00 AM – 5:00 PM (Monday to Saturday)",
-    `CBSE Mandatory Public Disclosure: ${cleanSiteUrl}/mandatory-public-disclosure`,
+    `School Website: ${cleanSiteUrl}`,
   ].join("\n");
 
   const htmlBody = `<!doctype html>
@@ -581,8 +581,8 @@ export function buildEnquiryParentEmailContent(
                 </div>
 
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #B3AA96;">
-                  <a href="${escapeHtml(cleanSiteUrl)}/mandatory-public-disclosure" class="cta-btn" style="display: inline-block; background: #D9A441; color: #102B52; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
-                    CBSE Public Disclosure
+                  <a href="${escapeHtml(cleanSiteUrl)}" class="cta-btn" style="display: inline-block; background: #D9A441; color: #102B52; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
+                    Visit School Website
                   </a>
                   <a href="tel:+919439361634" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
                     Call School Office

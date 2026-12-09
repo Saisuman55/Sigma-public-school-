@@ -181,7 +181,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-[22px] font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl"
+              className="block truncate font-heading text-2xl font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl lg:text-[34px]"
             >
               {settings.school_name}
             </span>
@@ -192,8 +192,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
         </Link>
 
         {/* Desktop Nav + Admissions CTA */}
-        <div className="hidden items-center gap-6 lg:flex">
-          <nav aria-label="Main navigation" className="flex items-center gap-6">
+        <div className="hidden items-center gap-5 lg:flex">
+          <nav aria-label="Main navigation" className="flex items-center gap-5">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
               return (

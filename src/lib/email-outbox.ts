@@ -37,6 +37,58 @@ function computeNextRetryIso(attempts: number): string {
   return new Date(Date.now() + backoffSeconds * 1000).toISOString();
 }
 
+export interface OutboxJobPayload {
+  email_kind: "ADMIN_NOTIFICATION" | "PARENT_CONFIRMATION";
+  recipient_email: string;
+  subject: string;
+  text_body: string;
+  html_body: string;
+}
+
+export async function buildEnquiryOutboxJobPayloads(
+  payload: EnquiryNotificationPayload
+): Promise<OutboxJobPayload[]> {
+  const adminEmail = await resolveAdminEmail();
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://localhost:3000"
+  ).replace(/\/+$/, "");
+
+  const rows: OutboxJobPayload[] = [];
+
+  if (adminEmail && isValidEmailAddress(adminEmail)) {
+    const { subject, textBody, htmlBody } = buildEnquiryAdminEmailContent(
+      payload,
+      siteUrl
+    );
+
+    rows.push({
+      email_kind: "ADMIN_NOTIFICATION",
+      recipient_email: adminEmail,
+      subject,
+      text_body: textBody,
+      html_body: htmlBody,
+    });
+  }
+
+  if (payload.email && isValidEmailAddress(payload.email)) {
+    const parentEmail = sanitizeEmailHeader(payload.email);
+    const { subject, textBody, htmlBody } = buildEnquiryParentEmailContent(
+      payload,
+      siteUrl
+    );
+
+    rows.push({
+      email_kind: "PARENT_CONFIRMATION",
+      recipient_email: parentEmail,
+      subject,
+      text_body: textBody,
+      html_body: htmlBody,
+    });
+  }
+
+  return rows;
+}
+
 export async function enqueueEnquiryEmails(params: {
   enquiryId: string;
   payload: EnquiryNotificationPayload;
@@ -47,59 +99,16 @@ export async function enqueueEnquiryEmails(params: {
     return { queued: false, immediateSent: false };
   }
 
-  const adminEmail = await resolveAdminEmail();
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://localhost:3000"
-  ).replace(/\/+$/, "");
-
-  const rows: Array<{
-    enquiry_id: string;
-    email_kind: "ADMIN_NOTIFICATION" | "PARENT_CONFIRMATION";
-    recipient_email: string;
-    subject: string;
-    text_body: string;
-    html_body: string;
-    status: "PENDING";
-  }> = [];
-
-  if (adminEmail && isValidEmailAddress(adminEmail)) {
-    const { subject, textBody, htmlBody } = buildEnquiryAdminEmailContent(
-      params.payload,
-      siteUrl
-    );
-
-    rows.push({
-      enquiry_id: params.enquiryId,
-      email_kind: "ADMIN_NOTIFICATION",
-      recipient_email: adminEmail,
-      subject,
-      text_body: textBody,
-      html_body: htmlBody,
-      status: "PENDING",
-    });
-  }
-
-  if (params.payload.email && isValidEmailAddress(params.payload.email)) {
-    const parentEmail = sanitizeEmailHeader(params.payload.email);
-    const { subject, textBody, htmlBody } = buildEnquiryParentEmailContent(
-      params.payload,
-      siteUrl
-    );
-
-    rows.push({
-      enquiry_id: params.enquiryId,
-      email_kind: "PARENT_CONFIRMATION",
-      recipient_email: parentEmail,
-      subject,
-      text_body: textBody,
-      html_body: htmlBody,
-      status: "PENDING",
-    });
-  }
-
-  if (rows.length === 0) {
+  const jobPayloads = await buildEnquiryOutboxJobPayloads(params.payload);
+  if (jobPayloads.length === 0) {
     return { queued: false, immediateSent: false };
   }
+
+  const rows = jobPayloads.map((job) => ({
+    enquiry_id: params.enquiryId,
+    ...job,
+    status: "PENDING" as const,
+  }));
 
   const { error } = await supabaseAdmin
     .from("email_outbox")

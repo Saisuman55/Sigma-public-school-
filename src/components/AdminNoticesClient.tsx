@@ -38,6 +38,8 @@ export function AdminNoticesClient({
   const [gStagedPath, setGStagedPath] = useState("");
   const [gCaption, setGCaption] = useState("");
   const [galleryActionId, setGalleryActionId] = useState<string | null>(null);
+  const [noticeActionId, setNoticeActionId] = useState<string | null>(null);
+  const [confirmDeleteNoticeId, setConfirmDeleteNoticeId] = useState<string | null>(null);
 
   const createNotice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,27 +79,92 @@ export function AdminNoticesClient({
 
   const toggleNoticePublish = async (item: NoticeEvent) => {
     const supabase = createBrowserSupabaseClient();
-    if (!supabase) return;
-    const { error } = await supabase
-      .from("notices_events")
-      .update({ is_published: !item.is_published })
-      .eq("id", item.id);
-    if (!error) {
-      setNotices((prev) =>
-        prev.map((n) =>
-          n.id === item.id ? { ...n, is_published: !n.is_published } : n
-        )
-      );
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase client is unavailable.");
+      return;
     }
+
+    setNoticeActionId(item.id);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const nextPublished = !item.is_published;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data, error } = await supabase
+      .from("notices_events")
+      .update({
+        is_published: nextPublished,
+        published_by: nextPublished ? (user?.id ?? null) : null,
+        published_at: nextPublished ? new Date().toISOString() : null,
+      })
+      .eq("id", item.id)
+      .select("id")
+      .maybeSingle();
+
+    setNoticeActionId(null);
+
+    if (error || !data) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Failed to update notice status: ${error.message}`
+          : "Notice could not be updated (missing permissions or record not found)."
+      );
+      return;
+    }
+
+    setNotices((prev) =>
+      prev.map((n) =>
+        n.id === item.id ? { ...n, is_published: nextPublished } : n
+      )
+    );
+    setFeedbackError(false);
+    setFeedback(
+      nextPublished
+        ? `"${item.title}" published.`
+        : `"${item.title}" moved to draft.`
+    );
   };
 
-  const deleteNotice = async (id: string) => {
+  const deleteNotice = async (item: NoticeEvent) => {
     const supabase = createBrowserSupabaseClient();
-    if (!supabase) return;
-    const { error } = await supabase.from("notices_events").delete().eq("id", id);
-    if (!error) {
-      setNotices((prev) => prev.filter((n) => n.id !== id));
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase client is unavailable.");
+      return;
     }
+
+    setNoticeActionId(item.id);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { data, error } = await supabase
+      .from("notices_events")
+      .delete()
+      .eq("id", item.id)
+      .select("id")
+      .maybeSingle();
+
+    setNoticeActionId(null);
+    setConfirmDeleteNoticeId(null);
+
+    if (error || !data) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Failed to delete notice: ${error.message}`
+          : "Notice could not be deleted (missing permissions or record not found)."
+      );
+      return;
+    }
+
+    setNotices((prev) => prev.filter((n) => n.id !== item.id));
+    setFeedbackError(false);
+    setFeedback(`"${item.title}" deleted.`);
   };
 
   const handleGalleryImageUpload = async (file: File | undefined) => {
@@ -413,8 +480,9 @@ export function AdminNoticesClient({
                 <button
                   type="button"
                   onClick={() => toggleNoticePublish(item)}
-                  aria-label={item.is_published ? "Unpublish" : "Publish"}
-                  className="rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9]"
+                  disabled={noticeActionId === item.id}
+                  aria-label={item.is_published ? `Unpublish ${item.title}` : `Publish ${item.title}`}
+                  className="rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9] disabled:opacity-50"
                 >
                   {item.is_published ? (
                     <Eye className="h-4 w-4" />
@@ -422,14 +490,35 @@ export function AdminNoticesClient({
                     <EyeOff className="h-4 w-4" />
                   )}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => deleteNotice(item.id)}
-                  aria-label="Delete notice"
-                  className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                {confirmDeleteNoticeId === item.id ? (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => deleteNotice(item)}
+                      disabled={noticeActionId === item.id}
+                      className="rounded-lg bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                    >
+                      Confirm Delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteNoticeId(null)}
+                      className="rounded-lg border border-[#B3AA96] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteNoticeId(item.id)}
+                    disabled={noticeActionId === item.id}
+                    aria-label={`Delete ${item.title}`}
+                    className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             </div>
           ))}

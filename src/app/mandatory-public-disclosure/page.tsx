@@ -109,7 +109,7 @@ export default async function MandatoryPublicDisclosurePage() {
             A. General Information
           </h2>
           <p className="mt-1 text-xs font-medium text-[#2B384A]">
-            Recognition Note: State NOC Approved / COR No. 13266 (Education Dept., Odisha) • Managed by Sigma Education Academy, Khordha
+            Recognition Note: State NOC Approved / COR No. 13266 (Education Dept., Odisha) • Managed by Sigma Group of Association, Khordha
           </p>
           <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">

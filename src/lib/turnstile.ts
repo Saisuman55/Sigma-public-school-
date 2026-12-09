@@ -7,7 +7,12 @@ export async function verifyTurnstileToken(params: {
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
 
   if (!secret) {
-    if (process.env.NODE_ENV === "production" && process.env.REQUIRE_TURNSTILE === "true") {
+    const isVercelProduction = process.env.VERCEL_ENV === "production";
+    if (
+      isVercelProduction ||
+      (process.env.NODE_ENV === "production" &&
+        process.env.REQUIRE_TURNSTILE === "true")
+    ) {
       return {
         ok: false,
         error: "Bot verification service is not configured.",

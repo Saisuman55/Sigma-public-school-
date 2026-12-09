@@ -261,7 +261,40 @@ describe("/api/admin/media", () => {
     expect((await mediaDelete(reqTraversal)).status).toBe(400);
   });
 
-  it("deletes object and logs audit event on valid DELETE", async () => {
+  it("blocks generic DELETE on school-media/gallery/* and restricts public bucket DELETE to senior admins", async () => {
+    mockRequireAdminApi.mockResolvedValueOnce({
+      ok: true,
+      auth: {
+        userId: "editor-1",
+        role: "CONTENT_EDITOR",
+        supabase: { storage: { from: mockStorageFrom } },
+      },
+    });
+
+    const reqEditorPublic = new NextRequest(
+      "https://example.org/api/admin/media?bucket=public-disclosures&path=disclosures/doc.pdf",
+      { method: "DELETE" }
+    );
+    expect((await mediaDelete(reqEditorPublic)).status).toBe(403);
+
+    mockRequireAdminApi.mockResolvedValueOnce({
+      ok: true,
+      auth: {
+        userId: "admin-1",
+        role: "SCHOOL_ADMIN",
+        supabase: { storage: { from: mockStorageFrom } },
+      },
+    });
+
+    const reqAdminGallery = new NextRequest(
+      "https://example.org/api/admin/media?bucket=school-media&path=gallery/test.jpg",
+      { method: "DELETE" }
+    );
+    expect((await mediaDelete(reqAdminGallery)).status).toBe(403);
+    expect(mockStorageRemove).not.toHaveBeenCalled();
+  });
+
+  it("deletes non-gallery branding object and logs audit event on valid senior-admin DELETE", async () => {
     mockRequireAdminApi.mockResolvedValue({
       ok: true,
       auth: {
@@ -272,17 +305,17 @@ describe("/api/admin/media", () => {
     });
 
     const req = new NextRequest(
-      "https://example.org/api/admin/media?bucket=school-media&path=gallery/test.jpg",
+      "https://example.org/api/admin/media?bucket=school-media&path=branding/logo-old.jpg",
       { method: "DELETE" }
     );
     const res = await mediaDelete(req);
     expect(res.status).toBe(200);
     expect(mockStorageFrom).toHaveBeenCalledWith("school-media");
-    expect(mockStorageRemove).toHaveBeenCalledWith(["gallery/test.jpg"]);
+    expect(mockStorageRemove).toHaveBeenCalledWith(["branding/logo-old.jpg"]);
     expect(mockLogAdminAudit).toHaveBeenCalledWith(
       expect.objectContaining({
         action: "DELETE_MEDIA",
-        resourceId: "school-media/gallery/test.jpg",
+        resourceId: "school-media/branding/logo-old.jpg",
       })
     );
   });

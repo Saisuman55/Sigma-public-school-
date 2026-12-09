@@ -9,7 +9,6 @@ import {
   Compass,
   Droplets,
   ExternalLink,
-  FileCheck2,
   Flame,
   GraduationCap,
   HeartPulse,
@@ -71,7 +70,7 @@ const NEP_STAGES = [
 const WHY_CHOOSE_ITEMS = [
   {
     title: "Trusted Since 1994",
-    desc: "Over three decades of nurturing Khordha learners from Pre-Nursery to Class X under Sigma Education Academy (COR No. 13266).",
+    desc: "Over three decades of nurturing Khordha learners from Pre-Nursery to Class X under Sigma Group of Association (COR No. 13266).",
     icon: Award,
   },
   {
@@ -208,14 +207,10 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/mandatory-public-disclosure"
+                  href="/academics"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-[#16345E]/85 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
                 >
-                  <FileCheck2
-                    className="h-4 w-4 text-[#D9A441]"
-                    aria-hidden="true"
-                  />
-                  <span>Mandatory Public Disclosure</span>
+                  <span>Explore Academics</span>
                 </Link>
               </div>
             </div>
@@ -265,12 +260,6 @@ export default async function HomePage() {
                     className="font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
                   >
                     Curriculum &amp; Timings
-                  </Link>
-                  <Link
-                    href="/mandatory-public-disclosure"
-                    className="font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
-                  >
-                    CBSE Appendix-IX
                   </Link>
                   <Link
                     href="/admissions"
