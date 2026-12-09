@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ExternalLink,
-  FileCheck2,
   Menu,
   MessageCircle,
   Phone,
@@ -273,13 +272,6 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           )}
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
-            <Link
-              href="/mandatory-public-disclosure"
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"
-            >
-              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-              <span>Mandatory Public Disclosure</span>
-            </Link>
             <Link
               href="/admissions"
               className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1D4F91]"

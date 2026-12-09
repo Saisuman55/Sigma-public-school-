@@ -9,7 +9,6 @@ import {
   Compass,
   Droplets,
   ExternalLink,
-  FileCheck2,
   Flame,
   GraduationCap,
   HeartPulse,
@@ -207,14 +206,14 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/mandatory-public-disclosure"
+                  href="/academics"
                   className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-[#16345E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
                 >
-                  <FileCheck2
+                  <BookOpen
                     className="h-4 w-4 text-[#D9A441]"
                     aria-hidden="true"
                   />
-                  <span>Mandatory Public Disclosure</span>
+                  <span>Explore Academics</span>
                 </Link>
               </div>
             </div>
@@ -266,10 +265,10 @@ export default async function HomePage() {
                     Curriculum &amp; Timings
                   </Link>
                   <Link
-                    href="/mandatory-public-disclosure"
+                    href="/facilities"
                     className="font-semibold text-slate-200 transition-colors hover:text-white"
                   >
-                    CBSE Appendix-IX
+                    Campus &amp; Facilities
                   </Link>
                   <Link
                     href="/admissions"
@@ -638,30 +637,23 @@ export default async function HomePage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-heading text-xl font-bold text-[#1E2A3A] sm:text-2xl">
-                  Transparent Governance &amp; Parent Documents
+                  Parent Resources &amp; Campus Visits
                 </h2>
                 <p className="mt-1 text-sm text-[#2B384A]">
-                  Access CBSE Appendix-IX disclosures, fee structure, and
-                  academic schedules directly.
+                  Explore academic schedules, fee details, and schedule a campus
+                  visit directly.
                 </p>
               </div>
               <Link
-                href="/mandatory-public-disclosure"
+                href="/admissions"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91]"
               >
-                <FileCheck2 className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-                <span>Mandatory Public Disclosure</span>
+                <span>Admissions (Pre-Nursery – X)</span>
+                <ArrowRight className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Link
-                href="/mandatory-public-disclosure"
-                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
-              >
-                <span>CBSE Appendix-IX</span>
-                <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
-              </Link>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
 
               {hasSafeCalendarUrl ? (
                 <a
@@ -695,10 +687,10 @@ export default async function HomePage() {
                 </a>
               ) : (
                 <Link
-                  href="/mandatory-public-disclosure#section-c"
+                  href="/contact"
                   className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
-                  <span>Fee Structure (Section C)</span>
+                  <span>Contact School Office</span>
                   <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
                 </Link>
               )}
