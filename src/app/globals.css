@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-900: #2a2137;
-  --color-navy-800: #4a3a5f;
-  --color-blue-700: #c93418;
-  --color-gold-500: #f29a1f;
-  --color-gold-600: #d98212;
-  --color-surface: #EFE3C8;
-  --color-paper: #F5ECD7;
-  --color-tint: #E2EEF9;
-  --color-slate-band: #CFE2F3;
-  --color-stone-border: #CBBFA4;
+  --color-navy-900: #102B52;
+  --color-navy-800: #16345E;
+  --color-blue-700: #1D4F91;
+  --color-gold-500: #D9A441;
+  --color-gold-600: #B8862D;
+  --color-surface: #D5CDBE;
+  --color-paper: #E4DDD0;
+  --color-tint: #D4CCB9;
+  --color-slate-band: #C9D3E0;
+  --color-stone-border: #B3AA96;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,14 +24,14 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 9rem;
-    color: #1e2130;
-    background-color: #EFE3C8;
+    color: #1E2A3A;
+    background-color: #D5CDBE;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background-color: #2a2137;
-    color: #F5ECD7;
+    background-color: #102B52;
+    color: #E4DDD0;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -42,9 +42,9 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #EFE3C8;
-    color: #5e606b;
-    caret-color: #2a2137;
+    background-color: #D5CDBE;
+    color: #2B384A;
+    caret-color: #102B52;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -62,7 +62,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #c93418;
+    outline: 2px solid #1D4F91;
     outline-offset: 2px;
   }
 
@@ -317,7 +317,7 @@ dialog::backdrop {
 
   html,
   body {
-    background: #F5ECD7 !important;
+    background: #FFFFFF !important;
     color: #000000 !important;
     font-size: 11pt !important;
   }
@@ -331,7 +331,7 @@ dialog::backdrop {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none !important;
-    background: #F5ECD7 !important;
+    background: #FFFFFF !important;
     border-color: #CBD5E1 !important;
   }
 

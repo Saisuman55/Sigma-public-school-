@@ -91,31 +91,31 @@ export function AcademicsTabs() {
         return (
           <TabsContent key={stage.id} value={stage.id}>
             <Card className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CBBFA4] pb-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#B3AA96] pb-5">
                 <div>
                   <Badge variant="gold">{stage.classes}</Badge>
-                  <h2 className="mt-2 font-heading text-2xl font-bold text-[#2a2137]">
+                  <h2 className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
                     {stage.name}
                   </h2>
                 </div>
-                <div className="inline-flex size-12 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
+                <div className="inline-flex size-12 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
               </div>
 
-              <p className="mt-4 max-w-prose text-sm leading-relaxed text-[#5e606b] sm:text-base">
+              <p className="mt-4 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
                 {stage.focus}
               </p>
 
               <div className="mt-6">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#5e606b]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2B384A]">
                   Core Subjects &amp; Learning Areas
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {stage.subjects.map((sub) => (
                     <li
                       key={sub}
-                      className="rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] px-3.5 py-1.5 text-xs font-semibold text-[#2a2137]"
+                      className="rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-3.5 py-1.5 text-xs font-semibold text-[#102B52]"
                     >
                       {sub}
                     </li>

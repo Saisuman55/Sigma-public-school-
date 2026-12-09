@@ -15,7 +15,7 @@ export default async function GalleryPage() {
   const items = await getPublishedGallery();
 
   return (
-    <div className="bg-[#EFE3C8]">
+    <div className="bg-[#D5CDBE]">
       <PageBanner
         title="Campus Gallery"
         breadcrumb="Gallery"

@@ -20,7 +20,7 @@ function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string 
         href={url.trim()}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#2a2137] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
+        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
       >
         <span>{label}</span>
         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -29,7 +29,7 @@ function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string 
   }
 
   return (
-    <span className="inline-flex items-center rounded-md bg-[#E2EEF9] px-2.5 py-1 text-xs font-medium text-[#5e606b]">
+    <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">
       Pending Upload
     </span>
   );
@@ -66,7 +66,7 @@ export default async function MandatoryPublicDisclosurePage() {
   ];
 
   return (
-    <div className="bg-[#EFE3C8]">
+    <div className="bg-[#D5CDBE]">
       <PageBanner
         title="Mandatory Public Disclosure (CBSE Appendix-IX)"
         breadcrumb="Mandatory Public Disclosure"
@@ -75,7 +75,7 @@ export default async function MandatoryPublicDisclosurePage() {
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <PrintDisclosureButton />
           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300">
-            <Clock className="h-3.5 w-3.5 text-[#f29a1f]" aria-hidden="true" />
+            <Clock className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
             <span>Last Updated: {lastUpdated}</span>
           </p>
         </div>
@@ -84,14 +84,14 @@ export default async function MandatoryPublicDisclosurePage() {
       {/* Sticky Jump Navigation */}
       <nav
         aria-label="Disclosure sections"
-        className="no-print sticky top-[var(--site-header-height,156px)] z-30 border-b border-[#CBBFA4] bg-[#CFE2F3]/95 backdrop-blur-sm lg:top-[var(--site-header-height,131px)]"
+        className="no-print sticky top-[var(--site-header-height,156px)] z-30 border-b border-[#B3AA96] bg-[#C9D3E0]/95 backdrop-blur-sm lg:top-[var(--site-header-height,131px)]"
       >
         <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
           {jumpLinks.map((link) => (
             <a
               key={link.id}
               href={`#${link.id}`}
-              className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 border-[#c7c9d3] bg-[#F5ECD7] px-4 py-1.5 text-xs font-bold text-[#2a2137] shadow-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#2a2137] hover:bg-[#2a2137] hover:text-white hover:shadow-sm active:scale-[0.98]"
+              className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl border-2 border-[#9E947E] bg-[#E4DDD0] px-4 py-1.5 text-xs font-bold text-[#102B52] shadow-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#102B52] hover:bg-[#102B52] hover:text-white hover:shadow-sm active:scale-[0.98]"
             >
               {link.label}
             </a>
@@ -103,30 +103,30 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION A */}
         <section
           id="section-a"
-          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
-          <h2 className="font-heading text-xl font-bold text-[#1e2130]">
+          <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             A. General Information
           </h2>
-          <p className="mt-1 text-xs font-medium text-[#5e606b]">
+          <p className="mt-1 text-xs font-medium text-[#2B384A]">
             Recognition Note: State NOC Approved / COR No. 13266 (Education Dept., Odisha) • Managed by Sigma Education Academy, Khordha
           </p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/3 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 <tr>
                   <td className="px-4 py-3 font-medium">1</td>
                   <td className="px-4 py-3 font-medium text-slate-700">
                     Name of the School
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[#2a2137]">
+                  <td className="px-4 py-3 font-semibold text-[#102B52]">
                     {settings.school_name}
                   </td>
                 </tr>
@@ -181,7 +181,7 @@ export default async function MandatoryPublicDisclosurePage() {
                   <td className="px-4 py-3 font-medium text-slate-700">
                     Classes Offered
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[#2a2137]">
+                  <td className="px-4 py-3 font-semibold text-[#102B52]">
                     Pre-Nursery to Class X
                   </td>
                 </tr>
@@ -193,19 +193,19 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION B */}
         <section
           id="section-b"
-          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
-          <h2 className="font-heading text-xl font-bold text-[#1e2130]">
+          <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             B. Documents and Information (Self-Attested PDFs)
           </h2>
-          <p className="mt-1 text-xs text-[#5e606b]">
+          <p className="mt-1 text-xs text-[#2B384A]">
             All uploaded documents are self-attested by School Management &amp;
             Principal and hosted directly on secure school storage.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="px-4 py-3">Document Name</th>
                   <th className="w-48 px-4 py-3">Issuing Authority</th>
@@ -213,7 +213,7 @@ export default async function MandatoryPublicDisclosurePage() {
                   <th className="w-40 px-4 py-3">Document Link</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 {disclosure.section_b_documents.map((doc, idx) => (
                   <tr key={doc.key || idx}>
                     <td className="px-4 py-3 font-medium">{idx + 1}</td>
@@ -224,7 +224,7 @@ export default async function MandatoryPublicDisclosurePage() {
                     <td className="px-4 py-3 text-slate-600">{doc.validity}</td>
                     <td className="px-4 py-3">
                       {doc.status === "NOT_APPLICABLE" ? (
-                        <span className="inline-flex items-center rounded-md bg-[#E2EEF9] px-2.5 py-1 text-xs font-medium text-[#5e606b]">
+                        <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">
                           Not Applicable
                         </span>
                       ) : (
@@ -241,21 +241,21 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION C */}
         <section
           id="section-c"
-          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
-          <h2 className="font-heading text-xl font-bold text-[#1e2130]">
+          <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             C. Result and Academics (Up to Class X)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="px-4 py-3">Documents / Information</th>
                   <th className="w-44 px-4 py-3">Document Link</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 <tr>
                   <td className="px-4 py-3 font-medium">1</td>
                   <td className="px-4 py-3 text-slate-700">
@@ -317,13 +317,13 @@ export default async function MandatoryPublicDisclosurePage() {
             </table>
           </div>
 
-          <h3 className="mt-8 font-heading text-base font-bold text-[#1e2130]">
+          <h3 className="mt-8 font-heading text-base font-bold text-[#1E2A3A]">
             Result Class: X (Last 3 Years)
           </h3>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-3 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[600px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="px-4 py-3">Year</th>
                   <th className="px-4 py-3">No. of Registered Students</th>
@@ -332,12 +332,12 @@ export default async function MandatoryPublicDisclosurePage() {
                   <th className="px-4 py-3">Remarks</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 {disclosure.class_x_results.length > 0 ? (
                   disclosure.class_x_results.map((row, idx) => (
                     <tr key={`${row.year}-${idx}`}>
                       <td className="px-4 py-3 font-medium">{idx + 1}</td>
-                      <td className="px-4 py-3 font-semibold text-[#2a2137]">
+                      <td className="px-4 py-3 font-semibold text-[#102B52]">
                         {row.year}
                       </td>
                       <td className="px-4 py-3">{row.registered}</td>
@@ -352,12 +352,12 @@ export default async function MandatoryPublicDisclosurePage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-4 py-6 text-center text-sm text-[#5e606b]"
+                      className="px-4 py-6 text-center text-sm text-[#2B384A]"
                     >
-                      <p className="font-semibold text-[#2a2137]">
+                      <p className="font-semibold text-[#102B52]">
                         Verified School Record: 2022 &amp; 2023 Class X 100% Pass Result
                       </p>
-                      <p className="mt-1 text-xs text-[#5e606b]">
+                      <p className="mt-1 text-xs text-[#2B384A]">
                         Year-wise registered and passed student counts to be
                         updated by School Office.
                       </p>
@@ -372,21 +372,21 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION D */}
         <section
           id="section-d"
-          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
-          <h2 className="font-heading text-xl font-bold text-[#1e2130]">
+          <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             D. Staff (Teaching — Pre-Nursery to Class X)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/2 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 <tr>
                   <td className="px-4 py-3 font-medium">1</td>
                   <td className="px-4 py-3 text-slate-700">Principal</td>
@@ -474,21 +474,21 @@ export default async function MandatoryPublicDisclosurePage() {
         {/* SECTION E */}
         <section
           id="section-e"
-          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
+          className="scroll-mt-[calc(var(--site-header-height,156px)+4.5rem)] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6 lg:scroll-mt-[calc(var(--site-header-height,131px)+4.5rem)]"
         >
-          <h2 className="font-heading text-xl font-bold text-[#1e2130]">
+          <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             E. School Infrastructure
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#CBBFA4]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-[#CBBFA4] bg-[#CFE2F3] text-xs font-semibold text-[#2a2137]">
+                <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
                   <th className="w-16 px-4 py-3">Sl. No.</th>
                   <th className="w-1/2 px-4 py-3">Information</th>
                   <th className="px-4 py-3">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CBBFA4] [&>tr:nth-child(even)]:bg-[#E2EEF9]/65">
+              <tbody className="divide-y divide-[#B3AA96] [&>tr:nth-child(even)]:bg-[#D4CCB9]/65">
                 <tr>
                   <td className="px-4 py-3 font-medium">1</td>
                   <td className="px-4 py-3 text-slate-700">
@@ -560,7 +560,7 @@ export default async function MandatoryPublicDisclosurePage() {
                         href={disclosure.inspection_youtube_url.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#2a2137] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#c93418]"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
                       >
                         <PlayCircle
                           className="h-3.5 w-3.5"
@@ -570,7 +570,7 @@ export default async function MandatoryPublicDisclosurePage() {
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     ) : (
-                      <span className="inline-flex items-center rounded-md bg-[#E2EEF9] px-2.5 py-1 text-xs font-medium text-[#5e606b]">
+                      <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">
                         Pending Upload
                       </span>
                     )}

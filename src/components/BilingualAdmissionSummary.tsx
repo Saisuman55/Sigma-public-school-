@@ -84,16 +84,16 @@ export function BilingualAdmissionSummary() {
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex flex-col gap-4 border-b border-[#CBBFA4] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#B3AA96] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
+          <div className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
             <Languages className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-heading text-lg font-bold text-[#2a2137] sm:text-xl">
+            <h2 className="font-heading text-lg font-bold text-[#102B52] sm:text-xl">
               {t.heading}
             </h2>
-            <p className="mt-0.5 text-xs text-[#5e606b] sm:text-sm">
+            <p className="mt-0.5 text-xs text-[#2B384A] sm:text-sm">
               {t.subtitle}
             </p>
           </div>
@@ -102,7 +102,7 @@ export function BilingualAdmissionSummary() {
         <div
           role="tablist"
           aria-label="Admission summary language"
-          className="inline-flex w-full shrink-0 gap-1.5 rounded-xl border-2 border-[#c7c9d3] bg-[#C4D9EC] p-1.5 shadow-inner sm:w-auto"
+          className="inline-flex w-full shrink-0 gap-1.5 rounded-xl border-2 border-[#9E947E] bg-[#C9C0AE] p-1.5 shadow-inner sm:w-auto"
         >
           <button
             type="button"
@@ -111,8 +111,8 @@ export function BilingualAdmissionSummary() {
             onClick={() => setLang("en")}
             className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "en"
-                ? "border-2 border-[#f29a1f] bg-[#2a2137] text-white shadow-sm"
-                : "border border-[#c7c9d3] bg-[#F5ECD7] text-[#2a2137] hover:bg-[#E2EEF9]"
+                ? "border-2 border-[#D9A441] bg-[#102B52] text-white shadow-sm"
+                : "border border-[#9E947E] bg-[#E4DDD0] text-[#102B52] hover:bg-[#D4CCB9]"
             }`}
           >
             English
@@ -124,8 +124,8 @@ export function BilingualAdmissionSummary() {
             onClick={() => setLang("or")}
             className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "or"
-                ? "border-2 border-[#f29a1f] bg-[#2a2137] text-white shadow-sm"
-                : "border border-[#c7c9d3] bg-[#F5ECD7] text-[#2a2137] hover:bg-[#E2EEF9]"
+                ? "border-2 border-[#D9A441] bg-[#102B52] text-white shadow-sm"
+                : "border border-[#9E947E] bg-[#E4DDD0] text-[#102B52] hover:bg-[#D4CCB9]"
             }`}
           >
             ଓଡ଼ିଆ (Odia)
@@ -135,19 +135,19 @@ export function BilingualAdmissionSummary() {
 
       <div className="mt-5 grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-7">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#2a2137]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#102B52]">
             {t.highlightsTitle}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {t.highlights.map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] p-3.5"
+                className="rounded-xl border border-[#B3AA96] bg-[#D4CCB9] p-3.5"
               >
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#c93418]">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#1D4F91]">
                   {item.label}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[#1e2130]">
+                <p className="mt-1 text-sm font-semibold text-[#1E2A3A]">
                   {item.value}
                 </p>
               </div>
@@ -156,14 +156,14 @@ export function BilingualAdmissionSummary() {
         </div>
 
         <div className="space-y-3 lg:col-span-5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#2a2137]">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#102B52]">
             {t.docsTitle}
           </h3>
-          <ul className="space-y-2.5 rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] p-4 text-sm text-[#1e2130]">
+          <ul className="space-y-2.5 rounded-xl border border-[#B3AA96] bg-[#D4CCB9] p-4 text-sm text-[#1E2A3A]">
             {t.docs.map((doc) => (
               <li key={doc} className="flex items-start gap-2">
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#c93418]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]"
                   aria-hidden="true"
                 />
                 <span>{doc}</span>
@@ -173,7 +173,7 @@ export function BilingualAdmissionSummary() {
         </div>
       </div>
 
-      <p className="mt-4 rounded-xl border border-[#CBBFA4] bg-[#CFE2F3] px-4 py-2.5 text-xs font-medium text-[#2a2137]">
+      <p className="mt-4 rounded-xl border border-[#B3AA96] bg-[#C9D3E0] px-4 py-2.5 text-xs font-medium text-[#102B52]">
         {t.note}
       </p>
     </Card>

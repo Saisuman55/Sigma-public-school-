@@ -8,7 +8,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7]",
+        "rounded-2xl border border-[#B3AA96] bg-[#E4DDD0]",
         className
       )}
       {...props}
@@ -32,7 +32,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "font-heading text-lg font-bold tracking-tight text-[#2a2137]",
+        "font-heading text-lg font-bold tracking-tight text-[#102B52]",
         className
       )}
       {...props}

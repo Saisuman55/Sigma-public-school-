@@ -134,7 +134,7 @@ export function AdminEnquiriesClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-[#2a2137]">
+          <h1 className="font-heading text-2xl font-bold text-[#102B52]">
             Admission Enquiries Inbox
           </h1>
           <p className="text-sm text-slate-600">
@@ -144,7 +144,7 @@ export function AdminEnquiriesClient({
         <button
           type="button"
           onClick={exportCsv}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#2a2137] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#c93418] sm:w-auto cursor-pointer"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1D4F91] sm:w-auto cursor-pointer"
         >
           <Download className="h-4 w-4" />
           <span>Export CSV ({filtered.length})</span>
@@ -152,8 +152,8 @@ export function AdminEnquiriesClient({
       </div>
 
       {/* UTM Source Breakdown */}
-      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#5e606b]">
+      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#2B384A]">
           Enquiry Source Breakdown
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -161,13 +161,13 @@ export function AdminEnquiriesClient({
             utmBreakdown.map(([source, count]) => (
               <span
                 key={source}
-                className="rounded-lg border border-[#CBBFA4] bg-[#E2EEF9] px-3 py-1 text-xs font-medium text-[#2a2137]"
+                className="rounded-lg border border-[#DDD7CA] bg-[#D4CCB9] px-3 py-1 text-xs font-medium text-[#102B52]"
               >
                 {source}: <strong>{count}</strong>
               </span>
             ))
           ) : (
-            <span className="text-xs text-[#5e606b]">No enquiries yet.</span>
+            <span className="text-xs text-[#2B384A]">No enquiries yet.</span>
           )}
         </div>
       </div>
@@ -182,7 +182,7 @@ export function AdminEnquiriesClient({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search parent, student, mobile, or reference..."
             aria-label="Search enquiries"
-            className="w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] pl-9 pr-3 text-sm"
+            className="w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] pl-9 pr-3 text-sm"
           />
         </div>
 
@@ -192,7 +192,7 @@ export function AdminEnquiriesClient({
           onChange={(e) =>
             setStatusFilter(e.target.value as "ALL" | EnquiryStatus)
           }
-          className="min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 text-sm font-medium text-[#2a2137]"
+          className="min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 text-sm font-medium text-[#102B52]"
         >
           <option value="ALL">All Statuses</option>
           {STATUS_OPTIONS.map((st) => (
@@ -204,7 +204,7 @@ export function AdminEnquiriesClient({
       </div>
 
       {feedback && (
-        <p className="text-xs font-semibold text-[#c93418]" role="status">
+        <p className="text-xs font-semibold text-[#1D4F91]" role="status">
           {feedback}
         </p>
       )}
@@ -215,24 +215,24 @@ export function AdminEnquiriesClient({
           filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 shadow-xs space-y-4"
+              className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-5 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <span className="font-mono text-xs font-bold text-[#c93418]">
+                  <span className="font-mono text-xs font-bold text-[#1D4F91]">
                     {item.reference_number}
                   </span>
-                  <h2 className="mt-1 font-heading text-base font-bold text-[#2a2137]">
+                  <h2 className="mt-1 font-heading text-base font-bold text-[#102B52]">
                     {item.student_name} — {item.interested_class}
                   </h2>
-                  <p className="text-xs text-[#5e606b]">
+                  <p className="text-xs text-[#2B384A]">
                     Parent: <strong>{item.parent_name}</strong>
                     {item.email ? ` • ${item.email}` : ""}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <a
                       href={`tel:${item.mobile.replace(/\D/g, "").length === 10 ? `+91${item.mobile.replace(/\D/g, "")}` : item.mobile}`}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#c7c9d3] bg-[#E2EEF9] px-3 py-1.5 text-xs font-bold text-[#2a2137] hover:bg-[#CFE2F3]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#9E947E] bg-[#D4CCB9] px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{item.mobile}</span>
@@ -259,7 +259,7 @@ export function AdminEnquiriesClient({
                         status: e.target.value as EnquiryStatus,
                       })
                     }
-                    className="min-h-[44px] w-full rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-base font-bold text-[#2a2137] sm:w-auto sm:text-xs"
+                    className="min-h-[44px] w-full rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base font-bold text-[#102B52] sm:w-auto sm:text-xs"
                   >
                     {STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
@@ -277,7 +277,7 @@ export function AdminEnquiriesClient({
                   {item.utm_source ? ` • Source: ${item.utm_source}` : ""}
                 </p>
                 {item.message && (
-                  <p className="rounded-lg bg-[#E2EEF9] p-2.5 text-[#5e606b]">
+                  <p className="rounded-lg bg-[#D4CCB9] p-2.5 text-[#2B384A]">
                     &ldquo;{item.message}&rdquo;
                   </p>
                 )}
@@ -310,7 +310,7 @@ export function AdminEnquiriesClient({
             </div>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-[#c7c9d3] bg-[#F5ECD7] p-10 text-center text-sm text-[#5e606b]">
+          <div className="rounded-xl border border-dashed border-[#9E947E] bg-[#E4DDD0] p-10 text-center text-sm text-[#2B384A]">
             No admission enquiries match your current filter.
           </div>
         )}

@@ -14,7 +14,7 @@ export function Accordion({
   return (
     <div
       className={cn(
-        "divide-y divide-[#CBBFA4] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7]",
+        "divide-y divide-[#B3AA96] rounded-2xl border border-[#B3AA96] bg-[#E4DDD0]",
         className
       )}
     >
@@ -40,15 +40,15 @@ export function AccordionItem({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-[#2a2137] transition-colors duration-150 hover:text-[#c93418] sm:text-base cursor-pointer"
+        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-[#102B52] transition-colors duration-150 hover:text-[#1D4F91] sm:text-base cursor-pointer"
       >
         <span>{title}</span>
         <span
           className={cn(
             "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
             open
-              ? "border-[#f29a1f] bg-[#2a2137] text-[#f8c677] shadow-xs"
-              : "border-[#c7c9d3] bg-[#E2EEF9] text-[#2a2137]"
+              ? "border-[#D9A441] bg-[#102B52] text-[#F6D58E] shadow-xs"
+              : "border-[#9E947E] bg-[#D4CCB9] text-[#102B52]"
           )}
           aria-hidden="true"
         >
@@ -67,7 +67,7 @@ export function AccordionItem({
         )}
       >
         <div className="overflow-hidden">
-          <div className="pb-4 pt-1 text-sm leading-relaxed text-[#5e606b]">
+          <div className="pb-4 pt-1 text-sm leading-relaxed text-[#2B384A]">
             {children}
           </div>
         </div>
