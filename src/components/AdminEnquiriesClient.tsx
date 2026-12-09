@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Download, MessageCircle, Phone, Search } from "lucide-react";
+import { Download, MessageCircle, Phone, Search, Trash2 } from "lucide-react";
 import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
@@ -27,6 +27,7 @@ export function AdminEnquiriesClient({
   const [statusFilter, setStatusFilter] = useState<"ALL" | EnquiryStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(initialError || "");
 
   const filtered = useMemo(() => {
@@ -80,6 +81,38 @@ export function AdminEnquiriesClient({
       prev.map((row) => (row.id === id ? { ...row, ...updates } : row))
     );
     setFeedback("Enquiry updated.");
+  };
+
+  const deleteEnquiry = async (item: AdmissionEnquiry) => {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedback("Supabase not configured.");
+      return;
+    }
+    setSavingId(item.id);
+    setFeedback("");
+
+    const { data, error } = await supabase
+      .from("admission_enquiries")
+      .delete()
+      .eq("id", item.id)
+      .select("id")
+      .maybeSingle();
+
+    setSavingId(null);
+    setConfirmDeleteId(null);
+
+    if (error || !data) {
+      setFeedback(
+        error
+          ? `Error deleting enquiry: ${error.message}`
+          : "Enquiry could not be deleted (missing permissions or already removed)."
+      );
+      return;
+    }
+
+    setEnquiries((prev) => prev.filter((row) => row.id !== item.id));
+    setFeedback(`Deleted enquiry ${item.reference_number}.`);
   };
 
   const exportCsv = () => {
@@ -308,6 +341,35 @@ export function AdminEnquiriesClient({
                     placeholder="Add call/visit notes (auto-saves on blur)..."
                     className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
                   />
+                  {confirmDeleteId === item.id ? (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={savingId === item.id}
+                        onClick={() => deleteEnquiry(item)}
+                        className="rounded-lg bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                      >
+                        Confirm Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="rounded-lg border border-[#9E947E] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={savingId === item.id}
+                      onClick={() => setConfirmDeleteId(item.id)}
+                      aria-label={`Delete enquiry ${item.reference_number}`}
+                      className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

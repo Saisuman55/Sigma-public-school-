@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type {
@@ -40,12 +40,66 @@ export function AdminNoticesClient({
   const [galleryActionId, setGalleryActionId] = useState<string | null>(null);
   const [noticeActionId, setNoticeActionId] = useState<string | null>(null);
   const [confirmDeleteNoticeId, setConfirmDeleteNoticeId] = useState<string | null>(null);
+  const [editingNoticeId, setEditingNoticeId] = useState<string | null>(null);
+
+  const startEditNotice = (item: NoticeEvent) => {
+    setEditingNoticeId(item.id);
+    setNTitle(item.title);
+    setNSummary(item.summary);
+    setNType(item.type);
+    setNUrgent(item.is_urgent);
+    setNDate(item.event_date ? item.event_date.slice(0, 10) : "");
+    setNPdf(item.pdf_url || "");
+    setFeedback("");
+    setFeedbackError(false);
+  };
+
+  const cancelEditNotice = () => {
+    setEditingNoticeId(null);
+    setNTitle("");
+    setNSummary("");
+    setNType("NOTICE");
+    setNUrgent(false);
+    setNDate("");
+    setNPdf("");
+  };
 
   const createNotice = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
+      setFeedbackError(true);
       setFeedback("Supabase is not configured.");
+      return;
+    }
+
+    if (editingNoticeId) {
+      const { data, error } = await supabase
+        .from("notices_events")
+        .update({
+          title: nTitle.trim(),
+          summary: nSummary.trim(),
+          type: nType,
+          is_urgent: nUrgent,
+          event_date: nDate || null,
+          pdf_url: nPdf.trim(),
+        })
+        .eq("id", editingNoticeId)
+        .select()
+        .maybeSingle();
+
+      if (error || !data) {
+        setFeedbackError(true);
+        setFeedback(error ? `Error updating notice: ${error.message}` : "Notice could not be updated.");
+        return;
+      }
+
+      setNotices((prev) =>
+        prev.map((n) => (n.id === editingNoticeId ? (data as NoticeEvent) : n))
+      );
+      cancelEditNotice();
+      setFeedbackError(false);
+      setFeedback("Notice/Event updated.");
       return;
     }
 
@@ -361,7 +415,7 @@ export function AdminNoticesClient({
           className="lg:col-span-5 rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-4 h-fit"
         >
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
-            Add Notice / Event
+            {editingNoticeId ? "Edit Notice / Event" : "Add Notice / Event"}
           </h2>
           <div>
             <label htmlFor="n-title" className="block text-xs font-bold text-[#4A586E]">
@@ -441,13 +495,24 @@ export function AdminNoticesClient({
               Mark as Urgent / Important
             </label>
           </div>
-          <button
-            type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Publish Item</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>{editingNoticeId ? "Save Changes" : "Save Notice Draft"}</span>
+            </button>
+            {editingNoticeId && (
+              <button
+                type="button"
+                onClick={cancelEditNotice}
+                className="rounded-xl border border-[#9E947E] px-4 py-2.5 text-sm font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
 
         <div className="lg:col-span-7 space-y-3">
@@ -477,6 +542,15 @@ export function AdminNoticesClient({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => startEditNotice(item)}
+                  disabled={noticeActionId === item.id}
+                  aria-label={`Edit ${item.title}`}
+                  className="rounded-lg border border-[#B3AA96] p-2 text-[#102B52] hover:bg-[#D4CCB9] disabled:opacity-50"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleNoticePublish(item)}
