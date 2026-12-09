@@ -1,28 +1,32 @@
-# Second-Stage Testing & Security Verification Report
+# Final Staging Release Gate & Testing Report
 
 **Date:** 2026-12-09  
-**Runner:** Vitest 3.2.7 + `@axe-core/playwright` + Playwright + Next.js 15.5.29
+**Release Decision:** **READY FOR STAGING ONLY** (Hold Production until staging DB, Redis, Turnstile, SMTP, and MFA checks are executed against an isolated staging environment).
 
 ---
 
-## 1. Task 1 — PostCSS Dependency Investigation (`npm ls postcss`, `npm audit --omit=dev`)
-- **Finding (`IMPLEMENTED` / `PENDING` Next.js 16 upgrade)**: `@tailwindcss/postcss@4.3.5` and `vite@7.3.8` already resolve to patched `postcss@8.5.34`, while `next@15.5.29` physically bundles `postcss@8.4.31` inside `node_modules/next/node_modules/postcss`.
-- **Override Test**: Adding `"overrides": { "next": { "postcss": "^8.5.34" } }` triggers `npm error code ELSPROBLEMS` (`invalid: postcss@8.4.31`) because npm cannot cleanly override a tarball-bundled dependency. The override was reverted to keep the lockfile valid.
-- **Recommendation**: Schedule a dedicated Next.js 16 (`next@16.5.1`) upgrade in a separate branch to clear `postcss <=8.5.22`. Note that Next.js uses its bundled PostCSS only at build time on static project CSS.
+## 1. PostCSS & Next.js Dependency Assessment
+- **Next.js 15 Branch (`feat/security-hardening-next15`)**: `next@15.5.29` bundles `postcss@8.4.31` inside its tarball (`node_modules/next/node_modules/postcss`), while `@tailwindcss/postcss@4.3.5` and `vite@7.3.8` use `postcss@8.5.34`.
+- **Advisories (`postcss <=8.5.22`)**: `GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`. **Reachability**: Low in this app—Next.js executes its internal PostCSS only at build time on static trusted project CSS (`src/app/globals.css`), never on untrusted user CSS at runtime.
+- **Next.js 16.5.1 Migration Branch (`chore/nextjs-16-migration`, commit `3b05e25`)**:
+  - `npm ls next postcss`: `next@16.5.1` → `postcss@8.5.23`; `npm audit --omit=dev` → **0 vulnerabilities**.
+  - `tsc --noEmit`, `vitest run` (21/21), and `next build --turbopack` **passed**.
+  - `eslint` (`eslint-config-next@16.5.1` flat config) flagged 5 React Compiler rules (`react-hooks/purity` in `AdminDisclosureClient.tsx`; `react-hooks/set-state-in-effect` in `AdminShell.tsx`, `AdmissionEnquiryForm.tsx`, `Header.tsx`, `Reveal.tsx`) and `middleware.ts` → `proxy.ts` deprecation warning.
 
-## 2. Automated Unit & Security Tests (`npm test` — 6 files, 21/21 passed)
-- `src/__tests__/enquiry-validation.test.ts` (**6/6 passed**): Zod schema, Class XI/XII rejection, invalid mobile rejection, DPDP consent, `.strict()` unknown-key rejection, bounded 16 KB streaming body reader.
-- `src/__tests__/csv-security.test.ts` (**3/3 passed**): Spreadsheet formula-injection neutralization (`=`, `+`, `-`, `@`, `\t`, leading whitespace) and double-quote escaping.
-- `src/__tests__/media-security.test.ts` (**3/3 passed**): SVG rejection, PNG magic-byte + `sharp` re-encode verification, PDF `%PDF-` / `%%EOF` signature check.
-- `src/__tests__/rate-limit-and-site-url.test.ts` (**3/3 passed**): `x-vercel-forwarded-for` trusted IP extraction, invalid IP syntax rejection, `NEXT_PUBLIC_SITE_URL` HTTPS production enforcement.
-- `src/__tests__/admin-guard-and-middleware.test.ts` (**4/4 passed**): Anonymous/expired session (`401`), ordinary/inactive user (`UNLINKED_OR_INACTIVE`), `aal1` admin blocked (`403 MFA_REQUIRED`), `aal2` role enforcement.
-- `src/__tests__/email-outbox.test.ts` (**2/2 passed**): `SENT` status on delivery and `DEAD_LETTER` transition on max retry exhaustion.
+---
 
-## 3. Accessibility & 4-Viewport Browser QA (`@axe-core/playwright`)
-- **Viewports Verified (`360×800`, `390×844`, `768×1024`, `1440×900`)**: Zero horizontal overflow (`scrollWidth <= innerWidth`), zero broken images, reduced-motion honored, mobile drawer `Escape` close verified.
-- **`axe-core` WCAG 2.0/2.1/2.2 AA**: Found and fixed 3 `color-contrast` nodes on `/admin/login` and 6 `scrollable-region-focusable` table wrappers on `/mandatory-public-disclosure` (`tabIndex={0}`). Re-verified **`AXE_ZERO_VIOLATIONS_CONFIRMED`**.
-- **Client Bundle Secret Scan**: `grep` across `.next/static/` confirmed zero occurrences of `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, `TURNSTILE_SECRET_KEY`, or `UPSTASH_REDIS_REST_TOKEN`.
+## 2. Release Gate Matrix
 
-## 4. Remaining External / Staging Verifications (**PENDING**)
-- **Task 3 (Live Supabase RLS)**: Real `anon` / `aal1` / `aal2` JWT policy execution requires applying `20261209000003_security_hardening.sql` to an isolated Supabase staging project.
-- **Task 4–6 (Live Outbox / Redis / Turnstile / Storage)**: Live SMTP, Upstash Redis (`429` / outage), Cloudflare Turnstile token replay, and Supabase Storage upload/staging/deletion require live staging credentials.
+| Check | Status | Notes |
+| :--- | :--- | :--- |
+| Lint, TypeScript, Vitest (21/21), Next.js 15 Build | **VERIFIED** | Passed on `feat/security-hardening-next15` with lockfile intact. |
+| Playwright 4-Viewport QA (`360×800`, `390×844`, `768×1024`, `1440×900`) | **VERIFIED** | Zero horizontal overflow, zero broken images, reduced motion honored. |
+| `@axe-core/playwright` WCAG 2.2 AA (Public + `/admin/login`) | **VERIFIED** | 0 violations after fixing `/admin/login` contrast & disclosure `tabIndex={0}`. |
+| Client Bundle Secret Scan (`.next/static/`) | **VERIFIED** | Zero server secrets (`SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, etc.) in client chunks. |
+| Next.js 16.5.1 Branch (`chore/nextjs-16-migration`) | **IMPLEMENTED** | Builds cleanly & clears `npm audit`; 5 React-Compiler lint items remain on that branch. |
+| Supabase Staging Migration, `auth_user_id` Backfill & Real JWT RLS | **PENDING** | No isolated staging Supabase project or Docker available in environment. |
+| Real TOTP MFA Enrollment & `aal1` vs `aal2` Browser Test | **PENDING** | Unit-tested via mocks; requires live staging Supabase Auth project. |
+| Atomic Email Outbox Concurrency (`SKIP LOCKED`), Lease Expiry & SMTP | **PENDING** | Unit-tested via mocks; requires staging PostgreSQL + SMTP + `CRON_SECRET`. |
+| Upstash Redis `429`/Outage & Cloudflare Turnstile Replay | **PENDING** | Unit-tested IP extraction; requires staging Redis & Turnstile credentials. |
+| Live Private Staging Bucket Upload, Publish & Consent Withdrawal | **PENDING** | Magic-byte + `sharp` EXIF stripping verified in unit tests; live bucket test requires staging Supabase. |
+| Authenticated Admin Pages `axe-core` Scan | **PENDING** | Blocked on live staging `aal2` admin session. |

@@ -15,3 +15,9 @@ See `.env.example` for the full list:
 ## 3. Vercel Cron Jobs (`vercel.json`)
 - `/api/cron/email-outbox` runs every 5 minutes (`*/5 * * * *` UTC) and requires `Authorization: Bearer <CRON_SECRET>` set in Vercel Environment Variables.
 - Confirm your Vercel plan supports 5-minute cron frequency (or adjust schedule in `vercel.json` to match your plan tier).
+- Note: SMTP cannot guarantee exactly-once delivery across network timeouts; the outbox provides reliable **at-least-once** delivery with `FOR UPDATE SKIP LOCKED` locking, stable `messageId` headers, exponential backoff, and `DEAD_LETTER` caps.
+
+## 4. Pre-Production Staging Gate Checklist
+1. Create an isolated Supabase staging project and apply `supabase/migrations/20261209000003_security_hardening.sql`.
+2. Audit `admin_users` rows (`auth_user_id IS NULL` or duplicate/unconfirmed emails) and verify RLS with real `anon`, `authenticated`, `aal1`, and `aal2` JWTs.
+3. Configure staging `UPSTASH_REDIS_REST_URL`/`TOKEN`, `TURNSTILE_SECRET_KEY`/`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, and SMTP credentials, then run end-to-end staging tests before promoting to `main`.

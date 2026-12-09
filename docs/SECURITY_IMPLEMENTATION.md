@@ -23,5 +23,6 @@
 - Configures `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, and progressive `Content-Security-Policy-Report-Only`.
 
 ## 5. Known Transitive Dependency Advisory
-- `next@15.5.29` bundles `postcss@8.4.31` inside its published tarball (`node_modules/next/node_modules/postcss`), which triggers `npm audit` for `postcss <=8.5.22`. Because npm `overrides` cannot replace a tarball-bundled dependency without `ELSPROBLEMS`, a separate Next.js 16 (`next@16.5.1`) upgrade is scheduled post-verification.
+- `next@15.5.29` bundles `postcss@8.4.31` inside its published tarball (`node_modules/next/node_modules/postcss`), which triggers `npm audit` for `postcss <=8.5.22` (`GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`). Because Next.js only runs its internal PostCSS at build time on static project CSS, the vulnerable path is not reachable via untrusted user input.
+- A separate `chore/nextjs-16-migration` branch (`3b05e25`) verified `next@16.5.1` (`postcss@8.5.23`, **0 `npm audit` vulnerabilities**, clean `tsc` + `vitest` + `next build`), with 5 React-Compiler ESLint rules and `middleware.ts` → `proxy.ts` migration remaining before merging.
 
