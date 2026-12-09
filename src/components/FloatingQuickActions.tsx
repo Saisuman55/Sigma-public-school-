@@ -44,10 +44,10 @@ export function FloatingQuickActions({
         <Link
           href="/admissions#enquiry-form"
           aria-label="Enroll Now — Open Admission Enquiry Form"
-          className="animate-enroll-peek absolute right-full mr-2.5 inline-flex items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-3.5 py-2 text-xs font-extrabold tracking-wide text-[#F6D58E] shadow-lg transition-colors hover:bg-[#16345E] hover:text-white active:scale-95 sm:text-sm md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
+          className="animate-enroll-peek absolute right-full mr-2 sm:mr-2.5 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg sm:rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-extrabold tracking-wide text-[#F6D58E] shadow-lg transition-colors hover:bg-[#16345E] hover:text-white active:scale-95 md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
         >
           <GraduationCap
-            className="h-4 w-4 text-[#D9A441] sm:h-[18px] sm:w-[18px]"
+            className="h-3.5 w-3.5 text-[#D9A441] sm:h-[18px] sm:w-[18px]"
             aria-hidden="true"
           />
           <span>Enroll Now</span>
