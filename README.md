@@ -1,7 +1,13 @@
-# Sigma Public School — Official Website & Admin CMS
+<p align="center">
+  <img src="public/school-assets/logo-3d.svg" alt="Sigma Public School 3D Circular Crest" width="160" />
+</p>
 
-**Sigma Public School** (`Khordha, Odisha, India • Est. 1994`)  
-Managed by **Sigma Group of Association, Khordha** • English-medium co-educational institution following the **CBSE / NCERT curriculum from Pre-Nursery to Class X** (State NOC Approved / COR No. 13266, RTE & RCFCE Act compliant).
+<h1 align="center">Sigma Public School — Official Website &amp; Admin CMS</h1>
+
+<p align="center">
+  <strong>Khordha, Odisha, India • Est. 1994</strong><br />
+  Managed by <strong>Sigma Group of Association, Khordha</strong> • English-medium co-educational institution following the <strong>CBSE / NCERT curriculum from Pre-Nursery to Class X</strong> (State NOC Approved / COR No. 13266, RTE &amp; RCFCE Act compliant).
+</p>
 
 ---
 
