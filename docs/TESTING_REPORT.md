@@ -1,37 +1,34 @@
-# Final Staging Release-Candidate Testing Report
+# Final Staging Closure & Privacy Remediation Report
 
 **Date:** 2026-12-09  
-**Branch:** `fix/outbox-consent-reconciliation`  
-**Preview Alias:** `https://sigma-public-sc-git-fcc40f-saisumansamantaray184-9572s-projects.vercel.app`  
+**Branch:** `fix/outbox-consent-reconciliation` (`b664b83`)  
+**Preview Alias:** `https://sigma-public-sc-git-fcc40f-saisumansamantaray184-9572s-projects.vercel.app` (latest Preview deployment `https://sigma-public-school-d5mtpdles.vercel.app`)  
 **Staging Supabase Ref:** `madipuyzaikxbhvtsgsn` (`ap-south-1`, PostgreSQL `17.12.0.002`)  
-**Release Decision:** **NOT READY FOR PRODUCTION — READY FOR STAGING SIGN-OFF (pending operator credential rotation & live Turnstile widget submit test)**
+**Release Decision:** **NOT READY FOR PRODUCTION — READY FOR STAGING CLOSURE SIGN-OFF (pending operator credential rotation, manual Turnstile submit test, and management decision on 25 static gallery files)**
 
 ---
 
-## 1. Accessibility Findings (Before & After Fixes)
-- **Before (`aada5ba`):** `/admin/enquiries` (0), `/admin/disclosure` (0), `/admin/notices` (1 serious `color-contrast`), `/admin/settings` (1 serious `color-contrast`) — caused by `text-[#5A6778]` on `#E4DDD0` (`4.26:1` < `4.5:1`).
-- **Fix (`0d48551`):** Updated helper copy in `AdminNoticesClient.tsx` and `AdminSettingsClient.tsx` to `text-[#4A586E]` on `#E4DDD0` (`>= 4.5:1`), preserving `#102B52`, `#D9A441`, and `#FAF8F4`.
-- **After (`f3fba44`, authenticated `@axe-core/playwright` WCAG 2.2 AA):**
-  - `/admin/enquiries`: **0 violations** (`VERIFIED`)
-  - `/admin/disclosure`: **0 violations** (`VERIFIED`)
-  - `/admin/notices`: **0 violations** (`VERIFIED`)
-  - `/admin/settings`: **0 violations** (`VERIFIED`)
-
----
-
-## 2. Live Staging Verification Matrix
+## 1. Smoke Tests, Accessibility, RLS & Regression Results (`b664b83`)
 
 | Check | Status | Observed Evidence |
 | :--- | :--- | :--- |
-| Real-JWT Supabase RLS Matrix (`madipuyzaikxbhvtsgsn`) | **VERIFIED** | 15/15 checks passed using genuine `anon`, `AAL1`, `AAL2 CONTENT_EDITOR`, and `AAL2 SCHOOL_ADMIN` JWTs (`admission_enquiries`, `admin_users`, `notices_events`, `email_outbox`, `admin_audit_logs`, `gallery_items`). |
-| Gallery Consent Lifecycle (Tests A–D on Preview + `madipuyzaikxbhvtsgsn`) | **VERIFIED** | Test A: `POST /api/admin/media` (`folder=gallery`, `publishNow=true`) forced into `private-staging` (anon GET denied); Test B: `AAL2 SCHOOL_ADMIN` approved & published to `school-media` (`200`); Test C: `CONTENT_EDITOR` blocked `403`; Test D: `WITHDRAW_CONSENT` removed origin object (`?bust=` failed; unbusted CDN `cf-cache-status=HIT` documented up to `max-age=60`). |
-| Gallery Deletion Failure Handling (Test E) | **VERIFIED** (mocked) | `gallery-consent-workflow.test.ts` verified `500` abort when `storage.remove` fails without updating/deleting DB row. |
-| Static `/public/school-assets/` Inventory | **VERIFIED** | `logo.jpg` (crest), `principal.jpg` (staff), and 25 static gallery files (`public/school-assets/gallery/gal1.jpg`–`gal25.jpg`, used by `src/lib/fallback-data.ts`) bypass `gallery_items` consent tracking when DB fallback triggers. |
-| Enquiry Validation, Oversized Body, Cross-Origin & Idempotency | **VERIFIED** | Preview rejected invalid JSON (`400`), >16KB body (`413`), cross-origin (`403`), and staging DB rejected duplicate `idempotency_key` (`23505`). |
-| Dual SMTP Outbox Delivery & Cron Auth (`/api/cron/email-outbox`) | **VERIFIED** | `401` on missing/wrong `CRON_SECRET`; `200` (`sentCount: 2`) delivering both `ADMIN_NOTIFICATION` and `PARENT_CONFIRMATION` via staging Gmail SMTP to `saisumansamantaray3@gmail.com`. |
-| Upstash Redis `429` & Invalid Turnstile Rejection | **VERIFIED** | Invalid `turnstile_token` rejected with `400` on requests 0–4; Upstash Redis returned `429` on request 5. |
-| Live Valid Turnstile Widget UI Submission (`/admissions`) | **NOT TESTED** | Playwright caught that `AdmissionEnquiryForm.tsx` did not render the Turnstile widget; client widget integration was added after the Preview run and awaits rebuild + human/browser verification. |
-| Local Secret File Permissions & Separation | **VERIFIED** | `~/.config/sigma-staging-bypass` (`0600`, 32 chars) and `~/.config/sigma-staging-cron` (`0600`, 64 chars) are distinct and unexposed. |
-| Staging Credential Rotation (Upstash, Turnstile, Gmail App Password) | **BLOCKED — OPERATOR ACTION REQUIRED** | Requires operator dashboard access to rotate Upstash REST token, Turnstile Secret Key, and `sigma-staging` Gmail App Password and update Preview env vars. |
-| `npm run lint`, `npm run typecheck`, `npm test` (8 files, 42/42), `npm run build` | **VERIFIED** | Passed cleanly after final source edits (`AdmissionEnquiryForm.tsx`, `next.config.ts`, admin contrast fixes). |
-| Production Isolation (`main`, Production Vercel, `ssjseephympahpwjdmjs`) | **VERIFIED** | `main` & `origin/main` unchanged at `a4d3303`; zero Production deploys or DB/env edits. |
+| Preview Route Smoke Tests (9 routes) | **VERIFIED** | `/`, `/admissions`, `/gallery`, `/mandatory-public-disclosure`, `/admin/login` returned `200`; `/admin/mfa`, `/admin/enquiries`, `/admin/notices`, `/admin/settings` returned `307` → `/admin/login`. `/` and `/gallery` contain zero `/school-assets/gallery/gal*` references. |
+| Authenticated `@axe-core/playwright` (all 4 admin routes) | **VERIFIED** | **0** WCAG 2.2 AA violations on `/admin/enquiries`, `/admin/disclosure`, `/admin/notices`, and `/admin/settings`. |
+| Real-JWT Supabase RLS Matrix (`madipuyzaikxbhvtsgsn`) | **VERIFIED** | 15/15 checks passed across `anon`, `AAL1`, `AAL2 CONTENT_EDITOR`, and `AAL2 SCHOOL_ADMIN`. |
+| Gallery Consent Lifecycle (Tests A–D) & Failure Handling (Test E) | **VERIFIED** | Tests A–D verified live on Preview + `madipuyzaikxbhvtsgsn`; Test E (`500` abort on storage delete failure) verified in `gallery-consent-workflow.test.ts`. |
+| CDN Cache TTL Propagation After Consent Withdrawal | **VERIFIED** | Measured on `school-media`: `t=0s` `?bust=` returned `400`, unbusted returned `200` (`cf-cache-status=HIT`, `cache-control: public, max-age=60, must-revalidate`); at `t=65s` unbusted returned `400` (`cf-cache-status=BYPASS`). |
+| Enquiry Validation, Oversized Body, Cross-Origin & Idempotency | **VERIFIED** | Preview rejected `{}` (`400`), >16KB body (`413`), cross-origin (`403`), and staging DB rejected duplicate `idempotency_key` (`23505`). |
+| Cron Auth & Dual Staging SMTP Delivery (`/api/cron/email-outbox`) | **VERIFIED** | `401` without/wrong secret; `200` (`sentCount: 2`: `ADMIN_NOTIFICATION` + `PARENT_CONFIRMATION`) via staging Gmail SMTP to `saisumansamantaray3@gmail.com`. |
+| Upstash Redis `429` & Invalid Turnstile Rejection | **VERIFIED** | Invalid `turnstile_token` rejected `400` on requests 0–4; Upstash Redis returned `429` on request 5. |
+| `/admissions` Turnstile Widget Render | **VERIFIED** (widget load) | `challenges.cloudflare.com/turnstile/v0/api.js` script loaded on `/admissions` with zero app/CSP console errors. |
+| Manual Human Turnstile Form Submission | **NOT TESTED** | Requires human completion of Managed Turnstile on Preview `/admissions` (we never bypass CAPTCHAs). |
+| Staging Credential Rotation (Upstash, Turnstile, Gmail App Password) | **BLOCKED — OPERATOR ACTION REQUIRED** | Requires operator dashboard rotation + Preview env var update. `~/.config/sigma-staging-bypass` (`0600`) and `~/.config/sigma-staging-cron` (`0600`) remain distinct. |
+| `npm run lint`, `npm run typecheck`, `npm test` (8 files, 42/42), `npm run build` | **VERIFIED** | Passed cleanly on `b664b83`. |
+| Production Isolation (`main`, Production Vercel, `ssjseephympahpwjdmjs`) | **VERIFIED** | `main` & `origin/main` unchanged at `a4d3303`; Production untouched. |
+
+---
+
+## 2. Static Public Gallery Image Privacy Audit & Remediation
+- **Remediation (`b664b83`):** Emptied `FALLBACK_GALLERY = []` in `src/lib/fallback-data.ts` so neither `/` nor `/gallery` ever falls back to unverified static photographs when `gallery_items` is empty or unavailable.
+- **Residual Risk:** `public/school-assets/gallery/gal1.jpg` through `gal25.jpg` (25 files, 4.6 MB total) remain directly reachable by static URL (`/school-assets/gallery/galN.jpg`) until school management reviews consent evidence and approves deletion or migration into `private-staging` → `gallery_items`.
+- **Non-gallery static assets in `public/school-assets/`:** `logo.jpg` (125 KB, school emblem) and `principal.jpg` (61 KB, staff portrait).
