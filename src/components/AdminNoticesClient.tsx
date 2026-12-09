@@ -507,7 +507,7 @@ export function AdminNoticesClient({
                 />
               </label>
             </div>
-            <p className="mt-1 text-[11px] text-[#5A6778]">
+            <p className="mt-1 text-[11px] text-[#4A586E]">
               PNG, JPG, or WebP • Max 5 MB (staged in{" "}
               <code>private-staging</code> until parental consent &amp; senior admin approval)
             </p>

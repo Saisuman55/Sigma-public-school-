@@ -197,8 +197,8 @@ export function AdminSettingsClient({
                   )}
                 </div>
                 {uploadKey && (
-                  <p className="mt-1 text-[11px] text-[#5A6778]">
-                    PNG, JPG, WebP, or SVG • Max 5 MB (uploads to{" "}
+                  <p className="mt-1 text-[11px] text-[#4A586E]">
+                    PNG, JPG, or WebP • Max 5 MB (uploads to{" "}
                     <code>school-media</code>)
                   </p>
                 )}
@@ -238,7 +238,7 @@ export function AdminSettingsClient({
           <h2 className="font-heading text-lg font-bold text-[#102B52]">
             Optional External ERP Links (Zero-ERP Policy)
           </h2>
-          <p className="text-xs text-[#5A6778]">
+          <p className="text-xs text-[#4A586E]">
             Leave blank to hide portal buttons completely. If configured, links
             open in a new tab.
           </p>
