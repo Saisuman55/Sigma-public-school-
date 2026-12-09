@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
-import { enqueueEnquiryEmails } from "@/lib/email-outbox";
+import { after, NextResponse, type NextRequest } from "next/server";
+import {
+  enqueueEnquiryEmails,
+  processEmailOutboxBatch,
+} from "@/lib/email-outbox";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -150,6 +153,7 @@ export async function POST(request: NextRequest) {
 
   const outboxResult = await enqueueEnquiryEmails({
     enquiryId: inserted.id,
+    deferProcessing: true,
     payload: {
       referenceNumber: inserted.reference_number,
       parentName: data.parent_name,
@@ -162,6 +166,12 @@ export async function POST(request: NextRequest) {
       message: data.message,
     },
   });
+
+  if (outboxResult.queued) {
+    after(async () => {
+      await processEmailOutboxBatch(`req-${inserted.id.slice(0, 8)}`, 2);
+    });
+  }
 
   return NextResponse.json(
     {

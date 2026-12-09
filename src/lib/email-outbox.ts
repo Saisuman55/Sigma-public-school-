@@ -40,6 +40,7 @@ function computeNextRetryIso(attempts: number): string {
 export async function enqueueEnquiryEmails(params: {
   enquiryId: string;
   payload: EnquiryNotificationPayload;
+  deferProcessing?: boolean;
 }): Promise<{ queued: boolean; immediateSent: boolean }> {
   const supabaseAdmin = createServiceRoleClient();
   if (!supabaseAdmin) {
@@ -107,6 +108,10 @@ export async function enqueueEnquiryEmails(params: {
   if (error) {
     console.error("[email-outbox] enqueue_failed", { code: error.code });
     return { queued: false, immediateSent: false };
+  }
+
+  if (params.deferProcessing) {
+    return { queued: true, immediateSent: false };
   }
 
   const result = await processEmailOutboxBatch(`req-${params.enquiryId.slice(0, 8)}`, 2);
