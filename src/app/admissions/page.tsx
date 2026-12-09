@@ -61,7 +61,7 @@ const DOCUMENTS = [
 const FAQS = [
   {
     q: "Why choose Sigma Public School, Khordha for my child?",
-    a: "Established in 1994 and managed by Sigma Education Academy (State NOC Approved / COR No. 13266), Sigma Public School offers low-burden, stress-free NCERT/CBSE education from Pre-Nursery to Class X using Teaching Learning Materials (TLM), Smart Classes, Computer Education from Class I, Science Laboratory practicals, Spoken English, daily morning assembly & yoga values, monthly Parent-Teacher Meetings with evaluated answer sheets, dedicated school transport, and transparent CBSE Appendix-IX disclosure.",
+    a: "Established in 1994 and managed by Sigma Group of Association (State NOC Approved / COR No. 13266), Sigma Public School offers low-burden, stress-free NCERT/CBSE education from Pre-Nursery to Class X using Teaching Learning Materials (TLM), Smart Classes, Computer Education from Class I, Science Laboratory practicals, Spoken English, daily morning assembly & yoga values, monthly Parent-Teacher Meetings with evaluated answer sheets, dedicated school transport, and transparent CBSE Appendix-IX disclosure.",
   },
   {
     q: "What are the age eligibility criteria and Readiness Test?",

@@ -28,7 +28,7 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   principal_message:
     "Dear Parents, welcome to Sigma Public School, Khordha. We are committed to providing low-burden, stress-free, quality education from Pre-Nursery to Class X under qualified teachers who receive regular in-service training. Following our motto \"To Learn to Lead\", we nurture academic excellence alongside character, daily assembly values, yoga, and monthly parent-teacher interaction.",
   about_history:
-    "Established in 1994 and managed by Sigma Education Academy, Khordha, Sigma Public School is an English-medium co-educational school following the CBSE / NCERT curriculum from Pre-Nursery to Class X (State NOC Approved / COR No. 13266, RTE & RCFCE Act compliant).",
+    "Established in 1994 and managed by Sigma Group of Association, Khordha, Sigma Public School is an English-medium co-educational school following the CBSE / NCERT curriculum from Pre-Nursery to Class X (State NOC Approved / COR No. 13266, RTE & RCFCE Act compliant).",
   about_vision:
     "We envision providing diverse learning opportunities to ensure complete realization of each child's potential—nurturing confident, socially sensitive, and environment-conscious learners.",
   about_mission:
@@ -36,7 +36,7 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   about_philosophy:
     "Learning is a joyful, stress-free process built on Teaching Learning Materials (TLM), project work, daily morning assembly, yoga and meditation, and active parent-teacher collaboration.",
   about_management:
-    "Managed by Sigma Education Academy, Khordha (NOC Approved / COR No. 13266), committed to educational equity, RTE compliance, and transparent school governance.",
+    "Managed by Sigma Group of Association, Khordha (NOC Approved / COR No. 13266), committed to educational equity, RTE compliance, and transparent school governance.",
   about_methodology:
     "Concept-first NCERT curriculum from Pre-Nursery to Class X using TLM, Smart Classes, Computer Lab (Class I onwards), Science Laboratory practicals, Spoken English, and regular weekly/monthly assessments.",
   school_timings: "8:00 AM – 5:00 PM (Divided into two shifts; confirm class shift with School Office)",
@@ -69,7 +69,7 @@ export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
       key: "society_registration",
       title:
         "Copies of Societies / Trust / Company Registration / Renewal Certificate, as applicable",
-      issuing_authority: "Sigma Education Academy, Khordha",
+      issuing_authority: "Sigma Group of Association, Khordha",
       validity: "To be updated",
       status: "PENDING_UPLOAD",
       pdf_url: "",
