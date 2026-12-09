@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/school-assets/logo.jpg" alt="Sigma Public School Crest" width="140" />
+  <img src="public/school-assets/logo.jpg" alt="Sigma Public School Crest" width="240" />
 </p>
 
 <h1 align="center">Sigma Public School — Official Website &amp; Admin CMS</h1>
