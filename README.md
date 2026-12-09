@@ -5,48 +5,85 @@
 <h1 align="center">Sigma Public School — Official Website &amp; Admin CMS</h1>
 
 <p align="center">
-  <strong>Khordha, Odisha, India • Est. 1994</strong><br />
-  Managed by <strong>Sigma Group of Association, Khordha</strong> • English-medium co-educational institution following the <strong>CBSE / NCERT curriculum from Pre-Nursery to Class X</strong> (State NOC Approved / COR No. 13266, RTE &amp; RCFCE Act compliant).
+  <strong>Khordha, Odisha, India • Est. 1994 • Pre-Nursery to Class X</strong><br />
+  Managed by <strong>Sigma Group of Association, Khordha</strong> • CBSE / NCERT Curriculum • State NOC Approved (COR No. 13266)
+</p>
+
+<p align="center">
+  <a href="https://sigma-public-school.vercel.app/">
+    <img src="https://img.shields.io/badge/Live%20Website-sigma--public--school.vercel.app-102B52?style=for-the-badge&logo=vercel&logoColor=D9A441" alt="Live Website" />
+  </a>
+  <img src="https://img.shields.io/badge/CBSE%20%2F%20NCERT-Pre--Nursery%20to%20Class%20X-D9A441?style=for-the-badge" alt="CBSE NCERT Pre-Nursery to Class X" />
+  <img src="https://img.shields.io/badge/DPDP%20Act%202023-Consent%20Compliant-1D4F91?style=for-the-badge" alt="DPDP Act 2023 Compliant" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-15.5.29-000000?style=flat-square&logo=next.js" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20RLS%20%2B%20MFA-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Upstash-Redis%20Rate%20Limit-00E9A3?style=flat-square&logo=redis&logoColor=black" alt="Upstash Redis" />
+  <img src="https://img.shields.io/badge/Playwright%20%2B%20axe--core-WCAG%202.2%20AA-2EAD33?style=flat-square&logo=playwright&logoColor=white" alt="Playwright and axe-core" />
 </p>
 
 ---
 
-## Key Features
-
-- **Public School Website (Pre-Nursery to Class X):**
-  - Editorial homepage with live latest-notice strip, academic stages prospectus, campus facilities, co-curricular activities, and bilingual (English / Odia) admissions summary.
-  - **Admissions Enquiry (`POST /api/enquiries`):** Zod-validated enquiry form with DPDP Act, 2023 consent capture, honeypot, same-origin enforcement, Upstash Redis distributed rate limiting, Cloudflare Turnstile bot protection, and atomic PostgreSQL enquiry + email outbox persistence.
-  - **CBSE Mandatory Public Disclosure (`/mandatory-public-disclosure`):** Print-friendly Revised Appendix-IX disclosure (Sections A–E, staff breakdown, Class X 3-year results, and official document links).
-  - **Notices, Events & Consent-Gated Gallery:** Live notices/events filtering & keyword search, plus a consent-verified campus photo gallery with lightbox navigation.
-- **Administration CMS (`/admin/*`):**
-  - Role-based access control (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `CONTENT_EDITOR`, `CMS_EDITOR`, `VIEWER`) backed by Supabase Auth, immutable `auth_user_id` linking, and enforced **TOTP MFA (`aal2`)**.
-  - **Enquiries Management (`/admin/enquiries`):** Status tracking, follow-up notes, and CSV export.
-  - **Notices & Consent-Gated Gallery (`/admin/notices`):** Draft/publish/delete notices and a two-step private-staging (`private-staging`) → parental-consent approval (`school-media`) → consent-withdrawal gallery workflow.
-  - **School Settings & Disclosure (`/admin/settings`, `/admin/disclosure`):** Manage school contact details, timings, history, and Appendix-IX disclosure records.
-- **Reliable Email Outbox (`/api/cron/email-outbox`):**
-  - `FOR UPDATE SKIP LOCKED` atomic job claiming, lease expiration recovery, exponential retry backoff, dead-letter handling, and Nodemailer SMTP / Resend delivery for school notifications and parent confirmations.
+> [!NOTE]
+> **Academic Scope & Governance:** Sigma Public School is an English-medium co-educational institution following the CBSE / NCERT curriculum strictly from **Pre-Nursery to Class X** (Foundational, Preparatory, Middle, and Secondary stages), compliant with the RTE & RCFCE Acts and CBSE Revised Appendix-IX Mandatory Public Disclosure.
 
 ---
 
-## Tech Stack
+## Key Highlights
 
-- **Framework:** Next.js 15 (`15.5.29`, App Router, Turbopack), React 19, TypeScript (strict mode)
-- **Styling & UI:** Tailwind CSS 4, Lucide React, Plus Jakarta Sans & Inter (`@fontsource`)
-- **Database, Auth & Storage:** Supabase PostgreSQL (RLS), Supabase Auth (`aal2` TOTP MFA), Supabase Storage (`private-staging`, `school-media`, `public-disclosures`)
-- **Security & Infra:** Upstash Redis (`@upstash/ratelimit`), Cloudflare Turnstile, Sharp (image sanitization & EXIF stripping), Nodemailer / Resend
-- **Testing:** Vitest, Testing Library, Playwright, `@axe-core/playwright`
+| Pillar | What's Built |
+| :--- | :--- |
+| **Admissions & Enquiry** | Zod-validated enquiry flow (`POST /api/enquiries`), **DPDP Act 2023** consent logging, same-origin + honeypot checks, **Upstash Redis** rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + email outbox persistence. |
+| **CBSE Disclosure** | Print-friendly **Revised Appendix-IX** (`/mandatory-public-disclosure`) covering Sections A–E, TGT/PRT/NTT staff breakdown, Class X 3-year results, and official documents. |
+| **Consent-Gated Gallery** | Two-stage pipeline: uploads enter `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, and immediately unpublish on withdrawal. |
+| **Zero-Trust Admin CMS** | Immutable `auth_user_id` identity, role allowlists (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `CONTENT_EDITOR`, `CMS_EDITOR`, `VIEWER`), enforced **TOTP MFA (`aal2`)**, and audit logging. |
+| **Accessible & Bilingual** | English / Odia (`ଓଡ଼ିଆ`) admissions summary, searchable parent FAQ, responsive across `320px`–`1920px`, and verified with **WCAG 2.2 AA** (`@axe-core/playwright`). |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  Parent["Parent / Visitor"] -->|"HTTPS + Turnstile"| NextAPI["POST /api/enquiries"]
+  NextAPI -->|"Rate Limit"| Redis["Upstash Redis"]
+  NextAPI -->|"Atomic RPC"| DB[("Supabase PostgreSQL\nEnquiry + Outbox")]
+  Cron["Cron /api/cron/email-outbox"] -->|"SKIP LOCKED Claim"| DB
+  Cron -->|"SMTP / Resend"| Mail["Admin & Parent Emails"]
+
+  Admin["Admin (AAL2 TOTP MFA)"] -->|"Upload Image"| Staging["private-staging Bucket"]
+  Admin -->|"Verify Parental Consent"| Gallery["school-media + gallery_items"]
+```
+
+---
+
+## Brand & Design Tokens
+
+| Token | Hex | Usage |
+| :--- | :--- | :--- |
+| **Royal Navy** | `#102B52` | Primary brand, header, hero, footer |
+| **Professional Blue** | `#1D4F91` | Secondary actions & interactive accents |
+| **Warm Gold** | `#D9A441` | Primary CTAs, crest borders, active highlights |
+| **Warm Ivory / Paper** | `#EFECE4` / `#FAF8F4` | Low-glare academic canvas & elevated cards |
 
 ---
 
 ## Application Routes
 
-### Public Routes
+<details>
+<summary><strong>Public Website Routes (12 Pages)</strong></summary>
+
 | Route | Description |
 | :--- | :--- |
 | `/` | Homepage (Hero, Latest Notice strip, Academic Stages, Campus Highlights) |
-| `/about` | School history, vision, mission, and leadership |
+| `/about` | School history, vision, mission, and 3D school crest |
 | `/academics` | Foundational, Preparatory, Middle, and Secondary (Pre-Nursery – Class X) curriculum |
-| `/facilities` | Campus classrooms, labs, library, safety, and transport |
+| `/facilities` | Classrooms, science & computer labs, library, safety, and transport |
 | `/activities` | Co-curricular, sports, and student life |
 | `/gallery` | Consent-verified campus photo gallery with category filters & lightbox |
 | `/news` | Published notices, circulars, and events with search & filters |
@@ -56,42 +93,43 @@
 | `/privacy-policy` | DPDP Act, 2023 privacy notice |
 | `/terms` | Website terms and conditions |
 
-### Admin & API Routes
+</details>
+
+<details>
+<summary><strong>Admin CMS & API Endpoints</strong></summary>
+
 | Route | Description |
 | :--- | :--- |
 | `/admin/login`, `/admin/mfa` | Administrator sign-in and TOTP MFA enrollment/verification (`aal2`) |
-| `/admin`, `/admin/enquiries` | Dashboard & admission enquiry management |
+| `/admin`, `/admin/enquiries` | Dashboard & admission enquiry management with CSV export |
 | `/admin/notices` | Notices/events and consent-gated gallery management |
 | `/admin/disclosure`, `/admin/settings` | Appendix-IX disclosure and school settings management |
 | `POST /api/enquiries` | Public admission enquiry submission |
 | `GET /api/cron/email-outbox` | Authenticated (`CRON_SECRET`) email outbox batch processor |
 | `/api/admin/enquiries`, `/api/admin/gallery`, `/api/admin/media` | AAL2-protected admin APIs |
 
+</details>
+
 ---
 
-## Getting Started
+## Local Development
 
-### 1. Install Dependencies
 ```bash
+# 1. Install dependencies
 npm install
-```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your values (never commit `.env.local`):
-- **Supabase:** `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- **Rate Limiting:** `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
-- **Bot Protection:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `REQUIRE_TURNSTILE`
-- **Email & Cron:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (or `SMTP_PASS`), `SMTP_FROM`, `SCHOOL_ENQUIRY_EMAIL`, `RESEND_API_KEY`, `CRON_SECRET`
+# 2. Configure environment variables (.env.local from .env.example)
+#    Supabase, Upstash Redis, Cloudflare Turnstile, SMTP/Resend, CRON_SECRET
 
-### 3. Run Locally
-```bash
+# 3. Start local development server (Turbopack)
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Scripts
+## Scripts & Verification
 
 | Command | Purpose |
 | :--- | :--- |
@@ -105,9 +143,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Database & Documentation
+## Documentation
 
-Database schemas and incremental security/consent migrations live under `supabase/migrations/`. Detailed engineering, security, and verification documentation is maintained in `docs/`:
+Database schemas and incremental security/consent migrations live under `supabase/migrations/`. Engineering, security, and QA reports are maintained in `docs/`:
 
 - [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 - [Security Implementation](docs/SECURITY_IMPLEMENTATION.md)
