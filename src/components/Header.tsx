@@ -158,14 +158,6 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 <span>WhatsApp</span>
               </a>
             )}
-
-            <Link
-              href="/mandatory-public-disclosure"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:px-3 sm:text-xs"
-            >
-              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Mandatory Public Disclosure</span>
-            </Link>
           </div>
         </div>
       </div>
