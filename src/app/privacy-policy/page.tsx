@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#f5f5f7]">
+    <div className="bg-[#F7F1E3]">
       <PageBanner
         title="Privacy Policy"
         breadcrumb="Privacy Policy"
@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
       />
 
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="animate-fade-up space-y-6 rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 text-sm leading-relaxed text-[#5e606b] sm:p-8">
+        <div className="animate-fade-up space-y-6 rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 text-sm leading-relaxed text-[#5e606b] sm:p-8">
         <section>
           <h2 className="font-heading text-lg font-bold text-[#2a2137]">
             1. Purpose of Data Collection

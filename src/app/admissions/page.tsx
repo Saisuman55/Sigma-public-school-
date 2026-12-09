@@ -100,7 +100,7 @@ export default async function AdmissionsPage() {
     : "";
 
   return (
-    <div className="bg-[#f5f5f7] pb-20 md:pb-0">
+    <div className="bg-[#F7F1E3] pb-20 md:pb-0">
       <PageBanner
         title="Admissions & Online Enquiry"
         breadcrumb="Admissions"
@@ -116,7 +116,7 @@ export default async function AdmissionsPage() {
       </PageBanner>
 
       {/* Process Band */}
-      <section className="border-b border-[#dcdde3] bg-[#dde8ea] py-14">
+      <section className="border-b border-[#D8D0BE] bg-[#DCEAF7] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-2xl font-bold text-[#1e2130]">
             Four-Step Admission Process
@@ -153,7 +153,7 @@ export default async function AdmissionsPage() {
       </section>
 
       {/* Overview, Accordion Checklist/FAQs & Enquiry Form */}
-      <section className="bg-[#f5f5f7] py-14">
+      <section className="bg-[#F7F1E3] py-14">
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <Reveal>
             <BilingualAdmissionSummary />
@@ -168,25 +168,25 @@ export default async function AdmissionsPage() {
                 </h2>
               </div>
               <ul className="mt-4 flex flex-col gap-3 text-sm text-[#5e606b]">
-                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                <li className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-3.5">
                   <strong className="text-[#2a2137]">Foundational:</strong>{" "}
                   Pre-Nursery, Nursery, LKG &amp; UKG
                 </li>
-                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                <li className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-3.5">
                   <strong className="text-[#2a2137]">Preparatory:</strong>{" "}
                   Classes I, II, III, IV &amp; V
                 </li>
-                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                <li className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-3.5">
                   <strong className="text-[#2a2137]">Middle:</strong> Classes
                   VI, VII &amp; VIII
                 </li>
-                <li className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5">
+                <li className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-3.5">
                   <strong className="text-[#2a2137]">Secondary:</strong> Classes
                   IX &amp; X
                 </li>
               </ul>
 
-              <div className="mt-5 rounded-xl border border-[#dcdde3] bg-[#eceef2] p-4">
+              <div className="mt-5 rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-4">
                 <div className="flex items-center gap-2 text-[#2a2137]">
                   <CalendarCheck
                     className="h-4 w-4 text-[#c93418]"

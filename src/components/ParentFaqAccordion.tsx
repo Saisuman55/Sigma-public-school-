@@ -42,14 +42,14 @@ export function ParentFaqAccordion({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search admission questions or documents..."
           aria-label="Search admission FAQs and documents"
-          className="min-h-[44px] w-full rounded-xl border border-[#dcdde3] bg-[#ffffff] py-2.5 pl-10 pr-10 text-base sm:text-sm text-[#1e2130] placeholder:text-[#5e606b]/60 focus:border-[#c93418] focus:outline-none"
+          className="min-h-[44px] w-full rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] py-2.5 pl-10 pr-10 text-base sm:text-sm text-[#1e2130] placeholder:text-[#5e606b]/60 focus:border-[#c93418] focus:outline-none"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear FAQ search"
-            className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#2a2137]/70 hover:bg-[#eceef2] hover:text-[#2a2137] cursor-pointer"
+            className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#2a2137]/70 hover:bg-[#E8F1FA] hover:text-[#2a2137] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -83,7 +83,7 @@ export function ParentFaqAccordion({
           ))}
         </Accordion>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#ffffff] p-6 text-center text-sm text-[#5e606b]">
+        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#FDF9EE] p-6 text-center text-sm text-[#5e606b]">
           <p>No matching admission questions found for &ldquo;{query}&rdquo;.</p>
           <button
             type="button"

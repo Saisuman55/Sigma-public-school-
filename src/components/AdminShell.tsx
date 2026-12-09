@@ -58,7 +58,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 active
                   ? "bg-[#f29a1f] text-[#2a2137] font-bold shadow-xs"
                   : isMobileDrawer
-                    ? "text-[#1e2130] hover:bg-[#eceef2]"
+                    ? "text-[#1e2130] hover:bg-[#E8F1FA]"
                     : "text-slate-200 hover:bg-white/10"
               }`}
             >
@@ -71,7 +71,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div
         className={`p-3 mt-auto border-t space-y-2 ${
-          isMobileDrawer ? "border-[#dcdde3]" : "border-white/15"
+          isMobileDrawer ? "border-[#D8D0BE]" : "border-white/15"
         }`}
       >
         <Link
@@ -80,7 +80,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           rel="noopener noreferrer"
           className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold ${
             isMobileDrawer
-              ? "border-[#c7c9d3] bg-[#eceef2] text-[#2a2137] hover:bg-[#dde8ea]"
+              ? "border-[#c7c9d3] bg-[#E8F1FA] text-[#2a2137] hover:bg-[#DCEAF7]"
               : "border-white/20 text-slate-100 hover:bg-white/10"
           }`}
         >
@@ -104,7 +104,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-dvh bg-[#f5f5f7] flex flex-col lg:flex-row">
+    <div className="min-h-dvh bg-[#F7F1E3] flex flex-col lg:flex-row">
       {/* Mobile Admin Top Bar */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#1e2130] bg-[#2a2137] px-4 py-3 text-white lg:hidden">
         <div className="min-w-0">
@@ -136,7 +136,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </Sheet>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 shrink-0 flex-col border-r border-[#dcdde3] bg-[#2a2137] text-white">
+      <aside className="hidden lg:flex lg:w-64 shrink-0 flex-col border-r border-[#D8D0BE] bg-[#2a2137] text-white">
         <div className="p-5 border-b border-white/15">
           <p className="text-xs font-bold uppercase tracking-wider text-[#f29a1f]">
             Website CMS

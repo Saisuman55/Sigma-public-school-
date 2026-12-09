@@ -37,26 +37,26 @@ export default async function AcademicsPage() {
   );
 
   return (
-    <div className="bg-[#f5f5f7]">
+    <div className="bg-[#F7F1E3]">
       <PageBanner
         title="Academics & Curriculum (Pre-Nursery to Class X)"
         breadcrumb="Academics"
         subtitle="A progressive four-stage NEP/CBSE-aligned academic pathway from Pre-Nursery to Class X designed for strong fundamentals, inquiry, and Class X Board readiness."
       />
 
-      {/* Band 1: Interactive Stage Tabs (Warm Ivory #ffffff) */}
-      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
+      {/* Band 1: Interactive Stage Tabs (Warm Ivory #FDF9EE) */}
+      <section className="border-b border-[#D8D0BE] bg-[#FDF9EE] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <AcademicsTabs />
         </div>
       </section>
 
-      {/* Band 2: School Timings, Curriculum Overview & Official PDFs (Cool Slate-Tint #dde8ea) */}
-      <section className="border-b border-[#dcdde3] bg-[#dde8ea] py-14 sm:py-16">
+      {/* Band 2: School Timings, Curriculum Overview & Official PDFs (Cool Slate-Tint #DCEAF7) */}
+      <section className="border-b border-[#D8D0BE] bg-[#DCEAF7] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+              <Card className="border-[#D8D0BE] bg-[#FDF9EE] p-6">
             <Clock className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               School Timings
@@ -66,7 +66,7 @@ export default async function AcademicsPage() {
             </p>
           </Card>
 
-          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+          <Card className="border-[#D8D0BE] bg-[#FDF9EE] p-6">
             <BookOpen className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               NCERT &amp; Assessment
@@ -78,7 +78,7 @@ export default async function AcademicsPage() {
             </p>
           </Card>
 
-          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+          <Card className="border-[#D8D0BE] bg-[#FDF9EE] p-6">
             <Calendar className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               Academic Calendar
@@ -100,7 +100,7 @@ export default async function AcademicsPage() {
             )}
           </Card>
 
-          <Card className="border-[#dcdde3] bg-[#ffffff] p-6">
+          <Card className="border-[#D8D0BE] bg-[#FDF9EE] p-6">
             <FileText className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
               Annual School Report

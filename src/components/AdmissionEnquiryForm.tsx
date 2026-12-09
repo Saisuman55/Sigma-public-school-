@@ -241,7 +241,7 @@ export function AdmissionEnquiryForm() {
               Your enquiry has been recorded with Sigma Public School, Khordha.
               Keep this reference number for follow-up:
             </p>
-            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-[#ffffff] px-4 py-2 font-mono text-base font-bold text-[#2a2137]">
+            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-[#FDF9EE] px-4 py-2 font-mono text-base font-bold text-[#2a2137]">
               {referenceNumber}
             </p>
             <p className="mt-3 text-xs text-emerald-800">
@@ -299,7 +299,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("parentName", parentName)}
             aria-invalid={Boolean(errors.parentName)}
             aria-describedby={errors.parentName ? "parent-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
             placeholder="e.g., Rajesh Mohanty…"
           />
           <div className="mt-1.5 min-h-[20px]">
@@ -339,7 +339,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("mobile", mobile)}
             aria-invalid={Boolean(errors.mobile)}
             aria-describedby={errors.mobile ? "mobile-err" : "mobile-help"}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
             placeholder="10-digit mobile number…"
           />
           <p id="mobile-help" className="mt-1 text-xs text-slate-600">
@@ -382,7 +382,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("studentName", studentName)}
             aria-invalid={Boolean(errors.studentName)}
             aria-describedby={errors.studentName ? "student-name-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
             placeholder="Student's full name…"
           />
           <div className="mt-1.5 min-h-[20px]">
@@ -418,7 +418,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("interestedClass", interestedClass)}
             aria-invalid={Boolean(errors.interestedClass)}
             aria-describedby={errors.interestedClass ? "class-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
           >
             <option value="">Select Class</option>
             {ALLOWED_CLASSES.map((cls) => (
@@ -475,7 +475,7 @@ export function AdmissionEnquiryForm() {
             onBlur={() => handleBlur("email", email)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-err" : undefined}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
             placeholder="parent@example.com…"
           />
           <div className="mt-1.5 min-h-[32px] lg:min-h-[20px]">
@@ -511,7 +511,7 @@ export function AdmissionEnquiryForm() {
                 }));
               }
             }}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
           >
             <option value="Phone">Phone Call</option>
             <option value="WhatsApp">WhatsApp</option>
@@ -531,7 +531,7 @@ export function AdmissionEnquiryForm() {
             name="preferred_callback_time"
             value={callbackTime}
             onChange={(e) => setCallbackTime(e.target.value)}
-            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+            className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
           >
             <option value="Morning (9:00 AM – 12:00 PM)">
               Morning (9:00 AM – 12:00 PM)
@@ -560,13 +560,13 @@ export function AdmissionEnquiryForm() {
           maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
+          className="mt-1.5 w-full rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] transition-colors duration-150 focus:border-[#c93418] sm:text-sm"
           placeholder="Any specific question regarding admission or campus visit…"
         />
       </div>
 
       {/* DPDP Privacy Consent Checkbox */}
-      <div className="mt-2 rounded-xl border border-[#dcdde3] bg-[#eceef2] px-4 pt-4 pb-2">
+      <div className="mt-2 rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] px-4 pt-4 pb-2">
         <label
           htmlFor="dpdp_consent"
           className="flex min-h-[44px] cursor-pointer items-start gap-3"

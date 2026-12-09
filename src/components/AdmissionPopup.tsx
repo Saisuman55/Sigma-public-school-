@@ -69,9 +69,9 @@ export function AdmissionPopup({
       open={open}
       onOpenChange={handleOpenChange}
       title="Admissions Open • 2027–28"
-      className="max-w-md border-[#dcdde3] bg-[#ffffff]"
+      className="max-w-md border-[#D8D0BE] bg-[#FDF9EE]"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#ffffff] p-4 sm:p-5 space-y-3.5">
+      <div className="min-h-0 flex-1 overflow-y-auto bg-[#FDF9EE] p-4 sm:p-5 space-y-3.5">
         {/* Visual Ad Spotlight */}
         <div className="relative overflow-hidden rounded-2xl border border-[#f29a1f]/55 bg-gradient-to-br from-[#2a2137] via-[#13325F] to-[#1e2130] p-5 text-center text-white shadow-md">
           <div
@@ -109,7 +109,7 @@ export function AdmissionPopup({
           {HIGHLIGHTS.map((item) => (
             <div
               key={item}
-              className="flex items-center justify-center gap-1 rounded-xl border border-[#dcdde3] bg-[#ffffff] px-2 py-2 text-[11px] font-bold text-[#2a2137]"
+              className="flex items-center justify-center gap-1 rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] px-2 py-2 text-[11px] font-bold text-[#2a2137]"
             >
               <CheckCircle2
                 className="h-3.5 w-3.5 shrink-0 text-[#c93418]"

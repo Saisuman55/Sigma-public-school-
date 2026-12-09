@@ -65,7 +65,7 @@ export function FloatingQuickActions({
             className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
           >
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f29a1f] opacity-70" />
-            <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#f29a1f] ring-2 ring-[#ffffff]" />
+            <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#f29a1f] ring-2 ring-[#FDF9EE]" />
           </span>
           <ClipboardEdit className="h-5 w-5" aria-hidden="true" />
         </Link>
@@ -76,7 +76,7 @@ export function FloatingQuickActions({
         <div className="group relative flex items-center justify-end">
           <span
             aria-hidden="true"
-            className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#2a2137] px-2.5 py-1 text-xs font-semibold text-[#ffffff] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
+            className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#2a2137] px-2.5 py-1 text-xs font-semibold text-[#FDF9EE] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
           >
             WhatsApp Us
           </span>
@@ -93,7 +93,7 @@ export function FloatingQuickActions({
               className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
             >
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-              <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#ffffff]" />
+              <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#FDF9EE]" />
             </span>
             <svg
               viewBox="0 0 24 24"

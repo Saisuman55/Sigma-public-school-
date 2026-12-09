@@ -14,7 +14,7 @@ export function Accordion({
   return (
     <div
       className={cn(
-        "divide-y divide-[#dcdde3] rounded-2xl border border-[#dcdde3] bg-[#ffffff]",
+        "divide-y divide-[#D8D0BE] rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE]",
         className
       )}
     >
@@ -48,7 +48,7 @@ export function AccordionItem({
             "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150",
             open
               ? "border-[#f29a1f] bg-[#2a2137] text-[#f8c677] shadow-xs"
-              : "border-[#c7c9d3] bg-[#eceef2] text-[#2a2137]"
+              : "border-[#c7c9d3] bg-[#E8F1FA] text-[#2a2137]"
           )}
           aria-hidden="true"
         >

@@ -80,9 +80,9 @@ export function Sheet({
     >
       <div
         data-sheet-panel
-        className="flex h-full w-full flex-col border-l border-[#dcdde3] bg-[#ffffff]/95 backdrop-blur-xl shadow-2xl"
+        className="flex h-full w-full flex-col border-l border-[#D8D0BE] bg-[#FDF9EE]/95 backdrop-blur-xl shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-[#dcdde3] px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#D8D0BE] px-4 py-3.5">
           {headerLeft || (
             <span className="font-heading text-sm font-bold text-[#2a2137]">
               {title}
@@ -92,7 +92,7 @@ export function Sheet({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close navigation menu"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#dcdde3] text-[#2a2137] transition-colors duration-150 hover:bg-[#eceef2] cursor-pointer"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#D8D0BE] text-[#2a2137] transition-colors duration-150 hover:bg-[#E8F1FA] cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -54,8 +54,8 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f5f5f7] flex flex-col justify-center px-4 py-10">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-sm sm:p-8">
+    <div className="min-h-dvh bg-[#F7F1E3] flex flex-col justify-center px-4 py-10">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-2.5 text-[#2a2137]">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
             <Lock className="h-5 w-5" />
@@ -99,7 +99,7 @@ function LoginForm() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] sm:text-sm"
+              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] sm:text-sm"
               placeholder="admin@sigmapublicschool.edu.in"
             />
           </div>
@@ -119,7 +119,7 @@ function LoginForm() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#c7c9d3] bg-[#ffffff] px-3.5 py-2.5 text-base text-[#1e2130] sm:text-sm"
+              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3.5 py-2.5 text-base text-[#1e2130] sm:text-sm"
             />
           </div>
 
@@ -170,7 +170,7 @@ function LoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#f5f5f7]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#F7F1E3]" />}>
       <LoginForm />
     </Suspense>
   );

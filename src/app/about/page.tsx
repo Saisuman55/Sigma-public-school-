@@ -38,18 +38,18 @@ export default async function AboutPage() {
     : "Sigma Public School, Khordha";
 
   return (
-    <div className="bg-[#f5f5f7]">
+    <div className="bg-[#F7F1E3]">
       <PageBanner
         title={`About ${settings.school_name}`}
         breadcrumb="About Us"
         subtitle={`Est. ${settings.established_year} in Khordha, Odisha — three decades of commitment to foundational learning, conceptual clarity, and character development from Pre-Nursery to Class X.`}
       />
 
-      {/* Band 1: School History (Warm Ivory #ffffff) */}
-      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
+      {/* Band 1: School History (Warm Ivory #FDF9EE) */}
+      <section className="border-b border-[#D8D0BE] bg-[#FDF9EE] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs sm:p-8">
+            <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs sm:p-8">
               <div className="grid gap-8 md:grid-cols-12 md:items-center">
                 <div className="md:col-span-8">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#c93418]">
@@ -77,12 +77,12 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Band 2: Vision & Mission (Cool Slate-Tint #dde8ea) */}
-      <section className="border-b border-[#dcdde3] bg-[#dde8ea] py-14 sm:py-16">
+      {/* Band 2: Vision & Mission (Cool Slate-Tint #DCEAF7) */}
+      <section className="border-b border-[#D8D0BE] bg-[#DCEAF7] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2">
             <Reveal delayMs={0}>
-              <div className="h-full rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 sm:p-7">
+              <div className="h-full rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 sm:p-7">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#2a2137] text-[#f29a1f]">
                   <Eye className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -96,7 +96,7 @@ export default async function AboutPage() {
             </Reveal>
 
             <Reveal delayMs={120}>
-              <div className="h-full rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 sm:p-7">
+              <div className="h-full rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 sm:p-7">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#2a2137] text-[#f29a1f]">
                   <Target className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -112,14 +112,14 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Band 3: Principal's Message (Warm Sandstone #f5f5f7) */}
-      <section className="border-b border-[#dcdde3] bg-[#f5f5f7] py-14 sm:py-16">
+      {/* Band 3: Principal's Message (Warm Sandstone #F7F1E3) */}
+      <section className="border-b border-[#D8D0BE] bg-[#F7F1E3] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs sm:p-8">
+            <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs sm:p-8">
               <div className="grid gap-8 md:grid-cols-12 md:items-start">
                 <div className="md:col-span-4">
-                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#dcdde3] bg-[#dde8ea]">
+                  <div className="flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-[#D8D0BE] bg-[#DCEAF7]">
                     {isSafeLinkUrl(settings.principal_photo_url) ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -168,11 +168,11 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Band 4: Philosophy, Management & Methodology (Warm Ivory #ffffff) */}
-      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
+      {/* Band 4: Philosophy, Management & Methodology (Warm Ivory #FDF9EE) */}
+      <section className="border-b border-[#D8D0BE] bg-[#FDF9EE] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs">
+            <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs">
               <Compass className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
               <h2 className="mt-3 font-heading text-lg font-bold text-[#1e2130]">
                 Educational Philosophy
@@ -182,7 +182,7 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs">
+            <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs">
               <HeartHandshake
                 className="h-5 w-5 text-[#c93418]"
                 aria-hidden="true"
@@ -195,7 +195,7 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs">
+            <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs">
               <BookOpenCheck
                 className="h-5 w-5 text-[#c93418]"
                 aria-hidden="true"

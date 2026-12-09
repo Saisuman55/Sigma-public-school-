@@ -84,7 +84,7 @@ export function BilingualAdmissionSummary() {
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex flex-col gap-4 border-b border-[#dcdde3] pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#D8D0BE] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-2.5">
           <div className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
             <Languages className="h-4 w-4" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function BilingualAdmissionSummary() {
         <div
           role="tablist"
           aria-label="Admission summary language"
-          className="inline-flex w-full shrink-0 gap-1.5 rounded-xl border-2 border-[#c7c9d3] bg-[#e2e4ea] p-1.5 shadow-inner sm:w-auto"
+          className="inline-flex w-full shrink-0 gap-1.5 rounded-xl border-2 border-[#c7c9d3] bg-[#D5E4F2] p-1.5 shadow-inner sm:w-auto"
         >
           <button
             type="button"
@@ -112,7 +112,7 @@ export function BilingualAdmissionSummary() {
             className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "en"
                 ? "border-2 border-[#f29a1f] bg-[#2a2137] text-white shadow-sm"
-                : "border border-[#c7c9d3] bg-[#ffffff] text-[#2a2137] hover:bg-[#eceef2]"
+                : "border border-[#c7c9d3] bg-[#FDF9EE] text-[#2a2137] hover:bg-[#E8F1FA]"
             }`}
           >
             English
@@ -125,7 +125,7 @@ export function BilingualAdmissionSummary() {
             className={`min-h-[40px] flex-1 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer sm:flex-initial ${
               lang === "or"
                 ? "border-2 border-[#f29a1f] bg-[#2a2137] text-white shadow-sm"
-                : "border border-[#c7c9d3] bg-[#ffffff] text-[#2a2137] hover:bg-[#eceef2]"
+                : "border border-[#c7c9d3] bg-[#FDF9EE] text-[#2a2137] hover:bg-[#E8F1FA]"
             }`}
           >
             ଓଡ଼ିଆ (Odia)
@@ -142,7 +142,7 @@ export function BilingualAdmissionSummary() {
             {t.highlights.map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-[#dcdde3] bg-[#eceef2] p-3.5"
+                className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-3.5"
               >
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[#c93418]">
                   {item.label}
@@ -159,7 +159,7 @@ export function BilingualAdmissionSummary() {
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#2a2137]">
             {t.docsTitle}
           </h3>
-          <ul className="space-y-2.5 rounded-xl border border-[#dcdde3] bg-[#eceef2] p-4 text-sm text-[#1e2130]">
+          <ul className="space-y-2.5 rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-4 text-sm text-[#1e2130]">
             {t.docs.map((doc) => (
               <li key={doc} className="flex items-start gap-2">
                 <CheckCircle2
@@ -173,7 +173,7 @@ export function BilingualAdmissionSummary() {
         </div>
       </div>
 
-      <p className="mt-4 rounded-xl border border-[#dcdde3] bg-[#dde8ea] px-4 py-2.5 text-xs font-medium text-[#2a2137]">
+      <p className="mt-4 rounded-xl border border-[#D8D0BE] bg-[#DCEAF7] px-4 py-2.5 text-xs font-medium text-[#2a2137]">
         {t.note}
       </p>
     </Card>

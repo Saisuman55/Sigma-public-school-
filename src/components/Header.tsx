@@ -261,8 +261,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   className={cn(
                     "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium transition-colors duration-150",
                     active
-                      ? "border border-[#f29a1f]/60 bg-[#dde8ea] font-bold text-[#2a2137]"
-                      : "text-[#1e2130] hover:bg-[#eceef2]"
+                      ? "border border-[#f29a1f]/60 bg-[#DCEAF7] font-bold text-[#2a2137]"
+                      : "text-[#1e2130] hover:bg-[#E8F1FA]"
                   )}
                 >
                   {link.label}
@@ -271,7 +271,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             }
           )}
 
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#dcdde3] pt-4">
+          <div className="mt-4 flex flex-col gap-2.5 border-t border-[#D8D0BE] pt-4">
             <Link
               href="/admissions"
               className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#2a2137] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#c93418]"
@@ -286,7 +286,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   normalizeTelHref(settings.phone) !== "" && (
                     <a
                       href={normalizeTelHref(settings.phone)}
-                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#c7c9d3] bg-[#eceef2] px-3 py-2 text-xs font-bold text-[#2a2137] hover:bg-[#dde8ea]"
+                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#c7c9d3] bg-[#E8F1FA] px-3 py-2 text-xs font-bold text-[#2a2137] hover:bg-[#DCEAF7]"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Call Office</span>

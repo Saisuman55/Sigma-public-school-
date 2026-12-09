@@ -59,22 +59,22 @@ const ACTIVITY_AREAS = [
 
 export default function ActivitiesPage() {
   return (
-    <div className="bg-[#f5f5f7]">
+    <div className="bg-[#F7F1E3]">
       <PageBanner
         title="Activities & Co-Curriculars"
         breadcrumb="Activities"
         subtitle="Balanced co-curricular programmes that build confidence, creativity, teamwork, and leadership alongside academics from Pre-Nursery to Class X."
       />
 
-      {/* Band 1: Co-Curricular Activity Areas (Warm Ivory #ffffff) */}
-      <section className="border-b border-[#dcdde3] bg-[#ffffff] py-14 sm:py-16">
+      {/* Band 1: Co-Curricular Activity Areas (Warm Ivory #FDF9EE) */}
+      <section className="border-b border-[#D8D0BE] bg-[#FDF9EE] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {ACTIVITY_AREAS.map((area, idx) => {
               const Icon = area.icon;
               return (
                 <Reveal key={area.title} delayMs={(idx % 3) * 100}>
-                  <div className="h-full rounded-2xl border border-[#dcdde3] bg-[#ffffff] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-sm">
+                  <div className="h-full rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-sm">
                     <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
