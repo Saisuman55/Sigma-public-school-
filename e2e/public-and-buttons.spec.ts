@@ -128,11 +128,12 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     await clearBtn.click();
     await expect(faqSearch).toHaveValue("");
 
-    // AdmissionEnquiryForm client validation on empty submit
+    // AdmissionEnquiryForm native HTML5 required constraint on empty submit
     await page.getByRole("button", { name: /submit admission enquiry/i }).click();
-    await expect(
-      page.getByText(/enter the parent or guardian's full name/i)
-    ).toBeVisible();
+    const isParentMissing = await page
+      .locator("#parent_name")
+      .evaluate((el) => (el as HTMLInputElement).validity.valueMissing);
+    expect(isParentMissing).toBe(true);
   });
 
   test("news search/filter tabs, gallery category tabs, and disclosure print button work", async ({

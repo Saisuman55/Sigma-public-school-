@@ -46,12 +46,12 @@ See `.env.example` for the full list:
   - SMTP/email delivery provides **at-least-once** semantics with `FOR UPDATE SKIP LOCKED`, lease expiration (`120s`), exponential backoff, and `DEAD_LETTER` caps.
 
 ## 4. Git Branch Reconciliation State
-- `main` (`origin/main`): `a4d3303a0af7cfcd16898e90634159889772dceb` (includes `55cc660` via merge `0f51d72`).
+- `main` (`origin/main`): `38206d0a8dcc421c39863b5de6d90824b81d1e87` (deployed to Production `sigma-public-school.vercel.app` prior to the independent audit; **note:** Production Vercel env vars currently lack `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, and `REQUIRE_TURNSTILE`, so configure a Production Turnstile widget before promoting further changes).
 - `feat/security-hardening-next15`: local-only at `55cc660` (ancestor of `main`).
 - `chore/nextjs-16-migration`: local-only at `3b05e25` (Next.js 16.5.1 branch, not pushed to `origin`).
-- `fix/outbox-consent-reconciliation`: current hardening branch created from `main` (`a4d3303`) with outbox permission/reliability fixes, gallery consent/staging fixes, updated unit tests, and reconciled documentation.
+- `fix/outbox-consent-reconciliation`: active remediation branch ahead of `main` with `20261209000006_audit_remediation.sql`, atomic enquiry+outbox RPC, fail-closed Production Turnstile default, gallery consent/media DELETE hardening, notice CRUD feedback, and committed Playwright E2E suite.
 
 ## 5. Pre-Production Staging Gate Checklist
-1. Create an isolated Supabase staging project and apply `20261209000003_security_hardening.sql` + `20261209000004_outbox_permissions_and_gallery_consent.sql`.
+1. Apply all migrations through `20261209000006_audit_remediation.sql` to staging (`madipuyzaikxbhvtsgsn`) first, then to Production (`ssjseephympahpwjdmjs`) only during an approved release window.
 2. Audit `admin_users` rows (`auth_user_id IS NULL` or duplicate/unconfirmed emails) and verify RLS with real `anon`, `authenticated`, `aal1`, `aal2`, and `service_role` JWTs.
-3. Configure staging `UPSTASH_REDIS_REST_URL`/`TOKEN`, `TURNSTILE_SECRET_KEY`/`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, and verified Resend/SMTP credentials, then run end-to-end staging tests before promoting to `main`.
+3. Configure Production-only `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `REQUIRE_TURNSTILE=true` (for the actual production domain), `UPSTASH_REDIS_REST_URL`/`TOKEN`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, and verified Resend/SMTP credentials before promoting `fix/outbox-consent-reconciliation` to `main`.
