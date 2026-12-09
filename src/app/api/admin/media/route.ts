@@ -35,6 +35,11 @@ export async function POST(request: NextRequest) {
         ? folder
         : "gallery";
 
+    // Student/campus gallery photographs MUST always enter private-staging and
+    // require a verified parental consent + senior admin approval workflow.
+    // Never publish gallery images directly via publishNow=true.
+    const effectivePublishNow = safeFolder === "gallery" ? false : publishNow;
+
     const rawBuffer = Buffer.from(await file.arrayBuffer());
 
     if (kind === "pdf") {
@@ -68,7 +73,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      if (!publishNow) {
+      if (!effectivePublishNow) {
         await logAdminAudit({
           actorAuthUserId: auth.userId,
           actorRole: auth.role,
@@ -128,7 +133,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!publishNow) {
+    if (!effectivePublishNow) {
       await logAdminAudit({
         actorAuthUserId: auth.userId,
         actorRole: auth.role,
@@ -136,7 +141,13 @@ export async function POST(request: NextRequest) {
         resourceType: "storage",
         resourceId: objectPath,
       });
-      return NextResponse.json({ stagedPath: objectPath }, { status: 201 });
+      return NextResponse.json(
+        {
+          stagedPath: objectPath,
+          requiresConsentApproval: safeFolder === "gallery",
+        },
+        { status: 201 }
+      );
     }
 
     const { error: pubErr } = await auth.supabase.storage

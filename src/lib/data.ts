@@ -143,6 +143,9 @@ export const getPublishedGallery = cache(
         .from("gallery_items")
         .select("*")
         .eq("is_published", true)
+        .eq("consent_status", "VERIFIED")
+        .not("approved_by", "is", null)
+        .not("approved_at", "is", null)
         .order("created_at", { ascending: false });
 
       if (limit) {

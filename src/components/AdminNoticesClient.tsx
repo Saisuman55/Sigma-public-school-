@@ -35,8 +35,9 @@ export function AdminNoticesClient({
   // New Gallery Form
   const [gTitle, setGTitle] = useState("");
   const [gCategory, setGCategory] = useState<GalleryCategory>("CAMPUS");
-  const [gImageUrl, setGImageUrl] = useState("");
+  const [gStagedPath, setGStagedPath] = useState("");
   const [gCaption, setGCaption] = useState("");
+  const [galleryActionId, setGalleryActionId] = useState<string | null>(null);
 
   const createNotice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,64 +106,160 @@ export function AdminNoticesClient({
     setFeedback("");
     setFeedbackError(false);
 
-    const { url, error } = await uploadSchoolMediaImage(file, "gallery");
+    const { stagedPath, error } = await uploadSchoolMediaImage(file, "gallery");
     setUploadingImage(false);
 
-    if (error || !url) {
+    if (error || !stagedPath) {
       setFeedbackError(true);
       setFeedback(error ?? "Image upload failed.");
       return;
     }
 
-    setGImageUrl(url);
+    setGStagedPath(stagedPath);
     setFeedbackError(false);
-    setFeedback("Image uploaded to school-media. Click \"Add Photo\" to publish.");
+    setFeedback(
+      "Image staged privately in private-staging. Save draft, then verify parental consent to publish."
+    );
   };
 
   const createGalleryItem = async (e: React.FormEvent) => {
     e.preventDefault();
-    const supabase = createBrowserSupabaseClient();
-    if (!supabase) {
-      setFeedbackError(true);
-      setFeedback("Supabase is not configured.");
-      return;
-    }
+    setFeedback("");
+    setFeedbackError(false);
 
-    const { data, error } = await supabase
-      .from("gallery_items")
-      .insert({
+    const res = await fetch("/api/admin/gallery", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
         title: gTitle.trim(),
         category: gCategory,
-        image_url: gImageUrl.trim(),
+        stagedPath: gStagedPath.trim(),
         caption: gCaption.trim(),
-        is_published: false,
-        consent_status: "PENDING",
-      })
-      .select()
-      .single();
+      }),
+    });
 
-    if (error) {
+    const data = (await res.json()) as { item?: GalleryItem; error?: string };
+    if (!res.ok || !data.item) {
       setFeedbackError(true);
-      setFeedback(`Error adding gallery item: ${error.message}`);
+      setFeedback(data.error ?? "Error adding gallery draft.");
       return;
     }
 
-    setGallery((prev) => [data as GalleryItem, ...prev]);
+    setGallery((prev) => [data.item as GalleryItem, ...prev]);
     setGTitle("");
-    setGImageUrl("");
+    setGStagedPath("");
     setGCaption("");
     setFeedbackError(false);
-    setFeedback("Gallery photo saved as draft pending consent verification.");
+    setFeedback(
+      "Gallery photo saved as private draft (PENDING parental consent & senior admin approval)."
+    );
+  };
+
+  const approveAndPublishGalleryItem = async (item: GalleryItem) => {
+    const consentReference = window.prompt(
+      "Enter Parental Consent Reference / Form ID (e.g. SPS-CONSENT-2026-041):",
+      item.consent_reference || ""
+    );
+    if (!consentReference || !consentReference.trim()) return;
+
+    const defaultDate =
+      item.consent_date || new Date().toISOString().slice(0, 10);
+    const consentDate = window.prompt(
+      "Enter Consent Date (YYYY-MM-DD):",
+      defaultDate
+    );
+    if (!consentDate || !consentDate.trim()) return;
+
+    setGalleryActionId(item.id);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const res = await fetch("/api/admin/gallery", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "APPROVE_AND_PUBLISH",
+        id: item.id,
+        consentReference: consentReference.trim(),
+        consentDate: consentDate.trim(),
+      }),
+    });
+
+    setGalleryActionId(null);
+    const data = (await res.json()) as { item?: GalleryItem; error?: string };
+    if (!res.ok || !data.item) {
+      setFeedbackError(true);
+      setFeedback(data.error ?? "Failed to approve and publish.");
+      return;
+    }
+
+    setGallery((prev) =>
+      prev.map((g) => (g.id === item.id ? (data.item as GalleryItem) : g))
+    );
+    setFeedbackError(false);
+    setFeedback("Consent verified and photograph published to school-media.");
+  };
+
+  const withdrawGalleryConsent = async (item: GalleryItem) => {
+    if (
+      !window.confirm(
+        "Withdraw consent for this photograph? This immediately removes the public image from school-media and hides it from the website."
+      )
+    ) {
+      return;
+    }
+
+    setGalleryActionId(item.id);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const res = await fetch("/api/admin/gallery", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "WITHDRAW_CONSENT",
+        id: item.id,
+      }),
+    });
+
+    setGalleryActionId(null);
+    const data = (await res.json()) as { item?: GalleryItem; error?: string };
+    if (!res.ok || !data.item) {
+      setFeedbackError(true);
+      setFeedback(data.error ?? "Failed to withdraw consent.");
+      return;
+    }
+
+    setGallery((prev) =>
+      prev.map((g) => (g.id === item.id ? (data.item as GalleryItem) : g))
+    );
+    setFeedbackError(false);
+    setFeedback(
+      "Parental consent withdrawn and public storage object removed."
+    );
   };
 
   const deleteGalleryItem = async (id: string) => {
-    if (!window.confirm("Remove this photograph from the gallery?")) return;
-    const supabase = createBrowserSupabaseClient();
-    if (!supabase) return;
-    const { error } = await supabase.from("gallery_items").delete().eq("id", id);
-    if (!error) {
-      setGallery((prev) => prev.filter((g) => g.id !== id));
+    if (!window.confirm("Permanently remove this photograph and its storage file?"))
+      return;
+    setGalleryActionId(id);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const res = await fetch(
+      `/api/admin/gallery?id=${encodeURIComponent(id)}`,
+      { method: "DELETE" }
+    );
+    setGalleryActionId(null);
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) {
+      setFeedbackError(true);
+      setFeedback(data.error ?? "Failed to delete gallery item.");
+      return;
     }
+    setGallery((prev) => prev.filter((g) => g.id !== id));
+    setFeedbackError(false);
+    setFeedback("Gallery record and storage object deleted.");
   };
 
   return (
@@ -378,16 +475,16 @@ export function AdminNoticesClient({
           </div>
           <div>
             <label htmlFor="g-url" className="block text-xs font-bold text-[#4A586E]">
-              Image URL (Supabase Storage `school-media`) *
+              Private Staging Path (<code>private-staging</code>) *
             </label>
             <div className="mt-1 flex items-center gap-2">
               <input
                 id="g-url"
                 type="text"
                 required
-                value={gImageUrl}
-                onChange={(e) => setGImageUrl(e.target.value)}
-                placeholder="https://... or /school-assets/..."
+                readOnly
+                value={gStagedPath}
+                placeholder="Upload a PNG/JPG/WebP to stage..."
                 className="w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
               />
               <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
@@ -396,10 +493,10 @@ export function AdminNoticesClient({
                 ) : (
                   <Upload className="h-4 w-4" />
                 )}
-                <span>{uploadingImage ? "Uploading..." : "Upload"}</span>
+                <span>{uploadingImage ? "Staging..." : "Upload"}</span>
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                  accept="image/png,image/jpeg,image/webp"
                   className="sr-only"
                   disabled={uploadingImage}
                   onChange={(e) => {
@@ -411,8 +508,8 @@ export function AdminNoticesClient({
               </label>
             </div>
             <p className="mt-1 text-[11px] text-[#5A6778]">
-              PNG, JPG, WebP, or SVG • Max 5 MB (uploads to{" "}
-              <code>school-media</code>)
+              PNG, JPG, or WebP • Max 5 MB (staged in{" "}
+              <code>private-staging</code> until parental consent &amp; senior admin approval)
             </p>
           </div>
           <div>
@@ -436,39 +533,112 @@ export function AdminNoticesClient({
         </form>
 
         <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
-          {gallery.map((item) => (
-            <div
-              key={item.id}
-              className="overflow-hidden rounded-xl border border-[#B3AA96] bg-[#E4DDD0]"
-            >
-              <div className="aspect-4/3 bg-[#D4CCB9]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image_url}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="flex items-center justify-between p-3">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-[#1D4F91]">
-                    {item.category}
-                  </span>
-                  <p className="text-xs font-bold text-[#102B52]">
-                    {item.title}
-                  </p>
+          {gallery.map((item) => {
+            const consentStatus = item.consent_status ?? "PENDING";
+            const isApprovedAndLive =
+              item.is_published &&
+              consentStatus === "VERIFIED" &&
+              Boolean(item.approved_by);
+            const busy = galleryActionId === item.id;
+
+            return (
+              <div
+                key={item.id}
+                className="overflow-hidden rounded-xl border border-[#B3AA96] bg-[#E4DDD0]"
+              >
+                <div className="aspect-4/3 bg-[#D4CCB9] flex items-center justify-center">
+                  {item.image_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={item.image_url}
+                      alt={item.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="px-3 text-center text-xs font-semibold text-[#4A586E]">
+                      {consentStatus === "WITHDRAWN"
+                        ? "Consent Withdrawn — Public File Removed"
+                        : "Private Staging (Awaiting Consent Approval)"}
+                    </span>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => deleteGalleryItem(item.id)}
-                  aria-label="Delete gallery item"
-                  className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="space-y-2 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase text-[#1D4F91]">
+                        {item.category}
+                      </span>
+                      <p className="text-xs font-bold text-[#102B52]">
+                        {item.title}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => deleteGalleryItem(item.id)}
+                      aria-label="Delete gallery item"
+                      className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                    <span
+                      className={`rounded-full px-2 py-0.5 ${
+                        consentStatus === "VERIFIED"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : consentStatus === "WITHDRAWN"
+                          ? "bg-red-100 text-red-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      Consent: {consentStatus}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 ${
+                        isApprovedAndLive
+                          ? "bg-[#102B52] text-[#FAF8F4]"
+                          : "bg-[#D4CCB9] text-[#3B495C]"
+                      }`}
+                    >
+                      {isApprovedAndLive ? "Approved & Live" : "Not Public"}
+                    </span>
+                  </div>
+
+                  {item.consent_reference ? (
+                    <p className="text-[11px] text-[#4A586E]">
+                      Ref: {item.consent_reference}
+                      {item.consent_date ? ` (${item.consent_date})` : ""}
+                    </p>
+                  ) : null}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {!isApprovedAndLive && consentStatus !== "WITHDRAWN" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => approveAndPublishGalleryItem(item)}
+                        className="rounded-lg bg-[#102B52] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50"
+                      >
+                        Verify Consent &amp; Publish
+                      </button>
+                    )}
+                    {consentStatus !== "WITHDRAWN" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => withdrawGalleryConsent(item)}
+                        className="rounded-lg border border-red-300 bg-white/70 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Withdraw Consent
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

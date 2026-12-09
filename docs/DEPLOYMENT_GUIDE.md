@@ -19,17 +19,21 @@ See `.env.example` for the full list:
 2. Verify that all legitimate administrators have `auth_user_id` populated (`SELECT email, auth_user_id, role, is_active FROM public.admin_users;`).
 3. On next login at `/admin/login`, each administrator is directed to `/admin/mfa` to enroll/verify TOTP MFA (`aal2`) before accessing CMS data.
 
-## 3. Email Outbox Scheduling & Vercel Hobby Plan Limitation
+## 3. Email Outbox Scheduling & External 5-Minute Scheduler Comparison
 - **Current `vercel.json` configuration**: `{ "path": "/api/cron/email-outbox", "schedule": "0 2 * * *" }` (daily at `02:00 UTC` / `07:30 IST`).
-- **Why daily**: Vercel Hobby supports at most **one** cron execution per day per cron job (within the scheduled hour, not guaranteed to the exact minute, and without automatic retries). A 24-hour queue delay is **not suitable** as the long-term SLA for parent admission enquiries.
-- **Recommended Options (No Billing Change Made Automatically)**:
-  - **Option A — Keep Vercel Hobby + External 5-Minute Scheduler (Recommended for low cost)**:
-    - **Upstash QStash** (free tier available, built-in retries, dead-lettering, custom `Authorization: Bearer <CRON_SECRET>` header) or **Supabase Cron (`pg_cron` + `pg_net`)** calling `GET https://<NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox` every 5 minutes (`*/5 * * * *` UTC) with `Authorization: Bearer <CRON_SECRET>`.
-    - Never pass `CRON_SECRET` in URL query parameters or commit it to Git.
-    - Keep `vercel.json`'s daily `0 2 * * *` cron only as a safe idempotent backup (overlapping calls are safe thanks to `FOR UPDATE SKIP LOCKED` + lease-guarded updates).
-  - **Option B — Upgrade Vercel to Pro**:
-    - Enables native `*/5 * * * *` Vercel Cron without an external scheduler, at monthly Pro seat cost.
-  - **Terms-of-Use Note (Non-Legal Flag)**: Review Vercel Hobby's personal/non-commercial usage terms to confirm whether an official school website and admissions portal requires Vercel Pro regardless of cron frequency.
+- **Why daily**: Vercel Hobby supports at most **one** cron execution per day per cron job (within the scheduled hour, not exact-minute, no automatic retries). A 24-hour queue delay is **not suitable** as the long-term SLA for parent admission enquiries.
+
+### External 5-Minute Scheduler Comparison (Not Activated — Requires Staging Verification & Approval)
+
+| Option | Min Interval | Free Tier / Pricing | Retry Behaviour | Custom `Authorization` Header | Monitoring & Complexity |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **A. Supabase Cron (`pg_cron` + `pg_net`)** | 1 minute (`*/5 * * * *` supported) | Included on Supabase Free/Pro (subject to project pause on idle Free tier) | `pg_net` logs HTTP responses in `net._http_response`; retries handled by outbox DB state | Yes (`headers := '{"Authorization":"Bearer ..."}'` stored in Supabase Vault) | Low infra footprint, runs inside DB; requires Supabase Vault secret setup |
+| **B. Upstash QStash** | 1 minute (`*/5 * * * *` supported) | Free tier (up to 500 messages/day, schedules supported); pay-as-you-go beyond | Built-in exponential backoff retries + DLQ | Yes (`Upstash-Forward-Authorization: Bearer <CRON_SECRET>`) + request signature verification | Best delivery visibility & retry dashboard; zero DB Vault config |
+| **C. External HTTPS Cron (e.g. cron-job.org)** | 1 minute (`*/5 * * * *` supported) | Free tier available | Limited retries; disables job after repeated consecutive failures | Yes (`Authorization: Bearer <CRON_SECRET>`) | Simple web UI; introduces external third-party uptime dependency |
+| **D. Upgrade Vercel to Pro** | 1 minute | Pro plan monthly per-seat billing | Native Vercel invocation; outbox handles retries | Native `CRON_SECRET` header injection | Simplest native setup if Pro is already chosen |
+
+- **Security Rule**: Always invoke `GET https://<NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox` with `Authorization: Bearer <CRON_SECRET>`. Never put `CRON_SECRET` in URL query parameters, logs, or Git.
+- **Terms-of-Use Note (Non-Legal Flag)**: Review Vercel Hobby's personal/non-commercial usage terms to confirm whether an official school website and admissions portal requires Vercel Pro regardless of cron frequency.
 - **Resend HTTP 403 Root Cause & SMTP Delivery**:
   - Earlier production logs showed `Resend returned status 403` when using the unverified fallback sender (`onboarding@resend.dev`) or an unverified sending domain/API key scope.
   - Before relying on Resend in staging/production, verify the school's sending domain in Resend and configure `SMTP_FROM` to use that verified domain (or configure `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`).

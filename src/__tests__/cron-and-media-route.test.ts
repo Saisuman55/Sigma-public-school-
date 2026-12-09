@@ -26,7 +26,13 @@ vi.mock("@/lib/auth/admin-guard", () => ({
 vi.mock("@/lib/media-security", () => ({
   MAX_PDF_BYTES: 10 * 1024 * 1024,
   isValidPdfSignature: () => true,
-  sanitizeAndReencodeImage: vi.fn(),
+  sanitizeAndReencodeImage: vi.fn(async () => ({
+    buffer: Buffer.from("clean-jpeg"),
+    extension: "jpg",
+    contentType: "image/jpeg",
+    width: 800,
+    height: 600,
+  })),
 }));
 
 import { GET as cronGet } from "@/app/api/cron/email-outbox/route";
@@ -109,6 +115,31 @@ describe("/api/cron/email-outbox", () => {
     expect(body.ok).toBe(false);
     expect(body.claimError).toContain("permission denied");
   });
+
+  it("handles concurrent cron invocations with distinct workerIds", async () => {
+    mockProcessEmailOutboxBatch.mockResolvedValue({
+      ok: true,
+      claimed: 1,
+      sentCount: 1,
+      failedCount: 0,
+      deadLetterCount: 0,
+      updateErrorCount: 0,
+    });
+
+    const req1 = new NextRequest("https://example.org/api/cron/email-outbox", {
+      headers: { authorization: "Bearer super-secret-cron-token" },
+    });
+    const req2 = new NextRequest("https://example.org/api/cron/email-outbox", {
+      headers: { authorization: "Bearer super-secret-cron-token" },
+    });
+
+    const [res1, res2] = await Promise.all([cronGet(req1), cronGet(req2)]);
+    expect(res1.status).toBe(200);
+    expect(res2.status).toBe(200);
+    const [b1, b2] = await Promise.all([res1.json(), res2.json()]);
+    expect(b1.workerId).not.toBe(b2.workerId);
+    expect(mockProcessEmailOutboxBatch).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("/api/admin/media", () => {
@@ -169,6 +200,42 @@ describe("/api/admin/media", () => {
     expect(mockLogAdminAudit).toHaveBeenCalledWith(
       expect.objectContaining({ action: "STAGE_PDF" })
     );
+  });
+
+  it("forces gallery images into private-staging even when publishNow=true is supplied", async () => {
+    mockRequireAdminApi.mockResolvedValue({
+      ok: true,
+      auth: {
+        userId: "admin-1",
+        role: "SCHOOL_ADMIN",
+        supabase: { storage: { from: mockStorageFrom } },
+      },
+    });
+
+    const formData = new FormData();
+    formData.append(
+      "file",
+      new File([Buffer.from("jpeg-bytes")], "student-event.jpg", {
+        type: "image/jpeg",
+      })
+    );
+    formData.append("kind", "image");
+    formData.append("folder", "gallery");
+    formData.append("publishNow", "true");
+
+    const req = new NextRequest("https://example.org/api/admin/media", {
+      method: "POST",
+      body: formData,
+    });
+
+    const res = await mediaPost(req);
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.stagedPath).toMatch(/^gallery\/.+\.jpg$/);
+    expect(body.requiresConsentApproval).toBe(true);
+    expect(body.url).toBeUndefined();
+    expect(mockStorageFrom).toHaveBeenCalledWith("private-staging");
+    expect(mockStorageFrom).not.toHaveBeenCalledWith("school-media");
   });
 
   it("rejects invalid bucket or path traversal on DELETE", async () => {

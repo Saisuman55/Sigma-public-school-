@@ -15,19 +15,24 @@
 - **Atomic Email Outbox**:
   - Enqueues notifications into `email_outbox`; `GET /api/cron/email-outbox` processes batches via `FOR UPDATE SKIP LOCKED` (`claim_email_outbox_jobs`), protected by `timingSafeEqual` on `CRON_SECRET`.
   - Migration `20261209000004_outbox_permissions_and_gallery_consent.sql` explicitly grants `EXECUTE` on `claim_email_outbox_jobs` to `service_role` while keeping `PUBLIC`, `anon`, and `authenticated` revoked.
-  - Status updates are lease-guarded (`.eq("status", "PROCESSING").eq("locked_by", workerId).select("id").maybeSingle()`), claim failures are distinguished from empty queues (returning HTTP `500`), Resend `400`/`401`/`403`/`422` errors are classified as permanent (`DEAD_LETTER`), and batch logs are PII-free.
-  - `vercel.json` runs daily at `0 2 * * *` (02:00 UTC) for Vercel Hobby compatibility; an external 5-minute scheduler (e.g. Upstash QStash or Supabase `pg_cron`+`pg_net`) is recommended for timely parent notifications.
+  - Status updates are lease-guarded (`.eq("status", "PROCESSING").eq("locked_by", workerId).select("id").maybeSingle()`), claim failures return HTTP `500`, Resend `400`/`401`/`403`/`422` errors are classified as permanent (`DEAD_LETTER`), transient/rate-limit errors remain retryable with exponential backoff, and batch logs are PII-free.
+  - **At-Least-Once Semantics**: If SMTP/Resend succeeds just before a network/DB failure updating the outbox row, a duplicate send can occur after lease expiry (`120s`).
+  - `vercel.json` runs daily at `0 2 * * *` (02:00 UTC) for Vercel Hobby compatibility; an external 5-minute scheduler is recommended before production launch.
 
-## 3. Media, Gallery Consent & PDF Security (`src/lib/media-security.ts`, `/api/admin/media`)
-- Rejects `image/svg+xml` and invalid magic-byte signatures.
-- Re-encodes PNG/JPEG/WebP via `sharp` to strip EXIF/location metadata and enforce pixel bounds.
-- `POST /api/admin/media` defaults `publishNow` to `"false"`, staging uploads in private `private-staging` until explicitly published to `school-media` or `public-disclosures`.
-- `DELETE /api/admin/media` enforces AAL2 admin authorization, validates bucket/path traversal, removes the storage object, and records `DELETE_MEDIA` in `admin_audit_logs`.
-- Migration `20261209000004` updates `"Public can read published gallery_items"` RLS policy to require `is_published = true AND consent_status = 'VERIFIED' AND approved_by IS NOT NULL`.
+## 3. Storage Buckets, Gallery Consent & Media Security (`src/lib/media-security.ts`, `/api/admin/media`, `/api/admin/gallery`)
+- **Bucket Visibility**: `private-staging` is private (`public = false`). `school-media` and `public-disclosures` are public buckets (`public = true`), meaning direct public URLs bypass Storage RLS once an object is placed there.
+- **Mandatory Staging for Gallery Photographs**: `POST /api/admin/media` rejects `image/svg+xml`, validates magic bytes, re-encodes PNG/JPEG/WebP via `sharp` (stripping EXIF metadata), and **forces `folder === "gallery"` uploads into `private-staging` even if `publishNow=true` is passed**. Only `branding` (logo/principal portrait) or `disclosures` PDFs may publish directly when `publishNow=true`.
+- **Consent & Senior Admin Approval Gate**:
+  - `CONTENT_EDITOR` / `CMS_EDITOR` can only create `PENDING` drafts (`is_published = false`, `approved_by = null`, `approved_at = null`) via `POST /api/admin/gallery` and RLS.
+  - Only `SUPER_ADMIN` and `SCHOOL_ADMIN` can execute `PATCH /api/admin/gallery` (`APPROVE_AND_PUBLISH`), which validates non-empty `consentReference` and non-future `consentDate`, moves the object from `private-staging` to `school-media`, sets `consent_status = 'VERIFIED'`, `approved_by`, `approved_at`, `is_published = true`, and logs `PUBLISH_GALLERY_ITEM`.
+  - Migration `20261209000004` requires `is_published = true AND consent_status = 'VERIFIED' AND consent_reference <> '' AND consent_date IS NOT NULL AND approved_by IS NOT NULL AND approved_at IS NOT NULL` for public `gallery_items` reads.
+- **Consent Withdrawal & Deletion**:
+  - `PATCH /api/admin/gallery` (`WITHDRAW_CONSENT`) and `DELETE /api/admin/gallery` remove the public object from `school-media` and any staged file from `private-staging` **before** updating/deleting the DB row; if storage deletion fails, the endpoint returns HTTP `500` and aborts without reporting success.
+  - **CDN Cache Propagation Note**: Published `school-media` objects use `Cache-Control: public, max-age=3600` (down from 86400s). After `WITHDRAW_CONSENT` removes the object from Supabase Storage, CDN edge caches may serve previously cached responses until TTL expiry (up to 1 hour).
 
 ## 4. Transport & Browser Headers (`next.config.ts`)
 - Configures `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, and progressive `Content-Security-Policy-Report-Only`.
 
 ## 5. Known Transitive Dependency Advisory
-- `next@15.5.29` bundles `postcss@8.4.31` inside its published tarball (`node_modules/next/node_modules/postcss`), which triggers `npm audit` for `postcss <=8.5.22` (`GHSA-qx2v-qp2m-jg93`, `GHSA-6g55-p6wh-862q`, `GHSA-fxqj-rqcc-2cmp`, `GHSA-r28c-9q8g-f849`). Because Next.js only runs its internal PostCSS at build time on static project CSS, the vulnerable path is not reachable via untrusted user input.
-- A separate `chore/nextjs-16-migration` branch (`3b05e25`) verified `next@16.5.1` (`postcss@8.5.23`, **0 `npm audit` vulnerabilities**, clean `tsc` + `vitest` + `next build`), with 5 React-Compiler ESLint rules and `middleware.ts` → `proxy.ts` migration remaining before merging.
+- `next@15.5.29` bundles `postcss@8.4.31` inside its published tarball (`node_modules/next/node_modules/postcss`), which triggers `npm audit` for `postcss <=8.5.22`. Because Next.js only runs its internal PostCSS at build time on static project CSS, the vulnerable path is not reachable via untrusted user input.
+- A separate `chore/nextjs-16-migration` branch (`3b05e25`) verified `next@16.5.1` (`postcss@8.5.23`, **0 `npm audit` vulnerabilities**), with 5 React-Compiler ESLint rules and `middleware.ts` → `proxy.ts` migration remaining before merging.

@@ -133,13 +133,23 @@ export interface NoticeEvent {
   created_at: string;
 }
 
+export type GalleryConsentStatus = "PENDING" | "VERIFIED" | "WITHDRAWN";
+
 export interface GalleryItem {
   id: string;
   title: string;
   category: GalleryCategory;
   image_url: string;
+  staged_path?: string;
+  storage_path?: string;
   caption: string;
   is_published: boolean;
+  consent_status?: GalleryConsentStatus;
+  consent_reference?: string;
+  consent_date?: string | null;
+  approved_by?: string | null;
+  approved_at?: string | null;
+  withdrawn_at?: string | null;
   created_at: string;
 }
 
