@@ -91,7 +91,7 @@ export function AcademicsTabs() {
         return (
           <TabsContent key={stage.id} value={stage.id}>
             <Card className="p-6 sm:p-8">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8D0BE] pb-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CBBFA4] pb-5">
                 <div>
                   <Badge variant="gold">{stage.classes}</Badge>
                   <h2 className="mt-2 font-heading text-2xl font-bold text-[#2a2137]">
@@ -115,7 +115,7 @@ export function AcademicsTabs() {
                   {stage.subjects.map((sub) => (
                     <li
                       key={sub}
-                      className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] px-3.5 py-1.5 text-xs font-semibold text-[#2a2137]"
+                      className="rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] px-3.5 py-1.5 text-xs font-semibold text-[#2a2137]"
                     >
                       {sub}
                     </li>

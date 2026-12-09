@@ -14,9 +14,9 @@ export const buttonVariants = {
       "border-2 border-[#1e2130] bg-[#2a2137] text-white shadow-sm hover:border-[#c93418] hover:bg-[#c93418] hover:shadow-md",
     gold: "border-2 border-[#d98212] bg-[#f29a1f] text-[#2a2137] font-bold shadow-sm hover:bg-[#E5B454] hover:shadow-md",
     outline:
-      "border-2 border-[#2a2137]/70 bg-[#FDF9EE] text-[#2a2137] font-bold shadow-xs hover:border-[#2a2137] hover:bg-[#E8F1FA] hover:shadow-sm",
+      "border-2 border-[#2a2137]/70 bg-[#F5ECD7] text-[#2a2137] font-bold shadow-xs hover:border-[#2a2137] hover:bg-[#E2EEF9] hover:shadow-sm",
     ghost:
-      "border border-[#c7c9d3] bg-[#FDF9EE]/70 text-[#2a2137] hover:border-[#2a2137]/60 hover:bg-[#E8F1FA]",
+      "border border-[#c7c9d3] bg-[#F5ECD7]/70 text-[#2a2137] hover:border-[#2a2137]/60 hover:bg-[#E2EEF9]",
   },
   size: {
     sm: "min-h-[38px] px-3.5 py-1.5 text-xs",

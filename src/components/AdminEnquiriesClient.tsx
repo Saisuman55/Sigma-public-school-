@@ -152,7 +152,7 @@ export function AdminEnquiriesClient({
       </div>
 
       {/* UTM Source Breakdown */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-4">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-4">
         <p className="text-xs font-bold uppercase tracking-wider text-[#5e606b]">
           Enquiry Source Breakdown
         </p>
@@ -161,7 +161,7 @@ export function AdminEnquiriesClient({
             utmBreakdown.map(([source, count]) => (
               <span
                 key={source}
-                className="rounded-lg border border-[#D8D0BE] bg-[#E8F1FA] px-3 py-1 text-xs font-medium text-[#2a2137]"
+                className="rounded-lg border border-[#CBBFA4] bg-[#E2EEF9] px-3 py-1 text-xs font-medium text-[#2a2137]"
               >
                 {source}: <strong>{count}</strong>
               </span>
@@ -182,7 +182,7 @@ export function AdminEnquiriesClient({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search parent, student, mobile, or reference..."
             aria-label="Search enquiries"
-            className="w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] pl-9 pr-3 text-sm"
+            className="w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] pl-9 pr-3 text-sm"
           />
         </div>
 
@@ -192,7 +192,7 @@ export function AdminEnquiriesClient({
           onChange={(e) =>
             setStatusFilter(e.target.value as "ALL" | EnquiryStatus)
           }
-          className="min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3 text-sm font-medium text-[#2a2137]"
+          className="min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 text-sm font-medium text-[#2a2137]"
         >
           <option value="ALL">All Statuses</option>
           {STATUS_OPTIONS.map((st) => (
@@ -215,7 +215,7 @@ export function AdminEnquiriesClient({
           filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-5 shadow-xs space-y-4"
+              className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-5 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -232,7 +232,7 @@ export function AdminEnquiriesClient({
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <a
                       href={`tel:${item.mobile.replace(/\D/g, "").length === 10 ? `+91${item.mobile.replace(/\D/g, "")}` : item.mobile}`}
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#c7c9d3] bg-[#E8F1FA] px-3 py-1.5 text-xs font-bold text-[#2a2137] hover:bg-[#DCEAF7]"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#c7c9d3] bg-[#E2EEF9] px-3 py-1.5 text-xs font-bold text-[#2a2137] hover:bg-[#CFE2F3]"
                     >
                       <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{item.mobile}</span>
@@ -259,7 +259,7 @@ export function AdminEnquiriesClient({
                         status: e.target.value as EnquiryStatus,
                       })
                     }
-                    className="min-h-[44px] w-full rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-base font-bold text-[#2a2137] sm:w-auto sm:text-xs"
+                    className="min-h-[44px] w-full rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-base font-bold text-[#2a2137] sm:w-auto sm:text-xs"
                   >
                     {STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
@@ -277,7 +277,7 @@ export function AdminEnquiriesClient({
                   {item.utm_source ? ` • Source: ${item.utm_source}` : ""}
                 </p>
                 {item.message && (
-                  <p className="rounded-lg bg-[#E8F1FA] p-2.5 text-[#5e606b]">
+                  <p className="rounded-lg bg-[#E2EEF9] p-2.5 text-[#5e606b]">
                     &ldquo;{item.message}&rdquo;
                   </p>
                 )}
@@ -310,7 +310,7 @@ export function AdminEnquiriesClient({
             </div>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-[#c7c9d3] bg-[#FDF9EE] p-10 text-center text-sm text-[#5e606b]">
+          <div className="rounded-xl border border-dashed border-[#c7c9d3] bg-[#F5ECD7] p-10 text-center text-sm text-[#5e606b]">
             No admission enquiries match your current filter.
           </div>
         )}

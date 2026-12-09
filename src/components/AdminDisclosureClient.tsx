@@ -209,14 +209,14 @@ export function AdminDisclosureClient({
       {statusMsg && (
         <div
           role="status"
-          className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] px-4 py-3 text-sm font-semibold text-[#c93418]"
+          className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] px-4 py-3 text-sm font-semibold text-[#c93418]"
         >
           {statusMsg}
         </div>
       )}
 
       {/* Section A */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 space-y-4">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 space-y-4">
         <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           Section A: General Information
         </h2>
@@ -245,7 +245,7 @@ export function AdminDisclosureClient({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, [key]: e.target.value }))
                 }
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-sm text-[#1e2130]"
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-sm text-[#1e2130]"
               />
             </div>
           ))}
@@ -253,7 +253,7 @@ export function AdminDisclosureClient({
       </div>
 
       {/* Section B */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 space-y-4">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 space-y-4">
         <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           Section B: Documents &amp; Information (8 Standard Rows)
         </h2>
@@ -261,7 +261,7 @@ export function AdminDisclosureClient({
           {form.section_b_documents.map((doc, idx) => (
             <div
               key={doc.key}
-              className="rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-4 space-y-3"
+              className="rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] p-4 space-y-3"
             >
               <p className="text-sm font-semibold text-[#2a2137]">
                 {idx + 1}. {doc.title}
@@ -275,7 +275,7 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateDocRow(idx, { issuing_authority: e.target.value })
                   }
-                  className="rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-xs text-[#1e2130]"
+                  className="rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-xs text-[#1e2130]"
                 />
                 <input
                   type="text"
@@ -283,7 +283,7 @@ export function AdminDisclosureClient({
                   placeholder="YYYY-MM-DD or text"
                   value={doc.validity}
                   onChange={(e) => updateDocRow(idx, { validity: e.target.value })}
-                  className="rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-xs text-[#1e2130]"
+                  className="rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-xs text-[#1e2130]"
                 />
                 <select
                   aria-label={`Status for ${doc.title}`}
@@ -293,7 +293,7 @@ export function AdminDisclosureClient({
                       status: e.target.value as DisclosureDocStatus,
                     })
                   }
-                  className="rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-xs font-semibold text-[#1e2130]"
+                  className="rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-xs font-semibold text-[#1e2130]"
                 >
                   <option value="PENDING_UPLOAD">Pending Upload</option>
                   <option value="UPLOADED">Uploaded</option>
@@ -308,7 +308,7 @@ export function AdminDisclosureClient({
                     onChange={(e) =>
                       updateDocRow(idx, { pdf_url: e.target.value })
                     }
-                    className="flex-1 rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-xs text-[#1e2130]"
+                    className="flex-1 rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-xs text-[#1e2130]"
                   />
                   <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-[#2a2137] px-3 py-2 text-xs font-semibold text-white hover:bg-[#c93418]">
                     <Upload className="h-3.5 w-3.5" />
@@ -335,7 +335,7 @@ export function AdminDisclosureClient({
       </div>
 
       {/* Section C */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 space-y-5">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 space-y-5">
         <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           Section C: Result &amp; Academics (Up to Class X Only)
         </h2>
@@ -373,7 +373,7 @@ export function AdminDisclosureClient({
                     setForm((prev) => ({ ...prev, [key]: e.target.value }))
                   }
                   placeholder="https://..."
-                  className="flex-1 rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-sm text-[#1e2130]"
+                  className="flex-1 rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-sm text-[#1e2130]"
                 />
                 <label className="cursor-pointer inline-flex items-center gap-1 rounded-xl bg-[#2a2137] px-3 py-2.5 text-xs font-semibold text-white">
                   <Upload className="h-3.5 w-3.5" />
@@ -397,7 +397,7 @@ export function AdminDisclosureClient({
           ))}
         </div>
 
-        <div className="border-t border-[#D8D0BE] pt-4">
+        <div className="border-t border-[#CBBFA4] pt-4">
           <div className="flex items-center justify-between">
             <h3 className="font-heading text-sm font-bold text-[#2a2137]">
               Class X Board Results (Last 3 Years)
@@ -405,7 +405,7 @@ export function AdminDisclosureClient({
             <button
               type="button"
               onClick={addClassXRow}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-1.5 text-xs font-semibold text-[#2a2137] hover:bg-[#E8F1FA]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-1.5 text-xs font-semibold text-[#2a2137] hover:bg-[#E2EEF9]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Year Row</span>
@@ -416,13 +416,13 @@ export function AdminDisclosureClient({
             {form.class_x_results.map((row, idx) => (
               <div
                 key={idx}
-                className="grid gap-2 sm:grid-cols-6 items-center rounded-lg bg-[#E8F1FA] p-2.5 border border-[#D8D0BE]"
+                className="grid gap-2 sm:grid-cols-6 items-center rounded-lg bg-[#E2EEF9] p-2.5 border border-[#CBBFA4]"
               >
                 <input
                   placeholder="Year"
                   value={row.year}
                   onChange={(e) => updateClassXRow(idx, "year", e.target.value)}
-                  className="rounded border border-[#c7c9d3] bg-[#FDF9EE] px-2.5 py-1.5 text-xs text-[#1e2130]"
+                  className="rounded border border-[#c7c9d3] bg-[#F5ECD7] px-2.5 py-1.5 text-xs text-[#1e2130]"
                 />
                 <input
                   placeholder="Registered"
@@ -430,13 +430,13 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "registered", e.target.value)
                   }
-                  className="rounded border border-[#c7c9d3] bg-[#FDF9EE] px-2.5 py-1.5 text-xs text-[#1e2130]"
+                  className="rounded border border-[#c7c9d3] bg-[#F5ECD7] px-2.5 py-1.5 text-xs text-[#1e2130]"
                 />
                 <input
                   placeholder="Passed"
                   value={row.passed}
                   onChange={(e) => updateClassXRow(idx, "passed", e.target.value)}
-                  className="rounded border border-[#c7c9d3] bg-[#FDF9EE] px-2.5 py-1.5 text-xs text-[#1e2130]"
+                  className="rounded border border-[#c7c9d3] bg-[#F5ECD7] px-2.5 py-1.5 text-xs text-[#1e2130]"
                 />
                 <input
                   placeholder="Pass %"
@@ -444,7 +444,7 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "pass_percentage", e.target.value)
                   }
-                  className="rounded border border-[#c7c9d3] bg-[#FDF9EE] px-2.5 py-1.5 text-xs text-[#1e2130]"
+                  className="rounded border border-[#c7c9d3] bg-[#F5ECD7] px-2.5 py-1.5 text-xs text-[#1e2130]"
                 />
                 <input
                   placeholder="Remarks"
@@ -452,13 +452,13 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "remarks", e.target.value)
                   }
-                  className="rounded border border-[#c7c9d3] bg-[#FDF9EE] px-2.5 py-1.5 text-xs text-[#1e2130]"
+                  className="rounded border border-[#c7c9d3] bg-[#F5ECD7] px-2.5 py-1.5 text-xs text-[#1e2130]"
                 />
                 <button
                   type="button"
                   onClick={() => removeClassXRow(idx)}
                   aria-label="Remove year row"
-                  className="inline-flex items-center justify-center rounded border border-red-200 bg-[#FDF9EE] p-1.5 text-red-600 hover:bg-red-50"
+                  className="inline-flex items-center justify-center rounded border border-red-200 bg-[#F5ECD7] p-1.5 text-red-600 hover:bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -469,7 +469,7 @@ export function AdminDisclosureClient({
       </div>
 
       {/* Section D */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 space-y-4">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 space-y-4">
         <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           Section D: Staff (Teaching — TGT, PRT, Pre-Primary/NTT; NO PGT)
         </h2>
@@ -501,7 +501,7 @@ export function AdminDisclosureClient({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, [key]: e.target.value }))
                 }
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-sm text-[#1e2130]"
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-sm text-[#1e2130]"
               />
             </div>
           ))}
@@ -509,7 +509,7 @@ export function AdminDisclosureClient({
       </div>
 
       {/* Section E */}
-      <div className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 space-y-4">
+      <div className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 space-y-4">
         <h2 className="font-heading text-lg font-bold text-[#2a2137]">
           Section E: School Infrastructure
         </h2>
@@ -541,7 +541,7 @@ export function AdminDisclosureClient({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, [key]: e.target.value }))
                 }
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#FDF9EE] px-3 py-2 text-sm text-[#1e2130]"
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#c7c9d3] bg-[#F5ECD7] px-3 py-2 text-sm text-[#1e2130]"
               />
             </div>
           ))}

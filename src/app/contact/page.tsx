@@ -80,7 +80,7 @@ export default async function ContactPage() {
   const hasSafeMapLink = isSafeLinkUrl(settings.google_maps_link);
 
   return (
-    <div className="bg-[#F7F1E3] pb-20 md:pb-0">
+    <div className="bg-[#EFE3C8] pb-20 md:pb-0">
       <PageBanner
         title={`Contact ${settings.school_name}`}
         breadcrumb="Contact"
@@ -90,7 +90,7 @@ export default async function ContactPage() {
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
         {/* Scannable Parent Helpdesk & Visiting Hours Strip */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-5">
+          <div className="rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
               <Clock className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Visiting Hours</span>
@@ -99,7 +99,7 @@ export default async function ContactPage() {
               {settings.school_timings}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-5">
+          <div className="rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
               <Phone className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Parent Helpdesk</span>
@@ -110,7 +110,7 @@ export default async function ContactPage() {
                 : "School Office, Khordha"}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-5">
+          <div className="rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2a2137]">
               <MapPin className="h-4 w-4 text-[#c93418]" aria-hidden="true" />
               <span>Campus Location</span>
@@ -123,7 +123,7 @@ export default async function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-12 animate-fade-up">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-5 rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6">
+            <div className="space-y-5 rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-6">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#c93418]"
@@ -251,7 +251,7 @@ export default async function ContactPage() {
 
           {/* Map Embed */}
           <div className="lg:col-span-7">
-            <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-4 shadow-xs">
+            <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-4 shadow-xs">
               {hasSafeMapEmbedUrl ? (
                 <iframe
                   src={settings.google_maps_embed_url}
@@ -261,7 +261,7 @@ export default async function ContactPage() {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#c7c9d3] bg-[#E8F1FA] p-8 text-center">
+                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#c7c9d3] bg-[#E2EEF9] p-8 text-center">
                   <MapPin
                     className="h-10 w-10 text-[#2a2137]/50"
                     aria-hidden="true"
@@ -276,7 +276,7 @@ export default async function ContactPage() {
               )}
 
               {hasSafeMapLink && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] px-4 py-3">
                   <p className="text-xs font-medium text-[#5e606b]">
                     {displayAddress}
                   </p>

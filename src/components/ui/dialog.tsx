@@ -77,12 +77,12 @@ export function Dialog({
       ref={ref}
       aria-labelledby="ui-dialog-title"
       className={cn(
-        "m-auto max-h-[90dvh] w-[min(92vw,56rem)] rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-0 shadow-2xl",
+        "m-auto max-h-[90dvh] w-[min(92vw,56rem)] rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-0 shadow-2xl",
         className
       )}
     >
       <div className="flex max-h-[90dvh] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-center justify-between gap-3 border-b border-[#D8D0BE] px-4 py-3.5 sm:px-5">
+        <div className="flex items-center justify-between gap-3 border-b border-[#CBBFA4] px-4 py-3.5 sm:px-5">
           <div>
             <h2
               id="ui-dialog-title"
@@ -98,7 +98,7 @@ export function Dialog({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close dialog"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#D8D0BE] text-[#2a2137] transition-[background-color,transform] duration-100 ease-out hover:bg-[#E8F1FA] active:scale-95 cursor-pointer"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#CBBFA4] text-[#2a2137] transition-[background-color,transform] duration-100 ease-out hover:bg-[#E2EEF9] active:scale-95 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

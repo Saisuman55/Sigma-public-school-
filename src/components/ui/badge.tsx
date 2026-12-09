@@ -8,8 +8,8 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 const VARIANT_CLASSES: Record<NonNullable<BadgeProps["variant"]>, string> = {
   navy: "bg-[#2a2137] text-white",
   gold: "bg-[#f29a1f]/18 text-[#2a2137] border border-[#f29a1f]/55",
-  outline: "border border-[#D8D0BE] bg-[#FDF9EE] text-[#2a2137]",
-  muted: "bg-[#E8F1FA] text-[#1e2130]",
+  outline: "border border-[#CBBFA4] bg-[#F5ECD7] text-[#2a2137]",
+  muted: "bg-[#E2EEF9] text-[#1e2130]",
   amber: "bg-amber-100 text-amber-900",
 };
 

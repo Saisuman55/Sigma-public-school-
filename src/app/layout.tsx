@@ -43,7 +43,7 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-[#F7F1E3] text-[#5e606b]">
+      <body className="min-h-screen flex flex-col bg-[#EFE3C8] text-[#5e606b]">
         <JsonLd settings={settings} />
         <a
           href="#main-content"

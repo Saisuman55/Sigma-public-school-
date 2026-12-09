@@ -26,7 +26,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
         <div
           role="tablist"
           aria-label="Filter notices and events"
-          className="flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#D5E4F2] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap"
+          className="flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#C4D9EC] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap"
         >
           {[
             { value: "ALL" as const, label: "All Updates" },
@@ -47,7 +47,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
                 className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
                   filter === tab.value
                     ? "border-2 border-[#f29a1f] bg-[#2a2137] font-bold text-white shadow-md"
-                    : "border border-[#c7c9d3] bg-[#FDF9EE] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E8F1FA]"
+                    : "border border-[#c7c9d3] bg-[#F5ECD7] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E2EEF9]"
                 }`}
               >
                 {tab.label} ({count})
@@ -67,14 +67,14 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search notices..."
             aria-label="Search school notices and events"
-            className="min-h-[44px] w-full rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] py-2.5 pl-10 pr-10 text-base sm:text-sm text-[#1e2130] placeholder:text-[#5e606b]/60 focus:border-[#c93418] focus:outline-none"
+            className="min-h-[44px] w-full rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] py-2.5 pl-10 pr-10 text-base sm:text-sm text-[#1e2130] placeholder:text-[#5e606b]/60 focus:border-[#c93418] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear notice search"
-              className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#2a2137]/70 hover:bg-[#E8F1FA] hover:text-[#2a2137] cursor-pointer"
+              className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#2a2137]/70 hover:bg-[#E2EEF9] hover:text-[#2a2137] cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -87,15 +87,15 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
           {filtered.map((item) => (
             <article
               key={item.id}
-              className="animate-fade-up rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 hover:shadow-sm"
+              className="animate-fade-up rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#c93418]/60 hover:shadow-sm"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-bold uppercase ${
                       item.type === "EVENT"
-                        ? "bg-[#DCEAF7] text-[#2a2137]"
-                        : "bg-[#E8F1FA] text-[#2a2137]"
+                        ? "bg-[#CFE2F3] text-[#2a2137]"
+                        : "bg-[#E2EEF9] text-[#2a2137]"
                     }`}
                   >
                     <Bell className="h-3 w-3" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function NewsClient({ items }: { items: NoticeEvent[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#FDF9EE] p-10 text-center text-sm text-[#5e606b]">
+        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#F5ECD7] p-10 text-center text-sm text-[#5e606b]">
           <p>
             {normalizedQuery
               ? `No notices or events matching "${query}".`

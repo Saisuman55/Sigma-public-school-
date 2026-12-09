@@ -6,11 +6,11 @@
   --color-blue-700: #c93418;
   --color-gold-500: #f29a1f;
   --color-gold-600: #d98212;
-  --color-surface: #F7F1E3;
-  --color-paper: #FDF9EE;
-  --color-tint: #E8F1FA;
-  --color-slate-band: #DCEAF7;
-  --color-stone-border: #D8D0BE;
+  --color-surface: #EFE3C8;
+  --color-paper: #F5ECD7;
+  --color-tint: #E2EEF9;
+  --color-slate-band: #CFE2F3;
+  --color-stone-border: #CBBFA4;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -25,13 +25,13 @@
     scroll-behavior: smooth;
     scroll-padding-top: 9rem;
     color: #1e2130;
-    background-color: #F7F1E3;
+    background-color: #EFE3C8;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
     background-color: #2a2137;
-    color: #FDF9EE;
+    color: #F5ECD7;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -42,7 +42,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #F7F1E3;
+    background-color: #EFE3C8;
     color: #5e606b;
     caret-color: #2a2137;
     -webkit-font-smoothing: antialiased;
@@ -317,7 +317,7 @@ dialog::backdrop {
 
   html,
   body {
-    background: #FDF9EE !important;
+    background: #F5ECD7 !important;
     color: #000000 !important;
     font-size: 11pt !important;
   }
@@ -331,7 +331,7 @@ dialog::backdrop {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none !important;
-    background: #FDF9EE !important;
+    background: #F5ECD7 !important;
     border-color: #CBD5E1 !important;
   }
 

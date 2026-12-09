@@ -67,7 +67,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
       <div
         role="tablist"
         aria-label="Gallery categories"
-        className="flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#D5E4F2] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap"
+        className="flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#C4D9EC] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap"
       >
         {CATEGORIES.map((cat) => {
           const active = selectedCategory === cat.value;
@@ -81,7 +81,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
                 active
                   ? "border-2 border-[#f29a1f] bg-[#2a2137] font-bold text-white shadow-md"
-                  : "border border-[#c7c9d3] bg-[#FDF9EE] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E8F1FA]"
+                  : "border border-[#c7c9d3] bg-[#F5ECD7] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E2EEF9]"
               }`}
             >
               <span>
@@ -104,9 +104,9 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => setActiveItem(item)}
-              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] text-left transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418] hover:shadow-md cursor-pointer"
+              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] text-left transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418] hover:shadow-md cursor-pointer"
             >
-              <div className="aspect-4/3 overflow-hidden bg-[#E8F1FA]">
+              <div className="aspect-4/3 overflow-hidden bg-[#E2EEF9]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image_url}
@@ -117,7 +117,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                 />
               </div>
               <div className="p-4">
-                <span className="inline-block rounded-md bg-[#E8F1FA] px-2 py-0.5 text-[11px] font-bold uppercase text-[#2a2137]">
+                <span className="inline-block rounded-md bg-[#E2EEF9] px-2 py-0.5 text-[11px] font-bold uppercase text-[#2a2137]">
                   {item.category}
                 </span>
                 <h2 className="mt-2 font-heading text-base font-bold text-[#2a2137]">
@@ -133,7 +133,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#FDF9EE] p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-[#c7c9d3] bg-[#F5ECD7] p-12 text-center">
           <ImageIcon
             className="mx-auto h-10 w-10 text-[#2a2137]/50"
             aria-hidden="true"
@@ -149,7 +149,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
       )}
 
       {/* Parental Consent Note */}
-      <div className="flex items-start gap-3 rounded-xl border border-[#D8D0BE] bg-[#E8F1FA] p-4 text-xs text-[#5e606b]">
+      <div className="flex items-start gap-3 rounded-xl border border-[#CBBFA4] bg-[#E2EEF9] p-4 text-xs text-[#5e606b]">
         <ShieldCheck
           className="mt-0.5 h-4 w-4 shrink-0 text-[#c93418]"
           aria-hidden="true"
@@ -203,7 +203,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               )}
             </div>
             {activeItem.caption && (
-              <p className="bg-[#FDF9EE] px-5 py-3 text-sm text-[#5e606b]">
+              <p className="bg-[#F5ECD7] px-5 py-3 text-sm text-[#5e606b]">
                 {activeItem.caption}
               </p>
             )}

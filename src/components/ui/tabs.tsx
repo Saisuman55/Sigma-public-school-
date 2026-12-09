@@ -42,7 +42,7 @@ export function TabsList({
     <div
       role="tablist"
       className={cn(
-        "flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#D5E4F2] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap",
+        "flex w-full max-w-full flex-nowrap gap-2 overflow-x-auto whitespace-nowrap rounded-2xl border-2 border-[#c7c9d3] bg-[#C4D9EC] p-2 shadow-inner sm:inline-flex sm:w-auto sm:flex-wrap",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ export function TabsTrigger({
         "min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer",
         active
           ? "border-2 border-[#f29a1f] bg-[#2a2137] font-bold text-white shadow-md"
-          : "border border-[#c7c9d3] bg-[#FDF9EE] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E8F1FA]",
+          : "border border-[#c7c9d3] bg-[#F5ECD7] font-semibold text-[#2a2137] shadow-xs hover:border-[#2a2137] hover:bg-[#E2EEF9]",
         className
       )}
     >

@@ -128,23 +128,23 @@ const SAFETY_FEATURES = [
 
 export default function FacilitiesPage() {
   return (
-    <div className="bg-[#F7F1E3]">
+    <div className="bg-[#EFE3C8]">
       <PageBanner
         title="Infrastructure & Facilities"
         breadcrumb="Facilities"
         subtitle="Thoughtfully maintained learning spaces, laboratories, library, playgrounds, and safety systems supporting students from Pre-Nursery to Class X."
       />
 
-      {/* Band 1: Illustrated Academic Facilities (Warm Ivory #FDF9EE) */}
-      <section className="border-b border-[#D8D0BE] bg-[#FDF9EE] py-14 sm:py-16">
+      {/* Band 1: Illustrated Academic Facilities (Warm Ivory #F5ECD7) */}
+      <section className="border-b border-[#CBBFA4] bg-[#F5ECD7] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {ILLUSTRATED_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
-                  <div className="relative aspect-16/9 overflow-hidden bg-[#E8F1FA]">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
+                  <div className="relative aspect-16/9 overflow-hidden bg-[#E2EEF9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.image}
@@ -167,7 +167,7 @@ export default function FacilitiesPage() {
                     <p className="mt-2 text-sm leading-relaxed text-[#5e606b]">
                       {item.description}
                     </p>
-                    <ul className="mt-4 space-y-2 border-t border-[#D8D0BE] pt-4 text-sm text-[#5e606b]">
+                    <ul className="mt-4 space-y-2 border-t border-[#CBBFA4] pt-4 text-sm text-[#5e606b]">
                       {item.points.map((point) => (
                         <li key={point} className="flex items-start gap-2">
                           <span
@@ -187,15 +187,15 @@ export default function FacilitiesPage() {
         </div>
       </section>
 
-      {/* Band 2: Campus Service Facilities (Warm Sandstone #F7F1E3) */}
-      <section className="border-b border-[#D8D0BE] bg-[#F7F1E3] py-14 sm:py-16">
+      {/* Band 2: Campus Service Facilities (Warm Sandstone #EFE3C8) */}
+      <section className="border-b border-[#CBBFA4] bg-[#EFE3C8] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {CAMPUS_SERVICE_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#D8D0BE] bg-[#FDF9EE] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#CBBFA4] bg-[#F5ECD7] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#c93418]/60 hover:shadow-md">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#2a2137] text-[#f29a1f]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
@@ -205,7 +205,7 @@ export default function FacilitiesPage() {
                   <p className="mt-2 text-sm leading-relaxed text-[#5e606b]">
                     {item.description}
                   </p>
-                  <ul className="mt-4 space-y-2 border-t border-[#D8D0BE] pt-4 text-sm text-[#5e606b]">
+                  <ul className="mt-4 space-y-2 border-t border-[#CBBFA4] pt-4 text-sm text-[#5e606b]">
                     {item.points.map((point) => (
                       <li key={point} className="flex items-start gap-2">
                         <span
@@ -224,8 +224,8 @@ export default function FacilitiesPage() {
         </div>
       </section>
 
-      {/* Band 3: Campus Safety & Student Well-being (Cool Slate-Tint #DCEAF7) */}
-      <section className="bg-[#DCEAF7] py-14 sm:py-16">
+      {/* Band 3: Campus Safety & Student Well-being (Cool Slate-Tint #CFE2F3) */}
+      <section className="bg-[#CFE2F3] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-2xl font-bold text-[#1e2130]">
             Campus Safety &amp; Student Well-being
@@ -240,7 +240,7 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-[#D8D0BE] bg-[#FDF9EE] p-4 shadow-xs"
+                  className="rounded-xl border border-[#CBBFA4] bg-[#F5ECD7] p-4 shadow-xs"
                 >
                   <Icon className="h-5 w-5 text-[#c93418]" aria-hidden="true" />
                   <h3 className="mt-3 font-heading text-sm font-bold text-[#1e2130]">

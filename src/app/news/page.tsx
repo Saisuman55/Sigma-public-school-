@@ -15,7 +15,7 @@ export default async function NewsPage() {
   const items = await getPublishedNotices();
 
   return (
-    <div className="bg-[#F7F1E3]">
+    <div className="bg-[#EFE3C8]">
       <PageBanner
         title="News, Notices & Events"
         breadcrumb="News & Notices"
