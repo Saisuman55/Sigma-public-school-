@@ -112,7 +112,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full border-b border-[#0B1F3D] bg-[#16345E]/95 text-white backdrop-blur-md"
+      className="sticky top-0 z-40 w-full border-b border-white/15 bg-[#16345E]/88 text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_rgba(11,31,61,0.22)]"
     >
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">

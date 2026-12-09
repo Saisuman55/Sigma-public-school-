@@ -80,7 +80,7 @@ export function Sheet({
     >
       <div
         data-sheet-panel
-        className="flex h-full w-full flex-col border-l border-[#B3AA96] bg-[#E4DDD0] shadow-2xl"
+        className="flex h-full w-full flex-col border-l border-[#B3AA96] bg-[#E4DDD0]/95 backdrop-blur-xl shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-[#B3AA96] px-4 py-3.5">
           {headerLeft || (

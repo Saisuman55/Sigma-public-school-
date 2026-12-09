@@ -80,20 +80,23 @@
   }
 }
 
-/* Modal dialog scroll containment & compositor-only entrance */
+/* Modal dialog scroll containment & compositor-only materialization */
 dialog:modal {
   overscroll-behavior: contain;
   opacity: 1;
+  filter: blur(0px);
   transform: scale(1) translate3d(0, 0, 0);
   transition:
-    opacity 420ms var(--ease-out-expo),
-    transform 460ms var(--ease-out-expo);
+    opacity 360ms var(--ease-out-expo),
+    filter 360ms var(--ease-out-expo),
+    transform 420ms var(--ease-out-expo);
 }
 
 @starting-style {
   dialog:modal {
     opacity: 0;
-    transform: scale(0.96) translate3d(0, 10px, 0);
+    filter: blur(4px);
+    transform: scale(0.95) translate3d(0, 12px, 0);
   }
 }
 
@@ -113,17 +116,20 @@ dialog[data-sheet-dialog]:modal {
 }
 
 dialog::backdrop {
-  background: rgba(16, 43, 82, 0.58);
-  backdrop-filter: blur(2px);
+  background: rgba(16, 43, 82, 0.52);
+  backdrop-filter: blur(6px) saturate(140%);
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 1;
-  transition: opacity 420ms var(--ease-out-expo);
+  transition:
+    opacity 360ms var(--ease-out-expo),
+    backdrop-filter 360ms var(--ease-out-expo);
 }
 
 @starting-style {
   dialog::backdrop {
     opacity: 0;
+    backdrop-filter: blur(0px) saturate(100%);
   }
 }
 
