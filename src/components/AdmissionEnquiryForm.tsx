@@ -351,6 +351,12 @@ export function AdmissionEnquiryForm() {
               Our School Office will reach out via {callbackMethod} during your
               preferred time window.
             </p>
+            {email.trim() && (
+              <p className="mt-1.5 text-xs font-medium text-emerald-900">
+                We have also mailed your enquiry confirmation to{" "}
+                <span className="font-semibold">{email.trim()}</span>.
+              </p>
+            )}
           </div>
         </div>
       </div>
