@@ -87,7 +87,39 @@ export default async function ContactPage() {
         subtitle="Reach out to our School Office in Khordha, Odisha for admissions, campus visits, or general enquiries."
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
+        {/* Scannable Parent Helpdesk & Visiting Hours Strip */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
+              <Clock className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <span>Visiting Hours</span>
+            </div>
+            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
+              {settings.school_timings}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
+              <Phone className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <span>Parent Helpdesk</span>
+            </div>
+            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
+              {hasPrimaryPhone
+                ? settings.phone
+                : "School Office, Khordha"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
+              <MapPin className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <span>Campus Location</span>
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm font-semibold text-[#1E2A3A]">
+              {displayAddress}
+            </p>
+          </div>
+        </div>
         <div className="grid gap-8 lg:grid-cols-12 animate-fade-up">
           {/* Contact Details */}
           <div className="space-y-4 lg:col-span-5">

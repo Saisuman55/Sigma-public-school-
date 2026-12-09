@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarCheck,
-  CheckCircle2,
   Clock,
   FileCheck2,
   FileText,
@@ -14,8 +13,8 @@ import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
+import { ParentFaqAccordion } from "@/components/ParentFaqAccordion";
 import { Reveal } from "@/components/Reveal";
-import { Accordion, AccordionItem } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getSchoolSettings } from "@/lib/data";
@@ -212,29 +211,7 @@ export default async function AdmissionsPage() {
                   Document Checklist &amp; Parent FAQs
                 </h2>
               </div>
-              <Accordion>
-                <AccordionItem
-                  title="Required Documents at Admission Verification"
-                  defaultOpen
-                >
-                  <ul className="flex flex-col gap-2.5 text-sm text-[#2B384A]">
-                    {DOCUMENTS.map((doc) => (
-                      <li key={doc} className="flex items-start gap-2.5">
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6E1B]"
-                          aria-hidden="true"
-                        />
-                        <span>{doc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </AccordionItem>
-                {FAQS.map((faq) => (
-                  <AccordionItem key={faq.q} title={faq.q}>
-                    <p>{faq.a}</p>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              <ParentFaqAccordion documents={DOCUMENTS} faqs={FAQS} />
 
               <Card className="p-5">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

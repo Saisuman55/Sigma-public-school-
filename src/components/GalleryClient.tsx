@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ImageIcon, ShieldCheck } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, ImageIcon, ShieldCheck } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import type { GalleryCategory, GalleryItem } from "@/lib/types";
 
@@ -23,6 +23,43 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
     selectedCategory === "ALL"
       ? items
       : items.filter((item) => item.category === selectedCategory);
+
+  const activeIndex = activeItem
+    ? filtered.findIndex((item) => item.id === activeItem.id)
+    : -1;
+
+  const showPrev = () => {
+    if (filtered.length <= 1 || activeIndex < 0) return;
+    const prevIdx = (activeIndex - 1 + filtered.length) % filtered.length;
+    setActiveItem(filtered[prevIdx]);
+  };
+
+  const showNext = () => {
+    if (filtered.length <= 1 || activeIndex < 0) return;
+    const nextIdx = (activeIndex + 1) % filtered.length;
+    setActiveItem(filtered[nextIdx]);
+  };
+
+  useEffect(() => {
+    if (!activeItem) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (filtered.length > 1 && activeIndex >= 0) {
+          setActiveItem(
+            filtered[(activeIndex - 1 + filtered.length) % filtered.length]
+          );
+        }
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (filtered.length > 1 && activeIndex >= 0) {
+          setActiveItem(filtered[(activeIndex + 1) % filtered.length]);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeItem, activeIndex, filtered]);
 
   return (
     <div className="space-y-8">
@@ -47,7 +84,13 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   : "border border-[#9E947E] bg-[#E4DDD0] font-semibold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9]"
               }`}
             >
-              {cat.label}
+              <span>
+                {cat.label} (
+                {cat.value === "ALL"
+                  ? items.length
+                  : items.filter((i) => i.category === cat.value).length}
+                )
+              </span>
             </button>
           );
         })}
@@ -131,13 +174,33 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
       >
         {activeItem && (
           <>
-            <div className="flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
+            <div className="relative flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeItem.image_url}
                 alt={activeItem.title}
                 className="max-h-[70dvh] w-auto object-contain"
               />
+              {filtered.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={showPrev}
+                    aria-label="Previous photo"
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={showNext}
+                    aria-label="Next photo"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                </>
+              )}
             </div>
             {activeItem.caption && (
               <p className="bg-[#E4DDD0] px-5 py-3 text-sm text-[#2B384A]">

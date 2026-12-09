@@ -284,6 +284,33 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 1b. Live School Notice Strip (sourced from getPublishedNotices) */}
+      <section
+        aria-label="Latest school announcement"
+        className="border-b border-[#B3AA96] bg-[#EFECE4]"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2.5 text-sm">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#102B52] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F4D08A]">
+              <Bell className="h-3 w-3 text-[#D9A441]" aria-hidden="true" />
+              <span>{notices[0] ? notices[0].type : "Updates"}</span>
+            </span>
+            <p className="truncate font-semibold text-[#102B52]">
+              {notices[0]
+                ? notices[0].title
+                : "Admissions Open for Academic Session 2027–28 (Pre-Nursery to Class X)"}
+            </p>
+          </div>
+          <Link
+            href={notices[0] ? "/news" : "/admissions"}
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
+          >
+            <span>{notices[0] ? "View All Notices" : "Enquire Now"}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
       {/* 2. Why Choose Us for Your Child (Muted Cool Slate-Tint #C9D3E0) */}
       <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

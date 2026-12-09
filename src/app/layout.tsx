@@ -10,6 +10,7 @@ import { Footer } from "@/components/Footer";
 import { FloatingQuickActions } from "@/components/FloatingQuickActions";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { getSchoolSettings } from "@/lib/data";
 import "./globals.css";
 
@@ -56,6 +57,7 @@ export default async function RootLayout({
         </main>
         <Footer settings={settings} />
         <FloatingQuickActions whatsappNumber={settings.whatsapp_number} />
+        <ScrollToTopButton />
       </body>
     </html>
   );
