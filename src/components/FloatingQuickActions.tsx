@@ -41,16 +41,17 @@ export function FloatingQuickActions({
     >
       {/* 1. New Enquiry */}
       <div className="group relative flex items-center justify-end">
-        <span
-          aria-hidden="true"
-          className="animate-enroll-peek pointer-events-none absolute right-full mr-2.5 inline-flex items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-3.5 py-2 text-xs font-extrabold tracking-wide text-[#F6D58E] shadow-lg sm:text-sm md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        <Link
+          href="/admissions#enquiry-form"
+          aria-label="Enroll Now — Open Admission Enquiry Form"
+          className="animate-enroll-peek absolute right-full mr-2.5 inline-flex items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-3.5 py-2 text-xs font-extrabold tracking-wide text-[#F6D58E] shadow-lg transition-colors hover:bg-[#16345E] hover:text-white active:scale-95 sm:text-sm md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
         >
           <GraduationCap
             className="h-4 w-4 text-[#D9A441] sm:h-[18px] sm:w-[18px]"
             aria-hidden="true"
           />
           <span>Enroll Now</span>
-        </span>
+        </Link>
 
         <Link
           href="/admissions#enquiry-form"
