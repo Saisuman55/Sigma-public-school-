@@ -181,7 +181,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-xl font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-2xl"
+              className="block truncate font-heading text-[22px] font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl"
             >
               {settings.school_name}
             </span>
