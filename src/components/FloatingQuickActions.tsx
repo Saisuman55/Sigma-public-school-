@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardEdit } from "lucide-react";
+import { ClipboardEdit, GraduationCap } from "lucide-react";
 import { isPlaceholderValue } from "@/lib/utils";
 
 const WHATSAPP_PREFILL = encodeURIComponent(
@@ -43,9 +43,10 @@ export function FloatingQuickActions({
       <div className="group relative flex items-center justify-end">
         <span
           aria-hidden="true"
-          className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-[#D9A441]/50 bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#FAF8F4] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
+          className="animate-enroll-peek pointer-events-none absolute right-full mr-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#D9A441] bg-[#102B52] px-2.5 py-1 text-[11px] font-bold text-[#F6D58E] shadow-md md:group-hover:opacity-100 md:group-focus-within:opacity-100"
         >
-          New Enquiry
+          <GraduationCap className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+          <span>Enroll Now</span>
         </span>
 
         <Link

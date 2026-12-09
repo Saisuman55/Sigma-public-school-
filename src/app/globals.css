@@ -222,9 +222,33 @@ dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .animate-gentle-blink,
   .animate-attention-bounce,
-  .animate-attention-bounce-delayed {
+  .animate-attention-bounce-delayed,
+  .animate-enroll-peek {
     animation: none !important;
   }
+}
+
+@keyframes sps-enroll-peek {
+  0%,
+  46%,
+  100% {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0) scale(0.9);
+  }
+  56%,
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  94% {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0) scale(0.9);
+  }
+}
+
+.animate-enroll-peek {
+  animation: sps-enroll-peek 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes sps-attention-bounce {
