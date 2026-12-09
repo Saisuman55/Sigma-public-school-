@@ -80,19 +80,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  const { data: aalData } =
-    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const isAal2 = aalData?.currentLevel === "aal2";
-
-  if (!isAal2) {
-    if (isMfaRoute) {
-      return response;
-    }
-    const mfaUrl = request.nextUrl.clone();
-    mfaUrl.pathname = "/admin/mfa";
-    return NextResponse.redirect(mfaUrl);
-  }
-
   if (isLoginRoute || isMfaRoute) {
     const adminHome = request.nextUrl.clone();
     adminHome.pathname = "/admin/enquiries";

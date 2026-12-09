@@ -53,7 +53,7 @@ describe("Admin auth & MFA (AAL2) guard", () => {
     if (!res.ok) expect(res.reason).toBe("UNLINKED_OR_INACTIVE");
   });
 
-  it("blocks AAL1 allowlisted admin from CMS APIs with MFA_REQUIRED (403)", async () => {
+  it("allows AAL1 allowlisted admin when MFA is disabled", async () => {
     mockGetUser.mockResolvedValue({
       data: { user: { id: "admin-uid-1" } },
       error: null,
@@ -65,8 +65,7 @@ describe("Admin auth & MFA (AAL2) guard", () => {
     mockGetAal.mockResolvedValue({ data: { currentLevel: "aal1" }, error: null });
 
     const res = await requireAdminApi(["SCHOOL_ADMIN"]);
-    expect(res.ok).toBe(false);
-    if (!res.ok) expect(res.response.status).toBe(403);
+    expect(res.ok).toBe(true);
   });
 
   it("allows AAL2 admin with matching role and blocks mismatched role", async () => {

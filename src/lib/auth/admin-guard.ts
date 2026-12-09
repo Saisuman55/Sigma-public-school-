@@ -38,7 +38,7 @@ export async function verifyAdminSession(options?: {
   allowedRoles?: readonly AdminRole[];
   requireAal2?: boolean;
 }): Promise<AdminAuthResult | AdminAuthFailure> {
-  const requireAal2 = options?.requireAal2 ?? true;
+  const requireAal2 = options?.requireAal2 ?? false;
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return { ok: false, reason: "UNCONFIGURED" };
@@ -91,7 +91,7 @@ export async function verifyAdminSession(options?: {
 export async function requireAdminPage(
   allowedRoles?: readonly AdminRole[]
 ): Promise<AdminAuthResult> {
-  const result = await verifyAdminSession({ allowedRoles, requireAal2: true });
+  const result = await verifyAdminSession({ allowedRoles, requireAal2: false });
   if (!result.ok) {
     if (result.reason === "MFA_REQUIRED") {
       redirect("/admin/mfa");
@@ -109,7 +109,7 @@ export async function requireAdminApi(
 ): Promise<
   { ok: true; auth: AdminAuthResult } | { ok: false; response: NextResponse }
 > {
-  const result = await verifyAdminSession({ allowedRoles, requireAal2: true });
+  const result = await verifyAdminSession({ allowedRoles, requireAal2: false });
   if (!result.ok) {
     const status =
       result.reason === "UNAUTHENTICATED" || result.reason === "UNCONFIGURED"
