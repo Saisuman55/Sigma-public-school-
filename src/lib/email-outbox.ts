@@ -1,6 +1,8 @@
 import "server-only";
 import { createServiceRoleClient } from "./supabase/admin";
 import {
+  buildEnquiryAdminEmailContent,
+  buildEnquiryParentEmailContent,
   deliverEmail,
   isValidEmailAddress,
   resolveAdminEmail,
@@ -28,15 +30,6 @@ export interface OutboxBatchResult {
   deadLetterCount: number;
   updateErrorCount: number;
   claimError?: string;
-}
-
-function escapeHtml(input: string): string {
-  return input
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
 
 function computeNextRetryIso(attempts: number): string {
@@ -69,27 +62,10 @@ export async function enqueueEnquiryEmails(params: {
   }> = [];
 
   if (adminEmail && isValidEmailAddress(adminEmail)) {
-    const cleanDigits = params.payload.mobile.replace(/\D/g, "");
-    const subject = sanitizeEmailHeader(
-      `[Admission Enquiry] ${params.payload.referenceNumber} — ${params.payload.studentName} (${params.payload.interestedClass})`
+    const { subject, textBody, htmlBody } = buildEnquiryAdminEmailContent(
+      params.payload,
+      siteUrl
     );
-    const textBody = [
-      "SIGMA PUBLIC SCHOOL, KHORDHA — NEW ADMISSION ENQUIRY",
-      `Reference : ${params.payload.referenceNumber}`,
-      `Student   : ${params.payload.studentName} (${params.payload.interestedClass})`,
-      `Parent    : ${params.payload.parentName}`,
-      `Mobile    : +91 ${cleanDigits}`,
-      `Email     : ${params.payload.email || "Not provided"}`,
-      `Callback  : ${params.payload.callbackMethod} (${params.payload.callbackTime || "Anytime"})`,
-      `Message   : ${params.payload.message || "None"}`,
-      `Manage    : ${siteUrl}/admin/enquiries`,
-    ].join("\n");
-    const htmlBody = `<p><strong>Reference:</strong> ${escapeHtml(params.payload.referenceNumber)}</p>
-<p><strong>Student:</strong> ${escapeHtml(params.payload.studentName)} (${escapeHtml(params.payload.interestedClass)})</p>
-<p><strong>Parent:</strong> ${escapeHtml(params.payload.parentName)}</p>
-<p><strong>Mobile:</strong> +91 ${escapeHtml(cleanDigits)}</p>
-<p><strong>Callback:</strong> ${escapeHtml(params.payload.callbackMethod)} (${escapeHtml(params.payload.callbackTime || "Anytime")})</p>
-<p><strong>Message:</strong> ${escapeHtml(params.payload.message || "None")}</p>`;
 
     rows.push({
       enquiry_id: params.enquiryId,
@@ -104,21 +80,10 @@ export async function enqueueEnquiryEmails(params: {
 
   if (params.payload.email && isValidEmailAddress(params.payload.email)) {
     const parentEmail = sanitizeEmailHeader(params.payload.email);
-    const subject = sanitizeEmailHeader(
-      `Enquiry Received (${params.payload.referenceNumber}) — Sigma Public School, Khordha`
+    const { subject, textBody, htmlBody } = buildEnquiryParentEmailContent(
+      params.payload,
+      siteUrl
     );
-    const textBody = [
-      `Dear ${params.payload.parentName},`,
-      "",
-      `Thank you for contacting Sigma Public School, Khordha (Pre-Nursery to Class X).`,
-      `Reference Number: ${params.payload.referenceNumber}`,
-      `Student: ${params.payload.studentName} (${params.payload.interestedClass})`,
-      `Our School Office will contact you via ${params.payload.callbackMethod}.`,
-    ].join("\n");
-    const htmlBody = `<p>Dear <strong>${escapeHtml(params.payload.parentName)}</strong>,</p>
-<p>Thank you for contacting <strong>Sigma Public School, Khordha</strong> (Pre-Nursery to Class X).</p>
-<p><strong>Reference Number:</strong> ${escapeHtml(params.payload.referenceNumber)}</p>
-<p><strong>Student:</strong> ${escapeHtml(params.payload.studentName)} (${escapeHtml(params.payload.interestedClass)})</p>`;
 
     rows.push({
       enquiry_id: params.enquiryId,

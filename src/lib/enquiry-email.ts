@@ -67,29 +67,14 @@ export async function resolveAdminEmail(): Promise<string> {
 /**
  * Sends new admission enquiry details to the school admin email when
  * RESEND_API_KEY (or ENQUIRY_WEBHOOK_URL) is configured. Never throws so
- * parent enquiry submission always succeeds once saved in Supabase.
+/**
+ * Builds the formatted HTML + plain-text admission enquiry email for the School Office.
  */
-export async function sendEnquiryAdminNotification(
-  payload: EnquiryNotificationPayload
-): Promise<{
-  sent: boolean;
-  provider?: "smtp" | "resend" | "webhook";
-  reason?: string;
-}> {
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass = process.env.SMTP_PASS?.trim();
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
-
-  if (!(smtpUser && smtpPass) && !resendApiKey && !webhookUrl) {
-    return { sent: false, reason: "Email provider not configured" };
-  }
-
-  const adminEmail = await resolveAdminEmail();
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    "https://sigma-public-school.vercel.app"
-  ).replace(/\/+$/, "");
+export function buildEnquiryAdminEmailContent(
+  payload: EnquiryNotificationPayload,
+  siteUrl: string
+): { subject: string; textBody: string; htmlBody: string } {
+  const cleanSiteUrl = siteUrl.replace(/\/+$/, "");
   const submittedAtIst = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     dateStyle: "medium",
@@ -131,7 +116,7 @@ export async function sendEnquiryAdminNotification(
     "----------------------",
     payload.message || "No additional message provided.",
     "",
-    `Manage in Admin CMS: ${siteUrl}/admin/enquiries`,
+    `Manage in Admin CMS: ${cleanSiteUrl}/admin/enquiries`,
   ].join("\n");
 
   const formattedMessageHtml = payload.message
@@ -255,7 +240,7 @@ export async function sendEnquiryAdminNotification(
                   <a href="${escapeHtml(waHref)}" class="cta-btn" style="display: inline-block; background: #15803D; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
                     WhatsApp Parent
                   </a>
-                  <a href="${escapeHtml(siteUrl)}/admin/enquiries" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
+                  <a href="${escapeHtml(cleanSiteUrl)}/admin/enquiries" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
                     Open Admin CMS
                   </a>
                 </div>
@@ -267,6 +252,37 @@ export async function sendEnquiryAdminNotification(
     </table>
   </body>
 </html>`;
+
+  return { subject, textBody, htmlBody };
+}
+
+export async function sendEnquiryAdminNotification(
+  payload: EnquiryNotificationPayload
+): Promise<{
+  sent: boolean;
+  provider?: "smtp" | "resend" | "webhook";
+  reason?: string;
+}> {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass =
+    process.env.SMTP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim();
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
+
+  if (!(smtpUser && smtpPass) && !resendApiKey && !webhookUrl) {
+    return { sent: false, reason: "Email provider not configured" };
+  }
+
+  const adminEmail = await resolveAdminEmail();
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://sigma-public-school.vercel.app"
+  ).replace(/\/+$/, "");
+
+  const { subject, textBody, htmlBody } = buildEnquiryAdminEmailContent(
+    payload,
+    siteUrl
+  );
 
   return deliverEmail({
     to: adminEmail,
@@ -442,27 +458,17 @@ export async function deliverEmail({
 }
 
 /**
- * Sends a mobile-optimized Thank You confirmation email to the parent when
- * an email address is provided on the admission enquiry form.
+/**
+ * Builds the formatted HTML + plain-text Thank You confirmation email for parents.
  */
-export async function sendEnquiryParentConfirmation(
-  payload: EnquiryNotificationPayload
-): Promise<{
-  sent: boolean;
-  provider?: "smtp" | "resend" | "webhook";
-  reason?: string;
-}> {
-  const parentEmail = payload.email.trim();
-  if (!parentEmail) {
-    return { sent: false, reason: "No parent email provided" };
-  }
-
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    "https://sigma-public-school.vercel.app"
-  ).replace(/\/+$/, "");
-
-  const subject = `Thank You for Your Admission Enquiry (${payload.referenceNumber}) — Sigma Public School, Khordha`;
+export function buildEnquiryParentEmailContent(
+  payload: EnquiryNotificationPayload,
+  siteUrl: string
+): { subject: string; textBody: string; htmlBody: string } {
+  const cleanSiteUrl = siteUrl.replace(/\/+$/, "");
+  const subject = sanitizeEmailHeader(
+    `Thank You for Your Admission Enquiry (${payload.referenceNumber}) — Sigma Public School, Khordha`
+  );
 
   const textBody = [
     `Dear ${payload.parentName},`,
@@ -483,7 +489,7 @@ export async function sendEnquiryParentConfirmation(
     "Sigma Public School, T.L.C. Road, B.D.A. Colony, Khordha, Odisha",
     "Phone: +91 9439361634, 06755-221029",
     "Office Hours: 8:00 AM – 5:00 PM (Monday to Saturday)",
-    `CBSE Mandatory Public Disclosure: ${siteUrl}/mandatory-public-disclosure`,
+    `CBSE Mandatory Public Disclosure: ${cleanSiteUrl}/mandatory-public-disclosure`,
   ].join("\n");
 
   const htmlBody = `<!doctype html>
@@ -575,7 +581,7 @@ export async function sendEnquiryParentConfirmation(
                 </div>
 
                 <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #B3AA96;">
-                  <a href="${escapeHtml(siteUrl)}/mandatory-public-disclosure" class="cta-btn" style="display: inline-block; background: #D9A441; color: #102B52; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
+                  <a href="${escapeHtml(cleanSiteUrl)}/mandatory-public-disclosure" class="cta-btn" style="display: inline-block; background: #D9A441; color: #102B52; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 8px 8px 0;">
                     CBSE Public Disclosure
                   </a>
                   <a href="tel:+919439361634" class="cta-btn" style="display: inline-block; background: #102B52; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 16px; border-radius: 8px; margin: 0 0 8px 0;">
@@ -590,6 +596,31 @@ export async function sendEnquiryParentConfirmation(
     </table>
   </body>
 </html>`;
+
+  return { subject, textBody, htmlBody };
+}
+
+export async function sendEnquiryParentConfirmation(
+  payload: EnquiryNotificationPayload
+): Promise<{
+  sent: boolean;
+  provider?: "smtp" | "resend" | "webhook";
+  reason?: string;
+}> {
+  const parentEmail = payload.email.trim();
+  if (!parentEmail) {
+    return { sent: false, reason: "No parent email provided" };
+  }
+
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    "https://sigma-public-school.vercel.app"
+  ).replace(/\/+$/, "");
+
+  const { subject, textBody, htmlBody } = buildEnquiryParentEmailContent(
+    payload,
+    siteUrl
+  );
 
   const adminEmail = await resolveAdminEmail();
   return deliverEmail({
