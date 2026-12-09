@@ -7,6 +7,7 @@ import "@fontsource/plus-jakarta-sans/600.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
 import { Footer } from "@/components/Footer";
+import { FloatingQuickActions } from "@/components/FloatingQuickActions";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { getSchoolSettings } from "@/lib/data";
@@ -54,6 +55,7 @@ export default async function RootLayout({
           {children}
         </main>
         <Footer settings={settings} />
+        <FloatingQuickActions whatsappNumber={settings.whatsapp_number} />
       </body>
     </html>
   );
