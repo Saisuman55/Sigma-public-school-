@@ -399,7 +399,19 @@ export async function deliverEmail({
       if (res.ok) {
         return { sent: true, provider: "resend" };
       }
+      const isPermanentResendErr =
+        res.status === 400 ||
+        res.status === 401 ||
+        res.status === 403 ||
+        res.status === 422;
       console.error("[enquiry-email] Resend returned status", res.status);
+      if (isPermanentResendErr && !webhookUrl) {
+        return {
+          sent: false,
+          permanentFailure: true,
+          reason: `Resend rejected request with HTTP ${res.status}`,
+        };
+      }
     } catch {
       console.error("[enquiry-email] Resend request failed");
     }

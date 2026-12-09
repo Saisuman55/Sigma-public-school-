@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file");
     const kind = String(formData.get("kind") ?? "image");
     const folder = String(formData.get("folder") ?? "gallery");
-    const publishNow = String(formData.get("publishNow") ?? "true") === "true";
+    // Default to private-staging unless explicitly published by an authorized admin
+    const publishNow = String(formData.get("publishNow") ?? "false") === "true";
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
@@ -173,4 +174,47 @@ export async function POST(request: NextRequest) {
       err instanceof Error ? err.message : "Media validation failed.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
+}
+
+export async function DELETE(request: NextRequest) {
+  const guard = await requireAdminApi([
+    "SUPER_ADMIN",
+    "SCHOOL_ADMIN",
+    "CONTENT_EDITOR",
+    "CMS_EDITOR",
+  ]);
+  if (!guard.ok) return guard.response;
+
+  const { auth } = guard;
+  const bucket = request.nextUrl.searchParams.get("bucket") ?? "";
+  const objectPath = request.nextUrl.searchParams.get("path") ?? "";
+
+  if (
+    !["private-staging", "school-media", "public-disclosures"].includes(bucket) ||
+    !objectPath ||
+    objectPath.includes("..")
+  ) {
+    return NextResponse.json(
+      { error: "Invalid bucket or object path." },
+      { status: 400 }
+    );
+  }
+
+  const { error } = await auth.supabase.storage.from(bucket).remove([objectPath]);
+  if (error) {
+    return NextResponse.json(
+      { error: `Failed to delete object: ${error.message}` },
+      { status: 500 }
+    );
+  }
+
+  await logAdminAudit({
+    actorAuthUserId: auth.userId,
+    actorRole: auth.role,
+    action: "DELETE_MEDIA",
+    resourceType: "storage",
+    resourceId: `${bucket}/${objectPath}`,
+  });
+
+  return NextResponse.json({ ok: true });
 }

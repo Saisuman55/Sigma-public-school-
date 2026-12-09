@@ -1,23 +1,48 @@
 # Deployment Guide — Sigma Public School
 
-## 1. Required Environment Variables
+## 1. Required Environment Variables & Local Key Audit
 See `.env.example` for the full list:
 - **Core Site**: `NEXT_PUBLIC_SITE_URL` (`https://...` in production), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 - **Rate Limiting**: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (required in production; `/api/enquiries` fails closed with `503` if missing/unreachable).
 - **Bot Protection**: `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `REQUIRE_TURNSTILE`.
-- **Email & Outbox Cron**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SCHOOL_ENQUIRY_EMAIL`, `CRON_SECRET`.
+- **Email & Outbox Cron**: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (or `SMTP_PASS`), `SMTP_FROM`, `SCHOOL_ENQUIRY_EMAIL` (or `ADMIN_NOTIFICATION_EMAIL`), `RESEND_API_KEY`, `CRON_SECRET`.
+
+### Local `.env.local` Key Presence Audit (No Secret Values Logged)
+- **Confirmed present locally**: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `ADMIN_NOTIFICATION_EMAIL`.
+- **Missing locally (must be verified in Vercel Project Settings for Staging/Production)**: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `CRON_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_PASSWORD`, `SMTP_FROM`, `SCHOOL_ENQUIRY_EMAIL`.
+- Note: Production Vercel environment variables were not modified or directly inspected during this local audit (`UNVERIFIED` in live Vercel dashboard until checked by maintainer).
 
 ## 2. Database Migration & Admin Onboarding
-1. Apply `supabase/migrations/20261209000003_security_hardening.sql` to Supabase PostgreSQL after verifying existing `admin_users` rows.
+1. Apply `supabase/migrations/20261209000003_security_hardening.sql` followed by `supabase/migrations/20261209000004_outbox_permissions_and_gallery_consent.sql` to your **isolated Supabase staging** database first:
+   - `20261209000004` explicitly grants `EXECUTE` on `public.claim_email_outbox_jobs(text, int, int)` to `service_role` (while keeping `PUBLIC`, `anon`, and `authenticated` revoked).
+   - `20261209000004` enforces `is_published = true AND consent_status = 'VERIFIED' AND approved_by IS NOT NULL` on public `gallery_items` reads.
 2. Verify that all legitimate administrators have `auth_user_id` populated (`SELECT email, auth_user_id, role, is_active FROM public.admin_users;`).
-3. On next login at `/admin/login`, each administrator will be directed to `/admin/mfa` to enroll/verify TOTP MFA (`aal2`) before accessing CMS data.
+3. On next login at `/admin/login`, each administrator is directed to `/admin/mfa` to enroll/verify TOTP MFA (`aal2`) before accessing CMS data.
 
-## 3. Vercel Cron Jobs (`vercel.json`)
-- `/api/cron/email-outbox` runs every 5 minutes (`*/5 * * * *` UTC) and requires `Authorization: Bearer <CRON_SECRET>` set in Vercel Environment Variables.
-- Confirm your Vercel plan supports 5-minute cron frequency (or adjust schedule in `vercel.json` to match your plan tier).
-- Note: SMTP cannot guarantee exactly-once delivery across network timeouts; the outbox provides reliable **at-least-once** delivery with `FOR UPDATE SKIP LOCKED` locking, stable `messageId` headers, exponential backoff, and `DEAD_LETTER` caps.
+## 3. Email Outbox Scheduling & Vercel Hobby Plan Limitation
+- **Current `vercel.json` configuration**: `{ "path": "/api/cron/email-outbox", "schedule": "0 2 * * *" }` (daily at `02:00 UTC` / `07:30 IST`).
+- **Why daily**: Vercel Hobby supports at most **one** cron execution per day per cron job (within the scheduled hour, not guaranteed to the exact minute, and without automatic retries). A 24-hour queue delay is **not suitable** as the long-term SLA for parent admission enquiries.
+- **Recommended Options (No Billing Change Made Automatically)**:
+  - **Option A — Keep Vercel Hobby + External 5-Minute Scheduler (Recommended for low cost)**:
+    - **Upstash QStash** (free tier available, built-in retries, dead-lettering, custom `Authorization: Bearer <CRON_SECRET>` header) or **Supabase Cron (`pg_cron` + `pg_net`)** calling `GET https://<NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox` every 5 minutes (`*/5 * * * *` UTC) with `Authorization: Bearer <CRON_SECRET>`.
+    - Never pass `CRON_SECRET` in URL query parameters or commit it to Git.
+    - Keep `vercel.json`'s daily `0 2 * * *` cron only as a safe idempotent backup (overlapping calls are safe thanks to `FOR UPDATE SKIP LOCKED` + lease-guarded updates).
+  - **Option B — Upgrade Vercel to Pro**:
+    - Enables native `*/5 * * * *` Vercel Cron without an external scheduler, at monthly Pro seat cost.
+  - **Terms-of-Use Note (Non-Legal Flag)**: Review Vercel Hobby's personal/non-commercial usage terms to confirm whether an official school website and admissions portal requires Vercel Pro regardless of cron frequency.
+- **Resend HTTP 403 Root Cause & SMTP Delivery**:
+  - Earlier production logs showed `Resend returned status 403` when using the unverified fallback sender (`onboarding@resend.dev`) or an unverified sending domain/API key scope.
+  - Before relying on Resend in staging/production, verify the school's sending domain in Resend and configure `SMTP_FROM` to use that verified domain (or configure `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`).
+  - `enquiry-email.ts` now classifies HTTP `400`, `401`, `403`, and `422` from Resend as `permanentFailure: true` (`DEAD_LETTER`) so misconfigured credentials do not retry indefinitely.
+  - SMTP/email delivery provides **at-least-once** semantics with `FOR UPDATE SKIP LOCKED`, lease expiration (`120s`), exponential backoff, and `DEAD_LETTER` caps.
 
-## 4. Pre-Production Staging Gate Checklist
-1. Create an isolated Supabase staging project and apply `supabase/migrations/20261209000003_security_hardening.sql`.
-2. Audit `admin_users` rows (`auth_user_id IS NULL` or duplicate/unconfirmed emails) and verify RLS with real `anon`, `authenticated`, `aal1`, and `aal2` JWTs.
-3. Configure staging `UPSTASH_REDIS_REST_URL`/`TOKEN`, `TURNSTILE_SECRET_KEY`/`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, and SMTP credentials, then run end-to-end staging tests before promoting to `main`.
+## 4. Git Branch Reconciliation State
+- `main` (`origin/main`): `a4d3303a0af7cfcd16898e90634159889772dceb` (includes `55cc660` via merge `0f51d72`).
+- `feat/security-hardening-next15`: local-only at `55cc660` (ancestor of `main`).
+- `chore/nextjs-16-migration`: local-only at `3b05e25` (Next.js 16.5.1 branch, not pushed to `origin`).
+- `fix/outbox-consent-reconciliation`: current hardening branch created from `main` (`a4d3303`) with outbox permission/reliability fixes, gallery consent/staging fixes, updated unit tests, and reconciled documentation.
+
+## 5. Pre-Production Staging Gate Checklist
+1. Create an isolated Supabase staging project and apply `20261209000003_security_hardening.sql` + `20261209000004_outbox_permissions_and_gallery_consent.sql`.
+2. Audit `admin_users` rows (`auth_user_id IS NULL` or duplicate/unconfirmed emails) and verify RLS with real `anon`, `authenticated`, `aal1`, `aal2`, and `service_role` JWTs.
+3. Configure staging `UPSTASH_REDIS_REST_URL`/`TOKEN`, `TURNSTILE_SECRET_KEY`/`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, and verified Resend/SMTP credentials, then run end-to-end staging tests before promoting to `main`.

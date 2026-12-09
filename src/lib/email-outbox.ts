@@ -20,6 +20,16 @@ export interface OutboxJobRow {
   max_attempts: number;
 }
 
+export interface OutboxBatchResult {
+  ok: boolean;
+  claimed: number;
+  sentCount: number;
+  failedCount: number;
+  deadLetterCount: number;
+  updateErrorCount: number;
+  claimError?: string;
+}
+
 function escapeHtml(input: string): string {
   return input
     .replaceAll("&", "&amp;")
@@ -130,11 +140,10 @@ export async function enqueueEnquiryEmails(params: {
     .upsert(rows, { onConflict: "enquiry_id,email_kind", ignoreDuplicates: true });
 
   if (error) {
-    console.error("[email-outbox] Failed to enqueue emails:", error.code);
+    console.error("[email-outbox] enqueue_failed", { code: error.code });
     return { queued: false, immediateSent: false };
   }
 
-  // Trigger a fast bounded flush for this serverless invocation; cron handles retries
   const result = await processEmailOutboxBatch(`req-${params.enquiryId.slice(0, 8)}`, 2);
   return { queued: true, immediateSent: result.sentCount > 0 };
 }
@@ -142,27 +151,64 @@ export async function enqueueEnquiryEmails(params: {
 export async function processEmailOutboxBatch(
   workerId: string,
   batchSize = 10
-): Promise<{ claimed: number; sentCount: number; failedCount: number }> {
+): Promise<OutboxBatchResult> {
+  const startedAt = Date.now();
+  const safeBatchSize = Math.max(1, Math.min(batchSize, 50));
   const supabaseAdmin = createServiceRoleClient();
+
   if (!supabaseAdmin) {
-    return { claimed: 0, sentCount: 0, failedCount: 0 };
+    return {
+      ok: false,
+      claimed: 0,
+      sentCount: 0,
+      failedCount: 0,
+      deadLetterCount: 0,
+      updateErrorCount: 0,
+      claimError: "Supabase service-role client unavailable",
+    };
   }
 
   const { data: claimedRows, error: claimErr } = await supabaseAdmin.rpc(
     "claim_email_outbox_jobs",
     {
       p_worker_id: workerId,
-      p_batch_size: batchSize,
+      p_batch_size: safeBatchSize,
       p_lease_seconds: 120,
     }
   );
 
-  if (claimErr || !Array.isArray(claimedRows) || claimedRows.length === 0) {
-    return { claimed: 0, sentCount: 0, failedCount: 0 };
+  if (claimErr) {
+    console.error("[email-outbox] claim_error", {
+      workerId,
+      code: claimErr.code,
+      message: claimErr.message,
+    });
+    return {
+      ok: false,
+      claimed: 0,
+      sentCount: 0,
+      failedCount: 0,
+      deadLetterCount: 0,
+      updateErrorCount: 0,
+      claimError: claimErr.message,
+    };
+  }
+
+  if (!Array.isArray(claimedRows) || claimedRows.length === 0) {
+    return {
+      ok: true,
+      claimed: 0,
+      sentCount: 0,
+      failedCount: 0,
+      deadLetterCount: 0,
+      updateErrorCount: 0,
+    };
   }
 
   let sentCount = 0;
   let failedCount = 0;
+  let deadLetterCount = 0;
+  let updateErrorCount = 0;
 
   for (const job of claimedRows as OutboxJobRow[]) {
     const res = await deliverEmail({
@@ -173,33 +219,69 @@ export async function processEmailOutboxBatch(
       messageId: `<${job.id}@sigmapublicschool.local>`,
     });
 
-    if (res.sent) {
-      sentCount += 1;
-      await supabaseAdmin
-        .from("email_outbox")
-        .update({
+    const nextPayload = res.sent
+      ? {
           status: "SENT",
           sent_at: new Date().toISOString(),
           locked_until: null,
           locked_by: null,
           last_error: "",
-        })
-        .eq("id", job.id);
-    } else {
-      failedCount += 1;
-      const isDead = res.permanentFailure || job.attempts >= job.max_attempts;
-      await supabaseAdmin
-        .from("email_outbox")
-        .update({
-          status: isDead ? "DEAD_LETTER" : "FAILED",
-          next_retry_at: isDead ? new Date().toISOString() : computeNextRetryIso(job.attempts),
-          locked_until: null,
-          locked_by: null,
-          last_error: (res.reason || "Delivery failed").slice(0, 300),
-        })
-        .eq("id", job.id);
+        }
+      : (() => {
+          const isDead = res.permanentFailure || job.attempts >= job.max_attempts;
+          if (isDead) deadLetterCount += 1;
+          else failedCount += 1;
+          return {
+            status: isDead ? "DEAD_LETTER" : "FAILED",
+            next_retry_at: isDead
+              ? new Date().toISOString()
+              : computeNextRetryIso(job.attempts),
+            locked_until: null,
+            locked_by: null,
+            last_error: (res.reason || "Delivery failed").slice(0, 300),
+          };
+        })();
+
+    if (res.sent) {
+      sentCount += 1;
+    }
+
+    // Only the worker holding the active PROCESSING lease may update the job
+    const { data: updatedRow, error: updateErr } = await supabaseAdmin
+      .from("email_outbox")
+      .update(nextPayload)
+      .eq("id", job.id)
+      .eq("status", "PROCESSING")
+      .eq("locked_by", workerId)
+      .select("id")
+      .maybeSingle();
+
+    if (updateErr || !updatedRow) {
+      updateErrorCount += 1;
+      console.error("[email-outbox] lease_update_failed", {
+        workerId,
+        jobId: job.id,
+        code: updateErr?.code || "LEASE_LOST",
+      });
     }
   }
 
-  return { claimed: claimedRows.length, sentCount, failedCount };
+  console.info("[email-outbox] batch_summary", {
+    workerId,
+    claimed: claimedRows.length,
+    sentCount,
+    failedCount,
+    deadLetterCount,
+    updateErrorCount,
+    durationMs: Date.now() - startedAt,
+  });
+
+  return {
+    ok: true,
+    claimed: claimedRows.length,
+    sentCount,
+    failedCount,
+    deadLetterCount,
+    updateErrorCount,
+  };
 }

@@ -23,8 +23,18 @@ export async function GET(request: NextRequest) {
   const workerId = `cron-${randomUUID().slice(0, 8)}`;
   const summary = await processEmailOutboxBatch(workerId, 10);
 
+  if (!summary.ok) {
+    return NextResponse.json(
+      {
+        error: "Outbox job claim failed.",
+        workerId,
+        ...summary,
+      },
+      { status: 500 }
+    );
+  }
+
   return NextResponse.json({
-    ok: true,
     workerId,
     ...summary,
   });
