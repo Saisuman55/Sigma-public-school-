@@ -111,7 +111,7 @@ export default async function MandatoryPublicDisclosurePage() {
           <p className="mt-1 text-xs font-medium text-[#2B384A]">
             Recognition Note: State NOC Approved / COR No. 13266 (Education Dept., Odisha) • Managed by Sigma Education Academy, Khordha
           </p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
@@ -202,7 +202,7 @@ export default async function MandatoryPublicDisclosurePage() {
             All uploaded documents are self-attested by School Management &amp;
             Principal and hosted directly on secure school storage.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[680px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
@@ -246,7 +246,7 @@ export default async function MandatoryPublicDisclosurePage() {
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             C. Result and Academics (Up to Class X)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
@@ -320,7 +320,7 @@ export default async function MandatoryPublicDisclosurePage() {
           <h3 className="mt-8 font-heading text-base font-bold text-[#1E2A3A]">
             Result Class: X (Last 3 Years)
           </h3>
-          <div className="mt-3 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-3 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[600px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
@@ -377,7 +377,7 @@ export default async function MandatoryPublicDisclosurePage() {
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             D. Staff (Teaching — Pre-Nursery to Class X)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">
@@ -479,7 +479,7 @@ export default async function MandatoryPublicDisclosurePage() {
           <h2 className="font-heading text-xl font-bold text-[#1E2A3A]">
             E. School Infrastructure
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]">
+          <div className="mt-4 overflow-x-auto rounded-xl border border-[#B3AA96]" tabIndex={0}>
             <table className="w-full min-w-[540px] border-collapse text-left text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[#B3AA96] bg-[#C2CEE0] text-xs font-semibold text-[#102B52]">

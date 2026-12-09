@@ -64,7 +64,7 @@ function LoginForm() {
             <h1 className="font-heading text-xl font-bold">
               School Website CMS
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-medium text-[#2B384A]">
               Sigma Public School, Khordha
             </p>
           </div>
@@ -148,16 +148,16 @@ function LoginForm() {
           </button>
         </form>
 
-        <p className="mt-5 text-xs leading-relaxed text-slate-500">
-          Security Note: Staff accounts must be listed in{" "}
-          <code className="font-mono">admin_users</code> and should have
-          Multi-Factor Authentication (MFA) enabled in Supabase Auth.
+        <p className="mt-5 text-xs leading-relaxed text-[#2B384A]">
+          Security Note: Staff accounts must be linked in{" "}
+          <code className="font-mono">admin_users</code> and complete TOTP
+          Multi-Factor Authentication (MFA / AAL2) in Supabase Auth.
         </p>
 
-        <div className="mt-6 border-t border-slate-100 pt-4">
+        <div className="mt-6 border-t border-[#B3AA96] pt-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4F91] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102B52] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Public Website</span>

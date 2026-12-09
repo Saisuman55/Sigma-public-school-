@@ -12,9 +12,10 @@ import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { getSchoolSettings } from "@/lib/data";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = getCanonicalSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

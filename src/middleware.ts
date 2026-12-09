@@ -9,6 +9,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const isLoginRoute = pathname === "/admin/login";
+  const isMfaRoute = pathname === "/admin/mfa";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -61,11 +62,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Verify the authenticated user is on the school's admin_users allowlist
+  // Verify the authenticated user is linked via immutable auth_user_id and active
   const { data: adminRecord } = await supabase
     .from("admin_users")
     .select("id")
-    .eq("email", (user.email ?? "").toLowerCase())
+    .eq("auth_user_id", user.id)
     .eq("is_active", true)
     .maybeSingle();
 
@@ -79,7 +80,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isLoginRoute) {
+  const { data: aalData } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const isAal2 = aalData?.currentLevel === "aal2";
+
+  if (!isAal2) {
+    if (isMfaRoute) {
+      return response;
+    }
+    const mfaUrl = request.nextUrl.clone();
+    mfaUrl.pathname = "/admin/mfa";
+    return NextResponse.redirect(mfaUrl);
+  }
+
+  if (isLoginRoute || isMfaRoute) {
     const adminHome = request.nextUrl.clone();
     adminHome.pathname = "/admin/enquiries";
     return NextResponse.redirect(adminHome);

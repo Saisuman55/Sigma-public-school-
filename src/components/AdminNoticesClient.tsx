@@ -55,7 +55,7 @@ export function AdminNoticesClient({
         is_urgent: nUrgent,
         event_date: nDate || null,
         pdf_url: nPdf.trim(),
-        is_published: true,
+        is_published: false,
       })
       .select()
       .single();
@@ -71,7 +71,7 @@ export function AdminNoticesClient({
     setNUrgent(false);
     setNDate("");
     setNPdf("");
-    setFeedback("Notice/Event published.");
+    setFeedback("Notice/Event saved as draft. Click Publish when ready.");
   };
 
   const toggleNoticePublish = async (item: NoticeEvent) => {
@@ -135,7 +135,8 @@ export function AdminNoticesClient({
         category: gCategory,
         image_url: gImageUrl.trim(),
         caption: gCaption.trim(),
-        is_published: true,
+        is_published: false,
+        consent_status: "PENDING",
       })
       .select()
       .single();
@@ -151,10 +152,11 @@ export function AdminNoticesClient({
     setGImageUrl("");
     setGCaption("");
     setFeedbackError(false);
-    setFeedback("Gallery photo added.");
+    setFeedback("Gallery photo saved as draft pending consent verification.");
   };
 
   const deleteGalleryItem = async (id: string) => {
+    if (!window.confirm("Remove this photograph from the gallery?")) return;
     const supabase = createBrowserSupabaseClient();
     if (!supabase) return;
     const { error } = await supabase.from("gallery_items").delete().eq("id", id);

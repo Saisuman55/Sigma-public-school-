@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const LAST_VERIFIED_UPDATE = new Date("2026-12-09T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl = getCanonicalSiteUrl();
   const routes = [
     "",
     "/about",
@@ -18,11 +20,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms",
   ];
 
-  const now = new Date();
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: now,
+    lastModified: LAST_VERIFIED_UPDATE,
     changeFrequency: route === "/news" || route === "" ? "weekly" : "monthly",
-    priority: route === "" ? 1.0 : route === "/mandatory-public-disclosure" || route === "/admissions" ? 0.9 : 0.7,
+    priority:
+      route === ""
+        ? 1.0
+        : route === "/mandatory-public-disclosure" || route === "/admissions"
+          ? 0.9
+          : 0.7,
   }));
 }

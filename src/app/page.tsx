@@ -164,6 +164,7 @@ export default async function HomePage() {
       <AdmissionPopup
         phone={settings.phone}
         whatsappNumber={settings.whatsapp_number}
+        logoUrl={settings.logo_url || "/school-assets/logo.jpg"}
       />
       {/* 1. Asymmetric Split Hero (Royal Navy #102B52) */}
       <section className="relative overflow-hidden bg-[#102B52] text-white">

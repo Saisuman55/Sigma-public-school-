@@ -1,228 +1,177 @@
-import { randomBytes } from "crypto";
+import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  sendEnquiryAdminNotification,
-  sendEnquiryParentConfirmation,
-} from "@/lib/enquiry-email";
+import { enqueueEnquiryEmails } from "@/lib/email-outbox";
+import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
-import { ALLOWED_CLASSES, type AllowedClass } from "@/lib/types";
-
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_REQUESTS_PER_WINDOW = 5;
-const ipHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const existing = ipHits.get(ip) ?? [];
-  const recent = existing.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
-  if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-    ipHits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  ipHits.set(ip, recent);
-  return false;
-}
+import { verifyTurnstileToken } from "@/lib/turnstile";
+import {
+  enquiryPayloadSchema,
+  isTrustedSameOriginRequest,
+  MAX_ENQUIRY_BODY_BYTES,
+  readBoundedJsonBody,
+} from "@/lib/validation/enquiry";
 
 function generateReferenceNumber(): string {
   const year = new Date().getFullYear();
-  const token = randomBytes(3).toString("hex").toUpperCase();
+  const token = randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase();
   return `SPS-ENQ-${year}-${token}`;
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return NextResponse.json(
-        { error: "Invalid request payload." },
-        { status: 400 }
-      );
-    }
-
-    // Honeypot check
-    if (typeof body.website_url === "string" && body.website_url.trim() !== "") {
-      return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
-    }
-
-    const parentName = String(body.parent_name ?? "").trim();
-    const mobile = String(body.mobile ?? "").replace(/\D/g, "");
-    const email = String(body.email ?? "").trim();
-    const studentName = String(body.student_name ?? "").trim();
-    const interestedClass = String(body.interested_class ?? "").trim();
-    const callbackMethod = String(body.preferred_callback_method ?? "Phone").trim();
-    const callbackTime = String(body.preferred_callback_time ?? "").trim();
-    const message = String(body.message ?? "").trim();
-    const dpdpConsent = body.dpdp_consent === true;
-
-    if (parentName.length < 2) {
-      return NextResponse.json(
-        { error: "Parent or guardian full name is required." },
-        { status: 400 }
-      );
-    }
-
-    if (parentName.length > 120) {
-      return NextResponse.json(
-        { error: "Parent or guardian full name must be 120 characters or fewer." },
-        { status: 400 }
-      );
-    }
-
-    if (!/^[6-9]\d{9}$/.test(mobile)) {
-      return NextResponse.json(
-        { error: "Please provide a valid 10-digit Indian mobile number." },
-        { status: 400 }
-      );
-    }
-
-    if (studentName.length < 2) {
-      return NextResponse.json(
-        { error: "Prospective student full name is required." },
-        { status: 400 }
-      );
-    }
-
-    if (studentName.length > 120) {
-      return NextResponse.json(
-        { error: "Prospective student full name must be 120 characters or fewer." },
-        { status: 400 }
-      );
-    }
-
-    if (!ALLOWED_CLASSES.includes(interestedClass as AllowedClass)) {
-      return NextResponse.json(
-        { error: "Interested class must be between Pre-Nursery and Class X." },
-        { status: 400 }
-      );
-    }
-
-    if (!["Phone", "WhatsApp", "Email"].includes(callbackMethod)) {
-      return NextResponse.json(
-        { error: "Invalid callback method." },
-        { status: 400 }
-      );
-    }
-
-    if (email.length > 160) {
-      return NextResponse.json(
-        { error: "Email address must be 160 characters or fewer." },
-        { status: 400 }
-      );
-    }
-
-    if (callbackMethod === "Email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Please provide a valid email address for Email callback." },
-        { status: 400 }
-      );
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Please provide a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    if (callbackTime.length > 80) {
-      return NextResponse.json(
-        { error: "Preferred callback time must be 80 characters or fewer." },
-        { status: 400 }
-      );
-    }
-
-    if (message.length > 1000) {
-      return NextResponse.json(
-        { error: "Message must be 1000 characters or fewer." },
-        { status: 400 }
-      );
-    }
-
-    if (!dpdpConsent) {
-      return NextResponse.json(
-        { error: "DPDP Privacy Consent is required to submit this enquiry." },
-        { status: 400 }
-      );
-    }
-
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      "unknown";
-
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "Too many enquiries submitted. Please try again in a few minutes." },
-        { status: 429 }
-      );
-    }
-
-    const supabaseAdmin = createServiceRoleClient();
-    if (!supabaseAdmin) {
-      return NextResponse.json(
-        {
-          error:
-            "Enquiry database is not configured yet. Please add Supabase credentials in .env.local or contact the School Office directly.",
-        },
-        { status: 503 }
-      );
-    }
-
-    const referenceNumber = generateReferenceNumber();
-
-    const { error } = await supabaseAdmin.from("admission_enquiries").insert({
-      reference_number: referenceNumber,
-      parent_name: parentName,
-      mobile,
-      email,
-      student_name: studentName,
-      interested_class: interestedClass,
-      preferred_callback_method: callbackMethod,
-      preferred_callback_time: callbackTime,
-      message,
-      dpdp_consent: true,
-      status: "NEW",
-      utm_source: String(body.utm_source ?? "").slice(0, 120),
-      utm_medium: String(body.utm_medium ?? "").slice(0, 120),
-      utm_campaign: String(body.utm_campaign ?? "").slice(0, 120),
-      utm_content: String(body.utm_content ?? "").slice(0, 120),
-      landing_page: String(body.landing_page ?? "").slice(0, 200),
-    });
-
-    if (error) {
-      return NextResponse.json(
-        { error: "Failed to save enquiry. Please try again." },
-        { status: 500 }
-      );
-    }
-
-    const emailPayload = {
-      referenceNumber,
-      parentName,
-      studentName,
-      interestedClass,
-      mobile,
-      email,
-      callbackMethod,
-      callbackTime,
-      message,
-    };
-
-    await Promise.all([
-      sendEnquiryAdminNotification(emailPayload),
-      sendEnquiryParentConfirmation(emailPayload),
-    ]);
-
+  if (!isTrustedSameOriginRequest(request)) {
     return NextResponse.json(
-      { reference_number: referenceNumber },
-      { status: 201 }
+      { error: "Cross-origin enquiry submission is not permitted." },
+      { status: 403 }
     );
-  } catch {
+  }
+
+  const bodyResult = await readBoundedJsonBody(request, MAX_ENQUIRY_BODY_BYTES);
+  if (!bodyResult.ok) {
     return NextResponse.json(
-      { error: "Invalid request payload." },
+      { error: bodyResult.error },
+      { status: bodyResult.status }
+    );
+  }
+
+  const parsed = enquiryPayloadSchema.safeParse(bodyResult.data);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return NextResponse.json(
+      { error: firstIssue?.message || "Invalid enquiry submission." },
       { status: 400 }
     );
   }
+
+  const data = parsed.data;
+
+  // Honeypot check
+  if (data.website_url.trim() !== "") {
+    return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
+  }
+
+  // Distributed rate limiting (no silent process-local fallback in production)
+  const rateCheck = await checkEnquiryRateLimit(request);
+  if (rateCheck.unavailable) {
+    return NextResponse.json(
+      {
+        error:
+          "Enquiry rate-limiting service is temporarily unavailable. Please try again shortly or call the School Office.",
+      },
+      { status: 503 }
+    );
+  }
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      { error: "Too many enquiries submitted. Please try again in a few minutes." },
+      { status: 429 }
+    );
+  }
+
+  // Server-side Turnstile CAPTCHA verification
+  const clientIp = extractTrustedClientIp(request);
+  const turnstileResult = await verifyTurnstileToken({
+    token: data.turnstile_token,
+    remoteIp: clientIp,
+  });
+  if (!turnstileResult.ok) {
+    return NextResponse.json(
+      { error: turnstileResult.error || "Human verification failed." },
+      { status: 400 }
+    );
+  }
+
+  const supabaseAdmin = createServiceRoleClient();
+  if (!supabaseAdmin) {
+    return NextResponse.json(
+      {
+        error:
+          "Enquiry database is not configured yet. Please contact the School Office directly.",
+      },
+      { status: 503 }
+    );
+  }
+
+  const referenceNumber = generateReferenceNumber();
+  const idempotencyKey = data.idempotency_key || null;
+
+  const { data: inserted, error } = await supabaseAdmin
+    .from("admission_enquiries")
+    .insert({
+      reference_number: referenceNumber,
+      idempotency_key: idempotencyKey,
+      parent_name: data.parent_name,
+      mobile: data.mobile,
+      email: data.email,
+      student_name: data.student_name,
+      interested_class: data.interested_class,
+      preferred_callback_method: data.preferred_callback_method,
+      preferred_callback_time: data.preferred_callback_time,
+      message: data.message,
+      dpdp_consent: true,
+      consent_version: "DPDP-2023-v1",
+      consent_recorded_at: new Date().toISOString(),
+      status: "NEW",
+      utm_source: data.utm_source,
+      utm_medium: data.utm_medium,
+      utm_campaign: data.utm_campaign,
+      utm_content: data.utm_content,
+      landing_page: data.landing_page,
+    })
+    .select("id, reference_number")
+    .single();
+
+  if (error) {
+    // Handle concurrent or repeated idempotency key cleanly without overwriting or leaking private fields
+    if (error.code === "23505" && idempotencyKey) {
+      const { data: existing } = await supabaseAdmin
+        .from("admission_enquiries")
+        .select("reference_number")
+        .eq("idempotency_key", idempotencyKey)
+        .maybeSingle();
+
+      if (existing?.reference_number) {
+        return NextResponse.json(
+          {
+            reference_number: existing.reference_number,
+            duplicate: true,
+            notification_status: "QUEUED",
+          },
+          { status: 200 }
+        );
+      }
+    }
+
+    console.error("[api/enquiries] Database insert failed:", error.code);
+    return NextResponse.json(
+      { error: "Failed to save enquiry. Please try again." },
+      { status: 500 }
+    );
+  }
+
+  const outboxResult = await enqueueEnquiryEmails({
+    enquiryId: inserted.id,
+    payload: {
+      referenceNumber: inserted.reference_number,
+      parentName: data.parent_name,
+      studentName: data.student_name,
+      interestedClass: data.interested_class,
+      mobile: data.mobile,
+      email: data.email,
+      callbackMethod: data.preferred_callback_method,
+      callbackTime: data.preferred_callback_time,
+      message: data.message,
+    },
+  });
+
+  return NextResponse.json(
+    {
+      reference_number: inserted.reference_number,
+      notification_status: outboxResult.immediateSent
+        ? "SENT"
+        : outboxResult.queued
+          ? "QUEUED"
+          : "PENDING_PROVIDER",
+    },
+    { status: 201 }
+  );
 }
