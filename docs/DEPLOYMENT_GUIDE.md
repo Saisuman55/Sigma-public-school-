@@ -35,7 +35,7 @@ See `.env.example` for the full list:
 ### Upstash QStash Staging Configuration Proposal (Not Activated — Requires Staging URL & Approval)
 - **Endpoint:** `GET https://<STAGING_NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox`
 - **Method:** Explicitly **`GET`** (QStash schedules default to `POST`; must override to `GET`).
-- **Schedule:** `*/5 * * * *` (UTC — 288 invocations/day, within Upstash QStash Free tier's 500 messages/day quota).
+- **Schedule:** `*/15 * * * *` (UTC — 96 invocations/day, keeping staging + production safely under Upstash QStash Free tier's 500 messages/day quota).
 - **Headers:** `Upstash-Forward-Authorization: Bearer <CRON_SECRET>` (stored in QStash/Vercel secrets; never in URLs, logs, or Git).
 - **Retries & Monitoring:** Configure `Upstash-Retries: 3` (exponential backoff) and a QStash Failure Callback / Dead-Letter Queue alert; overlapping or retried invocations are safe due to `FOR UPDATE SKIP LOCKED` + lease-guarded updates.
 - **Terms-of-Use Note (Non-Legal Flag)**: Review Vercel Hobby's personal/non-commercial usage terms to confirm whether an official school website and admissions portal requires Vercel Pro regardless of cron frequency.
