@@ -55,6 +55,14 @@ export default function AdminMfaPage() {
         return;
       }
 
+      // Clean up any stale unverified TOTP factors from an interrupted onboarding
+      // so re-visiting or refreshing /admin/mfa can cleanly re-enroll with QR/secret.
+      const unverifiedTotp =
+        factorsData?.totp?.filter((f) => f.status !== "verified") ?? [];
+      for (const stale of unverifiedTotp) {
+        await supabase.auth.mfa.unenroll({ factorId: stale.id });
+      }
+
       // Enroll a new TOTP factor for first-time MFA onboarding
       const { data: enrolled, error: enrollErr } =
         await supabase.auth.mfa.enroll({
