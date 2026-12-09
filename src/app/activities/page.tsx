@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
+  ArrowRight,
   CalendarHeart,
   FlaskConical,
   Music,
@@ -64,28 +66,61 @@ export default function ActivitiesPage() {
         subtitle="Balanced co-curricular programmes that build confidence, creativity, teamwork, and leadership alongside academics from Pre-Nursery to Class X."
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {ACTIVITY_AREAS.map((area, idx) => {
-            const Icon = area.icon;
-            return (
-              <Reveal key={area.title} delayMs={(idx % 3) * 100}>
-                <div className="h-full rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-sm">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4CCB9] text-[#102B52]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+      {/* Band 1: Co-Curricular Activity Areas (Warm Ivory #EFECE4) */}
+      <section className="border-b border-[#B3AA96] bg-[#EFECE4] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {ACTIVITY_AREAS.map((area, idx) => {
+              const Icon = area.icon;
+              return (
+                <Reveal key={area.title} delayMs={(idx % 3) * 100}>
+                  <div className="h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-sm">
+                    <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <h2 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
+                      {area.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
+                      {area.description}
+                    </p>
                   </div>
-                  <h2 className="mt-4 font-heading text-lg font-bold text-[#1E2A3A]">
-                    {area.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#2B384A]">
-                    {area.description}
-                  </p>
-                </div>
-              </Reveal>
-            );
-          })}
+                </Reveal>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Band 2: Campus Life & Gallery/Admissions CTA (Slate-Navy #16345E) */}
+      <section className="border-b border-[#D9A441]/30 bg-[#16345E] py-12 text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div>
+            <h2 className="font-heading text-xl font-bold">
+              See Campus Life &amp; Student Events in Action
+            </h2>
+            <p className="mt-1 text-sm text-slate-200">
+              Browse school event photographs or schedule a campus visit in
+              Khordha.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/gallery"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+            >
+              <span>Photo Gallery</span>
+            </Link>
+            <Link
+              href="/admissions"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354] active:scale-[0.98]"
+            >
+              <span>Enquire Now</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

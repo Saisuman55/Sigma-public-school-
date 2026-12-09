@@ -135,14 +135,15 @@ export default function FacilitiesPage() {
         subtitle="Thoughtfully maintained learning spaces, laboratories, library, playgrounds, and safety systems supporting students from Pre-Nursery to Class X."
       />
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
-        <section className="space-y-6">
+      {/* Band 1: Illustrated Academic Facilities (Warm Ivory #EFECE4) */}
+      <section className="border-b border-[#B3AA96] bg-[#EFECE4] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {ILLUSTRATED_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -183,13 +184,18 @@ export default function FacilitiesPage() {
               );
             })}
           </div>
+        </div>
+      </section>
 
+      {/* Band 2: Campus Service Facilities (Warm Sandstone #D5CDBE) */}
+      <section className="border-b border-[#B3AA96] bg-[#D5CDBE] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {CAMPUS_SERVICE_FACILITIES.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
+                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
@@ -215,9 +221,12 @@ export default function FacilitiesPage() {
               );
             })}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="rounded-2xl border border-[#B3AA96] bg-[#C9D3E0] p-6 sm:p-8">
+      {/* Band 3: Campus Safety & Student Well-being (Cool Slate-Tint #C9D3E0) */}
+      <section className="bg-[#C9D3E0] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="font-heading text-2xl font-bold text-[#1E2A3A]">
             Campus Safety &amp; Student Well-being
           </h2>
@@ -231,7 +240,7 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={feat.title}
-                  className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4"
+                  className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4 shadow-xs"
                 >
                   <Icon className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
                   <h3 className="mt-3 font-heading text-sm font-bold text-[#1E2A3A]">
@@ -244,8 +253,8 @@ export default function FacilitiesPage() {
               );
             })}
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -44,16 +44,19 @@ export default async function AcademicsPage() {
         subtitle="A progressive four-stage NEP/CBSE-aligned academic pathway from Pre-Nursery to Class X designed for strong fundamentals, inquiry, and Class X Board readiness."
       />
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
-        {/* Interactive Stage Tabs */}
-        <section>
+      {/* Band 1: Interactive Stage Tabs (Warm Ivory #EFECE4) */}
+      <section className="border-b border-[#B3AA96] bg-[#EFECE4] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <AcademicsTabs />
-        </section>
+        </div>
+      </section>
 
-        {/* School Timings, Curriculum Overview & Official PDFs */}
-        <Reveal>
-          <section className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="p-6">
+      {/* Band 2: School Timings, Curriculum Overview & Official PDFs (Cool Slate-Tint #C9D3E0) */}
+      <section className="border-b border-[#B3AA96] bg-[#C9D3E0] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
             <Clock className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               School Timings
@@ -63,7 +66,7 @@ export default async function AcademicsPage() {
             </p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
             <BookOpen className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               NCERT &amp; Assessment
@@ -75,7 +78,7 @@ export default async function AcademicsPage() {
             </p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
             <Calendar className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Academic Calendar
@@ -97,7 +100,7 @@ export default async function AcademicsPage() {
             )}
           </Card>
 
-          <Card className="p-6">
+          <Card className="border-[#DBD5C9] bg-[#FAF8F4] p-6">
             <FileText className="h-5 w-5 text-[#1D4F91]" aria-hidden="true" />
             <h2 className="mt-3 font-heading text-lg font-bold text-[#1E2A3A]">
               Annual School Report
@@ -118,30 +121,32 @@ export default async function AcademicsPage() {
               </p>
             )}
           </Card>
-        </section>
-        </Reveal>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
-        <Reveal delayMs={100}>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
+      {/* Band 3: Admissions Enquiry CTA (Slate-Navy #16345E) */}
+      <section className="border-b border-[#D9A441]/30 bg-[#16345E] py-12 text-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div>
-            <h2 className="font-heading text-lg font-bold text-[#1E2A3A]">
+            <h2 className="font-heading text-xl font-bold">
               Admissions Open for Pre-Nursery to Class X
             </h2>
-            <p className="mt-1 text-sm text-[#2B384A]">
+            <p className="mt-1 text-sm text-slate-200">
               Have questions about class eligibility or subjects? Submit an
               admission enquiry.
             </p>
           </div>
           <Link
             href="/admissions"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354] active:scale-[0.98]"
           >
             <span>Enquire for Admission</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
-        </Reveal>
-      </div>
+      </section>
     </div>
   );
 }
