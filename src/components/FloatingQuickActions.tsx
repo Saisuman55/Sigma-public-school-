@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardEdit, GraduationCap } from "lucide-react";
+import { ClipboardEdit } from "lucide-react";
 import { isPlaceholderValue } from "@/lib/utils";
 
 const WHATSAPP_PREFILL = encodeURIComponent(
@@ -41,17 +41,12 @@ export function FloatingQuickActions({
     >
       {/* 1. New Enquiry */}
       <div className="group relative flex items-center justify-end">
-        <Link
-          href="/admissions#enquiry-form"
-          aria-label="Enroll Now — Open Admission Enquiry Form"
-          className="animate-enroll-peek absolute right-full mr-2 sm:mr-2.5 inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg sm:rounded-xl border-2 border-[#D9A441] bg-[#102B52] px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-sm font-extrabold tracking-wide text-[#F6D58E] shadow-lg transition-colors hover:bg-[#16345E] hover:text-white active:scale-95 md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:group-focus-within:opacity-100 md:group-focus-within:pointer-events-auto"
+        <span
+          aria-hidden="true"
+          className="hidden md:flex invisible opacity-0 pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-[#D9A441]/60 bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#FAF8F4] shadow-md translate-x-1 transition-[opacity,visibility,transform] duration-200 group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-x-0"
         >
-          <GraduationCap
-            className="h-3.5 w-3.5 text-[#D9A441] sm:h-[18px] sm:w-[18px]"
-            aria-hidden="true"
-          />
-          <span>Enroll Now</span>
-        </Link>
+          New Enquiry
+        </span>
 
         <Link
           href="/admissions#enquiry-form"
@@ -76,7 +71,7 @@ export function FloatingQuickActions({
         <div className="group relative flex items-center justify-end">
           <span
             aria-hidden="true"
-            className="hidden md:flex pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#FAF8F4] shadow-md opacity-0 translate-x-1 transition-[opacity,transform] duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
+            className="hidden md:flex invisible opacity-0 pointer-events-none absolute right-full mr-2.5 items-center whitespace-nowrap rounded-lg border border-emerald-400/40 bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#FAF8F4] shadow-md translate-x-1 transition-[opacity,visibility,transform] duration-200 group-hover:visible group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-x-0"
           >
             WhatsApp Us
           </span>

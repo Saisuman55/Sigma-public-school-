@@ -9,6 +9,7 @@ import {
   Compass,
   Droplets,
   ExternalLink,
+  FileCheck2,
   Flame,
   GraduationCap,
   HeartPulse,
@@ -170,15 +171,15 @@ export default async function HomePage() {
           aria-hidden="true"
           className="animate-ambient-glow pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.18),transparent_55%)]"
         />
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-12 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Column */}
             <div className="lg:col-span-7 animate-fade-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D9A441]/50 bg-[#D9A441]/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#F4D08A]">
-                <Award className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+              <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.14em] text-[#F4D08A]">
+                <span className="h-px w-8 bg-[#D9A441]" aria-hidden="true" />
                 <span>
-                  EST. {settings.established_year} • KHORDHA, ODISHA • AFFILIATED
-                  TO CBSE, NEW DELHI
+                  EST. {settings.established_year} • KHORDHA, ODISHA •
+                  PRE-NURSERY TO CLASS X
                 </span>
               </div>
 
@@ -187,7 +188,7 @@ export default async function HomePage() {
                 Class X
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
                 {settings.school_name} in Khordha, Odisha provides structured,
                 child-centred school education from{" "}
                 <strong className="font-semibold text-white">
@@ -206,73 +207,73 @@ export default async function HomePage() {
                 </Link>
 
                 <Link
-                  href="/academics"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/35 bg-[#16345E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
+                  href="/mandatory-public-disclosure"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-[#16345E]/85 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
                 >
-                  <BookOpen
+                  <FileCheck2
                     className="h-4 w-4 text-[#D9A441]"
                     aria-hidden="true"
                   />
-                  <span>Explore Academics</span>
+                  <span>Mandatory Public Disclosure</span>
                 </Link>
               </div>
             </div>
 
-            {/* Right Column: School At-a-Glance Card */}
+            {/* Right Column: Solid Warm Paper Prospectus Card */}
             <div
               className="lg:col-span-5 animate-fade-up"
               style={{ animationDelay: "180ms" }}
             >
-              <div className="rounded-2xl border border-white/15 bg-[#16345E]/90 p-6 shadow-xl sm:p-7">
-                <div className="flex items-center justify-between border-b border-white/15 pb-4">
+              <div className="rounded-2xl border border-[#DBD5C9] border-t-4 border-t-[#D9A441] bg-[#FAF8F4] p-6 text-[#102B52] shadow-xl sm:p-7">
+                <div className="flex items-center justify-between border-b border-[#DBD5C9] pb-4">
                   <div>
-                    <h2 className="font-heading text-lg font-bold text-white">
-                      School At-a-Glance
+                    <h2 className="font-heading text-lg font-bold text-[#102B52]">
+                      Academic Prospectus
                     </h2>
-                    <p className="mt-0.5 text-xs text-slate-300">
+                    <p className="mt-0.5 text-xs font-medium text-[#3B495C]">
                       Four Academic Stages •{" "}
                       <span className="whitespace-nowrap">
                         Pre-Nursery to Class X
                       </span>
                     </p>
                   </div>
-                  <div className="flex size-11 items-center justify-center rounded-xl border border-[#D9A441]/40 bg-[#102B52] text-[#D9A441]">
-                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                  <div className="flex size-11 items-center justify-center rounded-xl border border-[#DBD5C9] bg-[#EFECE4] text-[#102B52]">
+                    <GraduationCap className="h-5 w-5 text-[#9A6E1B]" aria-hidden="true" />
                   </div>
                 </div>
 
-                <ul className="mt-4 divide-y divide-white/10 text-sm">
+                <ul className="mt-4 divide-y divide-[#DBD5C9] text-sm">
                   {NEP_STAGES.map((item) => (
                     <li
                       key={item.stage}
                       className="flex items-center justify-between gap-3 py-3"
                     >
-                      <span className="font-heading font-semibold text-white">
+                      <span className="font-heading font-semibold text-[#102B52]">
                         {item.stage}
                       </span>
-                      <span className="rounded-md bg-[#102B52] px-2.5 py-1 text-xs font-semibold text-[#F4D08A]">
+                      <span className="rounded-md border border-[#DBD5C9] bg-[#EFECE4] px-2.5 py-1 text-xs font-semibold text-[#102B52]">
                         {item.classes}
                       </span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DBD5C9] pt-4 text-xs">
                   <Link
                     href="/academics"
-                    className="font-semibold text-[#F4D08A] transition-colors hover:text-white"
+                    className="font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
                   >
                     Curriculum &amp; Timings
                   </Link>
                   <Link
-                    href="/facilities"
-                    className="font-semibold text-slate-200 transition-colors hover:text-white"
+                    href="/mandatory-public-disclosure"
+                    className="font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
                   >
-                    Campus &amp; Facilities
+                    CBSE Appendix-IX
                   </Link>
                   <Link
                     href="/admissions"
-                    className="font-semibold text-slate-200 transition-colors hover:text-white"
+                    className="font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
                   >
                     Enquire Now
                   </Link>
@@ -286,7 +287,7 @@ export default async function HomePage() {
       {/* 1b. Live School Notice Strip (sourced from getPublishedNotices) */}
       <section
         aria-label="Latest school announcement"
-        className="border-b border-[#B3AA96] bg-[#EFECE4]"
+        className="border-b border-[#DBD5C9] bg-[#FAF8F4]"
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5 text-sm">

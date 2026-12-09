@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ExternalLink,
+  FileCheck2,
   Menu,
   MessageCircle,
   Phone,
@@ -111,7 +112,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full border-b border-white/15 bg-[#16345E]/88 text-white backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_28px_rgba(11,31,61,0.22)]"
+      className="sticky top-0 z-40 w-full border-b border-[#0B1F3D] bg-[#102B52]/95 text-white backdrop-blur-md shadow-[0_6px_20px_rgba(11,31,61,0.18)]"
     >
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">
@@ -157,6 +158,14 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 <span>WhatsApp</span>
               </a>
             )}
+
+            <Link
+              href="/mandatory-public-disclosure"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:px-3 sm:text-xs"
+            >
+              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Mandatory Public Disclosure</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -183,8 +192,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
         </Link>
 
         {/* Desktop Nav + Admissions CTA */}
-        <div className="hidden items-center gap-1.5 lg:flex">
-          <nav aria-label="Main navigation" className="flex items-center gap-1">
+        <div className="hidden items-center gap-6 lg:flex">
+          <nav aria-label="Main navigation" className="flex items-center gap-6">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
               return (
@@ -193,10 +202,10 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]",
+                    "py-2 text-sm transition-colors duration-150",
                     active
-                      ? "border-[#D9A441] bg-[#102B52] font-bold text-[#F6D58E] shadow-xs"
-                      : "border-white/25 bg-white/[0.04] text-slate-100 hover:border-[#D9A441]/60 hover:bg-white/12 hover:text-white"
+                      ? "border-b-2 border-[#D9A441] font-semibold text-[#F6D58E]"
+                      : "border-b-2 border-transparent font-medium text-slate-100 hover:border-[#D9A441]/50 hover:text-white"
                   )}
                 >
                   {link.label}
@@ -207,7 +216,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="ml-2 inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
           >
             <span>Admissions</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -272,6 +281,13 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           )}
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
+            <Link
+              href="/mandatory-public-disclosure"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"
+            >
+              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+              <span>Mandatory Public Disclosure</span>
+            </Link>
             <Link
               href="/admissions"
               className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1D4F91]"
