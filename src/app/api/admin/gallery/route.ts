@@ -222,7 +222,7 @@ export async function PATCH(request: NextRequest) {
         .from("school-media")
         .upload(targetPath, bytes, {
           contentType,
-          cacheControl: "public, max-age=3600",
+          cacheControl: "public, max-age=60, must-revalidate",
           upsert: false,
         });
 

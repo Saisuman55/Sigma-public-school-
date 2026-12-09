@@ -28,7 +28,7 @@
   - Migration `20261209000004` requires `is_published = true AND consent_status = 'VERIFIED' AND consent_reference <> '' AND consent_date IS NOT NULL AND approved_by IS NOT NULL AND approved_at IS NOT NULL` for public `gallery_items` reads.
 - **Consent Withdrawal & Deletion**:
   - `PATCH /api/admin/gallery` (`WITHDRAW_CONSENT`) and `DELETE /api/admin/gallery` remove the public object from `school-media` and any staged file from `private-staging` **before** updating/deleting the DB row; if storage deletion fails, the endpoint returns HTTP `500` and aborts without reporting success.
-  - **CDN Cache Propagation Note**: Published `school-media` objects use `Cache-Control: public, max-age=3600` (down from 86400s). After `WITHDRAW_CONSENT` removes the object from Supabase Storage, CDN edge caches may serve previously cached responses until TTL expiry (up to 1 hour).
+  - **CDN Cache Propagation Note**: Published `school-media` gallery objects use `Cache-Control: public, max-age=60, must-revalidate` (verified in live staging `madipuyzaikxbhvtsgsn`, where origin removal failed cache-busted/origin reads immediately while unbusted `cf-cache-status=HIT` served until TTL expiry).
 
 ## 4. Transport & Browser Headers (`next.config.ts`)
 - Configures `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Strict-Transport-Security`, `Permissions-Policy`, and progressive `Content-Security-Policy-Report-Only`.

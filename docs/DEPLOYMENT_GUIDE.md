@@ -32,7 +32,12 @@ See `.env.example` for the full list:
 | **C. External HTTPS Cron (e.g. cron-job.org)** | 1 minute (`*/5 * * * *` supported) | Free tier available | Limited retries; disables job after repeated consecutive failures | Yes (`Authorization: Bearer <CRON_SECRET>`) | Simple web UI; introduces external third-party uptime dependency |
 | **D. Upgrade Vercel to Pro** | 1 minute | Pro plan monthly per-seat billing | Native Vercel invocation; outbox handles retries | Native `CRON_SECRET` header injection | Simplest native setup if Pro is already chosen |
 
-- **Security Rule**: Always invoke `GET https://<NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox` with `Authorization: Bearer <CRON_SECRET>`. Never put `CRON_SECRET` in URL query parameters, logs, or Git.
+### Upstash QStash Staging Configuration Proposal (Not Activated — Requires Staging URL & Approval)
+- **Endpoint:** `GET https://<STAGING_NEXT_PUBLIC_SITE_URL>/api/cron/email-outbox`
+- **Method:** Explicitly **`GET`** (QStash schedules default to `POST`; must override to `GET`).
+- **Schedule:** `*/5 * * * *` (UTC — 288 invocations/day, within Upstash QStash Free tier's 500 messages/day quota).
+- **Headers:** `Upstash-Forward-Authorization: Bearer <CRON_SECRET>` (stored in QStash/Vercel secrets; never in URLs, logs, or Git).
+- **Retries & Monitoring:** Configure `Upstash-Retries: 3` (exponential backoff) and a QStash Failure Callback / Dead-Letter Queue alert; overlapping or retried invocations are safe due to `FOR UPDATE SKIP LOCKED` + lease-guarded updates.
 - **Terms-of-Use Note (Non-Legal Flag)**: Review Vercel Hobby's personal/non-commercial usage terms to confirm whether an official school website and admissions portal requires Vercel Pro regardless of cron frequency.
 - **Resend HTTP 403 Root Cause & SMTP Delivery**:
   - Earlier production logs showed `Resend returned status 403` when using the unverified fallback sender (`onboarding@resend.dev`) or an unverified sending domain/API key scope.
