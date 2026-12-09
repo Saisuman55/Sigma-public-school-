@@ -15,7 +15,7 @@ import { isPlaceholderValue, normalizeTelHref } from "@/lib/utils";
 
 const STORAGE_KEY = "sps_admission_popup_2027_28_dismissed";
 
-const HIGHLIGHTS = ["English Medium", "Campus Visit", "No Online Fee"] as const;
+const HIGHLIGHTS = ["English Medium", "Campus Visit", "CBSE Curriculum"] as const;
 
 export function AdmissionPopup({
   phone,

@@ -259,7 +259,7 @@ export default async function AdmissionsPage() {
             </h2>
             <p className="mt-2 text-sm text-[#2B384A]">
               Fields marked with <span className="text-red-600">*</span> are
-              required. No fee or payment is collected on this website.
+              required.
             </p>
 
             <div className="mt-6">

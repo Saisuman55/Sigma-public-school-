@@ -45,7 +45,7 @@ const CONTENT: Record<
       "2 Passport-size photos of the student + 1 Family Photo",
       "Aadhaar / ID & previous mark sheet (if applicable)",
     ],
-    note: "No online fee or payment is collected on this website. All admission formalities are completed at the School Office.",
+    note: "All admission formalities are completed at the School Office.",
   },
   or: {
     heading: "ନାମଲେଖା ସୂଚନା ଓ ଆବଶ୍ୟକୀୟ କାଗଜପତ୍ର",
@@ -74,7 +74,7 @@ const CONTENT: Record<
       "ଛାତ୍ର/ଛାତ୍ରୀଙ୍କ ୨ଟି ପାସପୋର୍ଟ ଫଟୋ ଏବଂ ୧ଟି ପରିବାର ଫଟୋ",
       "ଆଧାର / ପରିଚୟ ପତ୍ର ଏବଂ ପୂର୍ବ ଶ୍ରେଣୀର ମାର୍କସିଟ୍ (ଯଦି ପ୍ରଯୁଜ୍ୟ)",
     ],
-    note: "ଏହି ୱେବସାଇଟରେ କୌଣସି ଅନଲାଇନ୍ ଫି ନିଆଯାଏ ନାହିଁ | ସମସ୍ତ ନାମଲେଖା ପ୍ରକ୍ରିୟା ବିଦ୍ୟାଳୟ ଅଫିସରେ ସମ୍ପୂର୍ଣ୍ଣ ହୁଏ |",
+    note: "ସମସ୍ତ ନାମଲେଖା ପ୍ରକ୍ରିୟା ବିଦ୍ୟାଳୟ ଅଫିସରେ ସମ୍ପୂର୍ଣ୍ଣ ହୁଏ |",
   },
 };
 
