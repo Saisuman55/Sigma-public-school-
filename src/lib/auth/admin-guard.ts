@@ -38,7 +38,7 @@ export async function verifyAdminSession(options?: {
   allowedRoles?: readonly AdminRole[];
   requireAal2?: boolean;
 }): Promise<AdminAuthResult | AdminAuthFailure> {
-  const requireAal2 = options?.requireAal2 ?? true;
+  const requireAal2 = options?.requireAal2 ?? false;
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return { ok: false, reason: "UNCONFIGURED" };
@@ -91,7 +91,7 @@ export async function verifyAdminSession(options?: {
 export async function requireAdminPage(
   allowedRoles?: readonly AdminRole[]
 ): Promise<AdminAuthResult> {
-  const result = await verifyAdminSession({ allowedRoles, requireAal2: true });
+  const result = await verifyAdminSession({ allowedRoles, requireAal2: false });
   if (!result.ok) {
     if (result.reason === "MFA_REQUIRED") {
       redirect("/admin/mfa");
@@ -109,7 +109,7 @@ export async function requireAdminApi(
 ): Promise<
   { ok: true; auth: AdminAuthResult } | { ok: false; response: NextResponse }
 > {
-  const result = await verifyAdminSession({ allowedRoles, requireAal2: true });
+  const result = await verifyAdminSession({ allowedRoles, requireAal2: false });
   if (!result.ok) {
     const status =
       result.reason === "UNAUTHENTICATED" || result.reason === "UNCONFIGURED"
@@ -136,11 +136,22 @@ export async function logAdminAudit(params: {
   resourceType: string;
   resourceId?: string;
   metadata?: Record<string, unknown>;
-}): Promise<void> {
+  failClosed?: boolean;
+}): Promise<boolean> {
   try {
     const adminClient = createServiceRoleClient();
-    if (!adminClient) return;
-    await adminClient.from("admin_audit_logs").insert({
+    if (!adminClient) {
+      console.error("[admin-audit] service_role_unavailable", {
+        action: params.action,
+        resourceType: params.resourceType,
+      });
+      if (params.failClosed) {
+        throw new Error("Audit logging unavailable.");
+      }
+      return false;
+    }
+
+    const { error } = await adminClient.from("admin_audit_logs").insert({
       actor_auth_user_id: params.actorAuthUserId,
       actor_role: params.actorRole,
       action: params.action,
@@ -148,7 +159,29 @@ export async function logAdminAudit(params: {
       resource_id: params.resourceId ?? "",
       metadata: params.metadata ?? {},
     });
-  } catch {
-    // Audit logging must not crash primary admin response, but failures are isolated
+
+    if (error) {
+      console.error("[admin-audit] insert_failed", {
+        action: params.action,
+        resourceType: params.resourceType,
+        code: error.code,
+        message: error.message,
+      });
+      if (params.failClosed) {
+        throw new Error(`Audit log insert failed: ${error.code}`);
+      }
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[admin-audit] unexpected_error", {
+      action: params.action,
+      resourceType: params.resourceType,
+      message: err instanceof Error ? err.message : "unknown",
+    });
+    if (params.failClosed) {
+      throw err;
+    }
+    return false;
   }
 }
