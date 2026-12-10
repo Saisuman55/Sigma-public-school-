@@ -140,10 +140,13 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={erp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-medium text-slate-100 transition-colors duration-150 hover:bg-white/10 sm:text-xs"
+                className="group sps-btn inline-flex min-h-11 items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-medium text-slate-100 hover:bg-white/10 sm:text-xs"
               >
                 <span>{erp.label}</span>
-                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <ExternalLink
+                  className="h-3 w-3 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
             ))}
 
@@ -152,9 +155,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-600 sm:text-xs"
+                className="group sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-600 sm:text-xs"
               >
-                <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <MessageCircle
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                  aria-hidden="true"
+                />
                 <span>WhatsApp</span>
               </a>
             )}
@@ -208,11 +214,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="group inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
+            className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
           >
             <span>Admissions</span>
             <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-0.5"
+              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
               aria-hidden="true"
             />
           </Link>
@@ -225,7 +231,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm transition-[background-color,transform] duration-150 hover:bg-[#1D4F91] active:scale-[0.96] motion-reduce:active:scale-100 cursor-pointer"
+            className="sps-btn-icon inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm hover:bg-[#1D4F91] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -278,14 +284,17 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
             <Link
               href="/mandatory-public-disclosure"
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"
+              className="group sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] hover:bg-[#e5b354]"
             >
-              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+              <FileCheck2
+                className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3"
+                aria-hidden="true"
+              />
               <span>Mandatory Public Disclosure</span>
             </Link>
             <Link
               href="/admissions"
-              className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1D4F91]"
+              className="sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
             >
               Submit Admission Enquiry
             </Link>
@@ -306,9 +315,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   normalizeTelHref(settings.phone) !== "" && (
                     <a
                       href={normalizeTelHref(settings.phone)}
-                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
+                      className="group sps-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
                     >
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Phone
+                        className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:-rotate-12"
+                        aria-hidden="true"
+                      />
                       <span>Call Office</span>
                     </a>
                   )}
@@ -317,9 +329,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-600"
+                    className="group sps-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-600"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <MessageCircle
+                      className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                     <span>WhatsApp</span>
                   </a>
                 )}

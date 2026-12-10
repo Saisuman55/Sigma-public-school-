@@ -71,9 +71,12 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <div>
               <Link
                 href="/mandatory-public-disclosure"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98]"
+                className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-bold text-[#102B52] hover:bg-[#e5b354]"
               >
-                <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+                <FileCheck2
+                  className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3"
+                  aria-hidden="true"
+                />
                 <span>CBSE Mandatory Public Disclosure</span>
               </Link>
             </div>
@@ -129,16 +132,16 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   <span>{settings.office_hours}</span>
                 </li>
               )}
-              <li className="flex items-start gap-2.5">
+              <li className="group flex items-start gap-2.5">
                 <Phone
-                  className="mt-3 h-4 w-4 shrink-0 text-[#D9A441]"
+                  className="mt-3 h-4 w-4 shrink-0 text-[#D9A441] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:-rotate-12"
                   aria-hidden="true"
                 />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {hasValidPhone && (
                     <a
                       href={phoneTelHref}
-                      className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
+                      className="sps-btn inline-flex min-h-11 items-center hover:text-white"
                     >
                       {settings.phone.trim()}
                     </a>
@@ -151,7 +154,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   {showLandline && (
                     <a
                       href="tel:06755221029"
-                      className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
+                      className="sps-btn inline-flex min-h-11 items-center hover:text-white"
                     >
                       06755-221029
                     </a>
@@ -159,14 +162,14 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 </div>
               </li>
               {hasValidEmail && (
-                <li className="flex items-center gap-2.5">
+                <li className="group flex items-center gap-2.5">
                   <Mail
-                    className="h-4 w-4 shrink-0 text-[#D9A441]"
+                    className="h-4 w-4 shrink-0 text-[#D9A441] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
                     aria-hidden="true"
                   />
                   <a
                     href={`mailto:${trimmedEmail}`}
-                    className="inline-flex min-h-11 items-center break-all transition-colors duration-150 hover:text-white"
+                    className="sps-btn inline-flex min-h-11 items-center break-all hover:text-white"
                   >
                     {trimmedEmail}
                   </a>
@@ -178,9 +181,12 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 font-medium text-emerald-300 transition-colors duration-150 hover:text-emerald-200"
+                    className="group sps-btn inline-flex min-h-11 items-center gap-2 font-medium text-emerald-300 hover:text-emerald-200"
                   >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <MessageCircle
+                      className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                     <span>Message on WhatsApp</span>
                   </a>
                 </li>
@@ -197,19 +203,19 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:justify-end">
             <Link
               href="/privacy-policy"
-              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
+              className="sps-btn inline-flex min-h-11 items-center hover:text-white"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
+              className="sps-btn inline-flex min-h-11 items-center hover:text-white"
             >
               Terms of Use
             </Link>
             <Link
               href="/mandatory-public-disclosure"
-              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
+              className="sps-btn inline-flex min-h-11 items-center hover:text-white"
             >
               Public Disclosure
             </Link>

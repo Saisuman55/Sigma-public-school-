@@ -125,10 +125,13 @@ export function AdmissionPopup({
           <Link
             href="/admissions#enquiry-form"
             onClick={() => handleOpenChange(false)}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] active:scale-[0.98] motion-reduce:active:scale-100"
+            className="group sps-btn sps-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354]"
           >
             <span>Enquire Now</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </Link>
 
           {(telHref || waHref) && (
@@ -136,12 +139,12 @@ export function AdmissionPopup({
               {telHref && (
                 <a
                   href={telHref}
-                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0B1F3D] bg-[#102B52] px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91] ${
+                  className={`group sps-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#0B1F3D] bg-[#102B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] ${
                     hasBothContacts ? "sm:flex-1" : "w-full"
                   }`}
                 >
                   <Phone
-                    className="h-3.5 w-3.5 text-[#D9A441]"
+                    className="h-3.5 w-3.5 text-[#D9A441] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:-rotate-12"
                     aria-hidden="true"
                   />
                   <span>Call Office</span>
@@ -152,11 +155,14 @@ export function AdmissionPopup({
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-600 ${
+                  className={`group sps-btn inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-600 ${
                     hasBothContacts ? "sm:flex-1" : "w-full"
                   }`}
                 >
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <MessageCircle
+                    className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                    aria-hidden="true"
+                  />
                   <span>WhatsApp</span>
                 </a>
               )}
@@ -166,7 +172,7 @@ export function AdmissionPopup({
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="mt-0.5 inline-flex min-h-11 w-full items-center justify-center rounded-lg text-xs font-semibold text-[#2B384A] transition-colors hover:text-[#102B52] cursor-pointer"
+            className="sps-btn mt-0.5 inline-flex min-h-11 w-full items-center justify-center rounded-lg text-xs font-semibold text-[#2B384A] hover:text-[#102B52] cursor-pointer"
           >
             Maybe Later
           </button>
