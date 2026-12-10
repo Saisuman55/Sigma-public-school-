@@ -47,3 +47,8 @@ extracted/
 # Playwright artifacts
 test-results/
 playwright-report/
+
+# Ad-hoc verification scripts
+verify_*.mjs
+verify_*.cjs
+
