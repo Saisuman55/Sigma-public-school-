@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, MailCheck, RotateCcw, Send } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Loader2,
+  MailCheck,
+  MessageCircle,
+  Phone,
+  RotateCcw,
+  Send,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ALLOWED_CLASSES,
@@ -43,7 +53,13 @@ interface FormErrors {
   dpdpConsent?: string;
 }
 
-export function AdmissionEnquiryForm() {
+export function AdmissionEnquiryForm({
+  telHref,
+  whatsappUrl,
+}: {
+  telHref?: string;
+  whatsappUrl?: string;
+} = {}) {
   const [parentName, setParentName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
@@ -76,6 +92,8 @@ export function AdmissionEnquiryForm() {
   const confirmationRef = useRef<HTMLDivElement>(null);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
+  const [copiedRef, setCopiedRef] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const idempotencyKeyRef = useRef<string>("");
   const hasRestoredDraftRef = useRef(false);
@@ -265,6 +283,9 @@ export function AdmissionEnquiryForm() {
       if (planeTimerRef.current) {
         window.clearTimeout(planeTimerRef.current);
       }
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
 
@@ -360,6 +381,7 @@ export function AdmissionEnquiryForm() {
     setErrors({});
     setServerError("");
     setReferenceNumber("");
+    setCopiedRef(false);
     setButtonErrorShake(false);
     setIsLaunchingPlane(false);
     idempotencyKeyRef.current = "";
@@ -508,20 +530,36 @@ export function AdmissionEnquiryForm() {
     }
   };
 
+  const handleCopyReference = async () => {
+    if (!referenceNumber) return;
+    try {
+      await navigator.clipboard.writeText(referenceNumber);
+      setCopiedRef(true);
+      if (copyTimerRef.current) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedRef(false);
+      }, 2500);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
   if (referenceNumber) {
     return (
       <div
         ref={confirmationRef}
         role="status"
         aria-live="polite"
-        className="animate-fade-up scroll-mt-28 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        className="animate-fade-up scroll-mt-28 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-8"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
             className="animate-success-pop mt-0.5 h-6 w-6 shrink-0 text-emerald-700"
             aria-hidden="true"
           />
-          <div>
+          <div className="min-w-0 flex-1">
             <h3 className="font-heading text-xl font-bold text-emerald-950">
               Admission Enquiry Received
             </h3>
@@ -529,37 +567,85 @@ export function AdmissionEnquiryForm() {
               Your enquiry has been recorded with Sigma Public School, Khordha.
               Keep this reference number for follow-up:
             </p>
-            <p className="mt-3 inline-block rounded-lg border border-emerald-200 bg-[#E4DDD0] px-4 py-2 font-mono text-base font-bold text-[#102B52]">
-              {referenceNumber}
-            </p>
+            <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <p className="inline-block break-all rounded-lg border border-emerald-200 bg-[#E4DDD0] px-4 py-2.5 font-mono text-base font-bold text-[#102B52]">
+                {referenceNumber}
+              </p>
+              <button
+                type="button"
+                onClick={handleCopyReference}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#102B52]/30 bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#D4CCB9] sm:w-auto cursor-pointer"
+              >
+                {copiedRef ? (
+                  <>
+                    <Check
+                      className="h-4 w-4 shrink-0 text-emerald-700"
+                      aria-hidden="true"
+                    />
+                    <span>Copied Reference</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy
+                      className="h-4 w-4 shrink-0 text-[#1D4F91]"
+                      aria-hidden="true"
+                    />
+                    <span>Copy Reference</span>
+                  </>
+                )}
+              </button>
+            </div>
             <p className="mt-3 text-xs text-emerald-800">
               Our School Office will reach out via {callbackMethod} during your
               preferred time window.
             </p>
             {email.trim() && (
-              <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#D9A441]/60 bg-[#FAF8F4] px-4 py-3 text-sm sm:text-base font-semibold text-[#102B52] shadow-xs">
+              <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#D9A441]/60 bg-[#FAF8F4] px-4 py-3 text-sm font-semibold text-[#102B52] shadow-xs sm:items-center sm:text-base">
                 <MailCheck
-                  className="h-5 w-5 shrink-0 text-[#1D4F91]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#1D4F91] sm:mt-0"
                   aria-hidden="true"
                 />
-                <span>
+                <span className="min-w-0 break-words">
                   We have also mailed your enquiry confirmation to{" "}
-                  <span className="underline decoration-[#D9A441] decoration-2 underline-offset-2 font-bold">
+                  <span className="break-all font-bold underline decoration-[#D9A441] decoration-2 underline-offset-2">
                     {email.trim()}
                   </span>
                   .
                 </span>
               </div>
             )}
-            <div className="mt-5">
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 sm:w-auto"
+                >
+                  <MessageCircle
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>WhatsApp Office</span>
+                </a>
+              )}
+              {telHref && (
+                <a
+                  href={telHref}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4F91] sm:w-auto"
+                >
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Call Office</span>
+                </a>
+              )}
               <Button
                 type="button"
                 variant="outline"
                 size="default"
                 onClick={handleResetForm}
-                className="inline-flex items-center gap-2"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto"
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Submit Another Enquiry</span>
               </Button>
             </div>
@@ -645,7 +731,7 @@ export function AdmissionEnquiryForm() {
             spellCheck={false}
             maxLength={10}
             required
-            autoComplete="tel-national"
+            autoComplete="tel"
             value={mobile}
             onChange={(e) => {
               setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
@@ -688,7 +774,7 @@ export function AdmissionEnquiryForm() {
             type="text"
             maxLength={120}
             required
-            autoComplete="off"
+            autoComplete="name"
             value={studentName}
             onChange={(e) => {
               setStudentName(e.target.value);
@@ -866,7 +952,7 @@ export function AdmissionEnquiryForm() {
           maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="mt-1.5 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-base text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91] sm:text-sm"
+          className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-base text-[#1E2A3A] transition-colors duration-150 focus:border-[#1D4F91] sm:text-sm"
           placeholder="Any specific question regarding admission or campus visit…"
         />
       </div>
@@ -875,7 +961,7 @@ export function AdmissionEnquiryForm() {
       <div className="mt-2 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 pt-4 pb-2">
         <label
           htmlFor="dpdp_consent"
-          className="flex min-h-[44px] cursor-pointer items-start gap-3"
+          className="flex min-h-11 cursor-pointer items-start gap-3"
         >
           <input
             ref={consentRef}
@@ -917,7 +1003,7 @@ export function AdmissionEnquiryForm() {
       </div>
 
       {TURNSTILE_SITE_KEY && (
-        <div className="pt-1">
+        <div className="w-full overflow-x-auto pt-1">
           <div ref={turnstileContainerRef} className="min-h-[65px]" />
         </div>
       )}
@@ -932,7 +1018,7 @@ export function AdmissionEnquiryForm() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 overflow-x-clip">
         <Button
           type="submit"
           size="lg"
@@ -947,7 +1033,7 @@ export function AdmissionEnquiryForm() {
               setIsClickAnimating(false);
             }, 520);
           }}
-          className={`group relative w-full overflow-hidden sm:w-auto active:scale-[0.96] transition-transform duration-200 ${
+          className={`group relative min-h-[48px] w-full overflow-hidden sm:w-auto active:scale-[0.96] transition-transform duration-200 ${
             isClickAnimating ? "scale-[0.98]" : ""
           } ${buttonErrorShake ? "animate-button-shake" : ""}`}
         >
@@ -998,7 +1084,7 @@ export function AdmissionEnquiryForm() {
           size="lg"
           disabled={isSubmitting}
           onClick={handleResetForm}
-          className="group w-full sm:w-auto"
+          className="group min-h-[48px] w-full sm:w-auto"
           aria-label="Reset admission enquiry form"
         >
           <RotateCcw
