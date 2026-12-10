@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Save, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type { SchoolSettings } from "@/lib/types";
+import { isSafeLinkUrl } from "@/lib/utils";
 
 export function AdminSettingsClient({
   initialSettings,
@@ -14,13 +15,25 @@ export function AdminSettingsClient({
   const [form, setForm] = useState<SchoolSettings>(initialSettings);
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<
-    "logo_url" | "principal_photo_url" | null
+    "logo_url" | "principal_photo_url" | "academic_calendar_pdf_url" | null
   >(null);
+  const [isDirty, setIsDirty] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [isError, setIsError] = useState(false);
 
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
   const handleChange = (field: keyof SchoolSettings, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+    setIsDirty(true);
   };
 
   const handleImageUpload = async (
@@ -42,10 +55,61 @@ export function AdminSettingsClient({
     }
 
     setForm((prev) => ({ ...prev, [field]: url }));
+    setIsDirty(true);
     setIsError(false);
     setStatusMsg(
       `${field === "logo_url" ? "School logo" : "Principal portrait"} uploaded to school-media. Click "Save Settings" to persist.`
     );
+  };
+
+  const handlePdfUpload = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setIsError(true);
+      setStatusMsg("Invalid file type. Please upload a PDF file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setIsError(true);
+      setStatusMsg("PDF exceeds the 10 MB size limit.");
+      return;
+    }
+
+    setUploadingField("academic_calendar_pdf_url");
+    setStatusMsg("");
+    setIsError(false);
+
+    const formData = new FormData();
+    formData.set("file", file);
+    formData.set("kind", "pdf");
+    formData.set("folder", "disclosures");
+    formData.set("publishNow", "true");
+
+    try {
+      const res = await fetch("/api/admin/media", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json()) as { url?: string; error?: string };
+      setUploadingField(null);
+
+      if (!res.ok || !data.url) {
+        setIsError(true);
+        setStatusMsg(data.error ?? "PDF upload failed.");
+        return;
+      }
+
+      setForm((prev) => ({ ...prev, academic_calendar_pdf_url: data.url ?? "" }));
+      setIsDirty(true);
+      setIsError(false);
+      setStatusMsg(
+        'Academic calendar PDF uploaded. Click "Save Settings" to persist.'
+      );
+    } catch {
+      setUploadingField(null);
+      setIsError(true);
+      setStatusMsg("Network error while uploading PDF.");
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -75,6 +139,14 @@ export function AdminSettingsClient({
       setStatusMsg(`Save failed: ${error.message}`);
       return;
     }
+
+    try {
+      await fetch("/api/admin/revalidate", { method: "POST" });
+    } catch {
+      // Non-blocking cache revalidation
+    }
+
+    setIsDirty(false);
     setIsError(false);
     setStatusMsg("School settings saved successfully.");
   };
@@ -150,11 +222,13 @@ export function AdminSettingsClient({
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {textFields.map((field) => {
-            const isUploadable =
+            const isImageUploadable =
               field.key === "logo_url" || field.key === "principal_photo_url";
-            const uploadKey = isUploadable
+            const isPdfUploadable = field.key === "academic_calendar_pdf_url";
+            const imageKey = isImageUploadable
               ? (field.key as "logo_url" | "principal_photo_url")
               : null;
+            const currentValue = String(form[field.key] ?? "");
 
             return (
               <div key={field.key}>
@@ -168,19 +242,19 @@ export function AdminSettingsClient({
                   <input
                     id={field.key}
                     type="text"
-                    value={String(form[field.key] ?? "")}
+                    value={currentValue}
                     onChange={(e) => handleChange(field.key, e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
                   />
-                  {uploadKey && (
+                  {imageKey && (
                     <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
-                      {uploadingField === uploadKey ? (
+                      {uploadingField === imageKey ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <Upload className="h-4 w-4" />
                       )}
                       <span>
-                        {uploadingField === uploadKey ? "Uploading..." : "Upload"}
+                        {uploadingField === imageKey ? "Uploading..." : "Upload"}
                       </span>
                       <input
                         type="file"
@@ -190,16 +264,64 @@ export function AdminSettingsClient({
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           e.target.value = "";
-                          void handleImageUpload(uploadKey, file);
+                          void handleImageUpload(imageKey, file);
+                        }}
+                      />
+                    </label>
+                  )}
+                  {isPdfUploadable && (
+                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                      {uploadingField === "academic_calendar_pdf_url" ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                      <span>
+                        {uploadingField === "academic_calendar_pdf_url"
+                          ? "Uploading..."
+                          : "Upload PDF"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        className="sr-only"
+                        disabled={uploadingField !== null}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          void handlePdfUpload(file);
                         }}
                       />
                     </label>
                   )}
                 </div>
-                {uploadKey && (
+                {imageKey && (
+                  <>
+                    <p className="mt-1 text-[11px] text-[#4A586E]">
+                      PNG, JPG, or WebP • Max 5 MB (uploads to{" "}
+                      <code>school-media</code>)
+                    </p>
+                    {isSafeLinkUrl(currentValue) && (
+                      <div className="mt-2 flex items-center gap-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentValue}
+                          alt={
+                            imageKey === "logo_url"
+                              ? "School logo preview"
+                              : "Principal portrait preview"
+                          }
+                          className="h-14 w-14 rounded-lg border border-[#B3AA96] bg-white object-cover"
+                        />
+                        <span className="text-[11px] text-[#4A586E]">Preview</span>
+                      </div>
+                    )}
+                  </>
+                )}
+                {isPdfUploadable && (
                   <p className="mt-1 text-[11px] text-[#4A586E]">
-                    PNG, JPG, or WebP • Max 5 MB (uploads to{" "}
-                    <code>school-media</code>)
+                    PDF • Max 10 MB (uploads to{" "}
+                    <code>public-disclosures</code>)
                   </p>
                 )}
               </div>

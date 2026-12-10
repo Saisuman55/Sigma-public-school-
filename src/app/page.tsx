@@ -543,7 +543,7 @@ export default async function HomePage() {
                         </a>
                       ) : (
                         <Link
-                          href="/news"
+                          href={`/news#notice-${item.id}`}
                           className="group block rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 transition-colors duration-150 hover:border-[#1D4F91]/50 hover:bg-[#C9D3E0]"
                         >
                           {cardContent}

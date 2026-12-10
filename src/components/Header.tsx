@@ -208,10 +208,13 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
           <Link
             href="/admissions"
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
+            className="group inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
           >
             <span>Admissions</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
@@ -260,7 +263,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium transition-colors duration-150",
+                    "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium active:scale-[0.98] transition-[background-color,transform] duration-150",
                     active
                       ? "border border-[#D9A441]/60 bg-[#C2CEE0] font-bold text-[#102B52]"
                       : "text-[#1E2A3A] hover:bg-[#D4CCB9]"

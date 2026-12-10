@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Loader2, Plus, Save, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type {
@@ -34,7 +34,18 @@ export function AdminDisclosureClient({
   const [form, setForm] = useState<DisclosureInfo>(initialDisclosure);
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
 
   const expiryAlerts = useMemo(() => {
     return form.section_b_documents
@@ -76,6 +87,7 @@ export function AdminDisclosureClient({
       .getPublicUrl(path);
 
     onUrl(data.publicUrl);
+    setIsDirty(true);
     setUploadingKey(null);
     setStatusMsg("PDF uploaded. Click 'Save Disclosure' to publish.");
   };
@@ -104,6 +116,14 @@ export function AdminDisclosureClient({
       setStatusMsg(`Save failed: ${error.message}`);
       return;
     }
+
+    try {
+      await fetch("/api/admin/revalidate", { method: "POST" });
+    } catch {
+      // Non-blocking cache revalidation
+    }
+
+    setIsDirty(false);
     setStatusMsg("Mandatory Public Disclosure saved successfully.");
   };
 
@@ -122,6 +142,7 @@ export function AdminDisclosureClient({
         i === idx ? { ...doc, ...patch } : doc
       ),
     }));
+    setIsDirty(true);
   };
 
   const addClassXRow = () => {
@@ -138,6 +159,7 @@ export function AdminDisclosureClient({
         },
       ],
     }));
+    setIsDirty(true);
   };
 
   const updateClassXRow = (
@@ -147,10 +169,30 @@ export function AdminDisclosureClient({
   ) => {
     setForm((prev) => ({
       ...prev,
-      class_x_results: prev.class_x_results.map((r, i) =>
-        i === idx ? { ...r, [field]: val } : r
-      ),
+      class_x_results: prev.class_x_results.map((r, i) => {
+        if (i !== idx) return r;
+        const updated = { ...r, [field]: val };
+        if (field === "registered" || field === "passed") {
+          const registeredNum = Number(updated.registered);
+          const passedNum = Number(updated.passed);
+          if (
+            updated.registered.trim() !== "" &&
+            updated.passed.trim() !== "" &&
+            Number.isFinite(registeredNum) &&
+            Number.isFinite(passedNum) &&
+            registeredNum > 0 &&
+            passedNum >= 0
+          ) {
+            const pct = ((passedNum / registeredNum) * 100)
+              .toFixed(2)
+              .replace(/\.00$/, "");
+            updated.pass_percentage = `${pct}%`;
+          }
+        }
+        return updated;
+      }),
     }));
+    setIsDirty(true);
   };
 
   const removeClassXRow = (idx: number) => {
@@ -158,6 +200,7 @@ export function AdminDisclosureClient({
       ...prev,
       class_x_results: prev.class_x_results.filter((_, i) => i !== idx),
     }));
+    setIsDirty(true);
   };
 
   return (
@@ -242,9 +285,10 @@ export function AdminDisclosureClient({
                 id={key}
                 type="text"
                 value={form[key]}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, [key]: e.target.value }))
-                }
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, [key]: e.target.value }));
+                  setIsDirty(true);
+                }}
                 className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
               />
             </div>
@@ -319,6 +363,7 @@ export function AdminDisclosureClient({
                       className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
+                        e.target.value = "";
                         if (file) {
                           uploadPdfToBucket(file, doc.key, (url) =>
                             updateDocRow(idx, { pdf_url: url, status: "UPLOADED" })
@@ -369,9 +414,10 @@ export function AdminDisclosureClient({
                   id={key}
                   type="url"
                   value={form[key]}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, [key]: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+                    setIsDirty(true);
+                  }}
                   placeholder="https://..."
                   className="flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
                 />
@@ -384,6 +430,7 @@ export function AdminDisclosureClient({
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];
+                      e.target.value = "";
                       if (file) {
                         uploadPdfToBucket(file, key, (url) =>
                           setForm((prev) => ({ ...prev, [key]: url }))
@@ -494,15 +541,50 @@ export function AdminDisclosureClient({
               >
                 {label}
               </label>
-              <input
-                id={key}
-                type="text"
-                value={form[key]}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, [key]: e.target.value }))
-                }
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
-              />
+              {key === "staff_qualification_pdf_url" ? (
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    id={key}
+                    type="url"
+                    value={form[key]}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, [key]: e.target.value }));
+                      setIsDirty(true);
+                    }}
+                    placeholder="https://..."
+                    className="flex-1 min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                  />
+                  <label className="cursor-pointer inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91]">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{uploadingKey === key ? "…" : "Upload"}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file) {
+                          uploadPdfToBucket(file, key, (url) =>
+                            setForm((prev) => ({ ...prev, [key]: url }))
+                          );
+                        }
+                      }}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <input
+                  id={key}
+                  type="text"
+                  value={form[key]}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+                    setIsDirty(true);
+                  }}
+                  className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                />
+              )}
             </div>
           ))}
         </div>
@@ -538,9 +620,10 @@ export function AdminDisclosureClient({
                 id={key}
                 type="text"
                 value={form[key]}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, [key]: e.target.value }))
-                }
+                onChange={(e) => {
+                  setForm((prev) => ({ ...prev, [key]: e.target.value }));
+                  setIsDirty(true);
+                }}
                 className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
               />
             </div>

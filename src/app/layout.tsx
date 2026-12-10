@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   },
   description:
     "Official website of Sigma Public School, Khordha, Odisha (Est. 1994). Offering holistic education from Pre-Nursery to Class X.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -32,6 +35,19 @@ export const metadata: Metadata = {
     title: "Sigma Public School | Khordha, Odisha • Est. 1994",
     description:
       "Official website of Sigma Public School, Khordha, Odisha. Foundational, Preparatory, Middle & Secondary education (Pre-Nursery to Class X).",
+    images: [
+      {
+        url: "/school-assets/logo.jpg",
+        alt: "Sigma Public School, Khordha",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sigma Public School | Khordha, Odisha • Est. 1994",
+    description:
+      "Official website of Sigma Public School, Khordha, Odisha. Foundational, Preparatory, Middle & Secondary education (Pre-Nursery to Class X).",
+    images: ["/school-assets/logo.jpg"],
   },
 };
 
