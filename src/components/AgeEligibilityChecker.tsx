@@ -340,7 +340,7 @@ export function AgeEligibilityChecker() {
                       onClick={() =>
                         selectClassAndScroll(result.secondaryClass!)
                       }
-                      className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#102B52] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#102B52] transition-colors hover:bg-[#D4CCB9]"
+                      className="sps-btn inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#102B52] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#D4CCB9]"
                     >
                       <span>{t.prefillAltBtn}</span>
                     </button>
