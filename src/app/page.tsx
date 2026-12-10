@@ -200,15 +200,15 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e5b354] active:scale-[0.98] sm:w-auto"
+                  className="sps-btn sps-btn-primary group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] sm:w-auto"
                 >
                   <span>Admission Enquiry</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
 
                 <Link
                   href="/academics"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-[#16345E]/85 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#1D4F91] active:scale-[0.98] sm:w-auto"
+                  className="sps-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-[#16345E]/85 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1D4F91] sm:w-auto"
                 >
                   <span>Explore Academics</span>
                 </Link>
@@ -257,13 +257,13 @@ export default async function HomePage() {
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#DBD5C9] pt-3 text-xs">
                   <Link
                     href="/academics"
-                    className="inline-flex min-h-[44px] items-center font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
+                    className="sps-btn inline-flex min-h-[44px] items-center font-bold text-[#1D4F91] hover:text-[#102B52]"
                   >
                     Curriculum &amp; Timings
                   </Link>
                   <Link
                     href="/admissions"
-                    className="inline-flex min-h-[44px] items-center font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
+                    className="sps-btn inline-flex min-h-[44px] items-center font-semibold text-[#3B495C] hover:text-[#102B52]"
                   >
                     Enquire Now
                   </Link>
@@ -293,10 +293,10 @@ export default async function HomePage() {
           </div>
           <Link
             href={notices[0] ? "/news" : "/admissions"}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start py-1 text-xs font-bold text-[#1D4F91] transition-colors hover:text-[#102B52] sm:self-auto"
+            className="sps-btn group inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start py-1 text-xs font-bold text-[#1D4F91] hover:text-[#102B52] sm:self-auto"
           >
             <span>{notices[0] ? "View All Notices" : "Enquire Now"}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
         </div>
       </section>
@@ -320,14 +320,14 @@ export default async function HomePage() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/admissions"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
+                className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
               >
                 <span>Enquire for Admission</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#102B52]/70 bg-[#E4DDD0] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-xs transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm active:scale-[0.98]"
+                className="sps-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#102B52]/70 bg-[#E4DDD0] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm"
               >
                 <span>Our Vision &amp; Legacy</span>
               </Link>
@@ -372,10 +372,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/academics"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
+              className="sps-btn group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] hover:text-[#102B52] hover:underline"
             >
               <span>Explore Academics</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -462,10 +462,10 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#C2CEE0]"
+                  className="sps-btn group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-4 py-2 text-xs font-semibold text-[#102B52] hover:border-[#102B52] hover:bg-[#C2CEE0]"
                 >
                   <span>About Our School</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </div>
               </Card>
@@ -483,7 +483,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/news"
-                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
+                  className="sps-btn inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
                   View All
                 </Link>
@@ -574,10 +574,10 @@ export default async function HomePage() {
             </div>
             <Link
               href="/facilities"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] transition-colors hover:text-white"
+              className="sps-btn group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] hover:text-white"
             >
               <span>Explore All Facilities</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -637,10 +637,10 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/admissions"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91]"
+                className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#1D4F91]"
               >
                 <span>Admissions (Pre-Nursery – X)</span>
-                <ArrowRight className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#D9A441] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
 
@@ -651,18 +651,18 @@ export default async function HomePage() {
                   href={calendarUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
+                  className="sps-btn group flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Annual Academic Calendar</span>
-                  <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
                 <Link
                   href="/academics"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
+                  className="sps-btn group flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Academic Calendar</span>
-                  <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               )}
 
@@ -671,27 +671,27 @@ export default async function HomePage() {
                   href={disclosure.fee_structure_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
+                  className="sps-btn group flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Fee Structure PDF</span>
-                  <ExternalLink className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                  <ExternalLink className="h-4 w-4 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </a>
               ) : (
                 <Link
                   href="/contact"
-                  className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
+                  className="sps-btn group flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
                 >
                   <span>Contact School Office</span>
-                  <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               )}
 
               <Link
                 href="/admissions"
-                className="flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] transition-colors hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
+                className="sps-btn group flex items-center justify-between rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] p-4 text-sm font-semibold text-[#102B52] hover:border-[#1D4F91] hover:bg-[#C9D3E0]"
               >
                 <span>Schedule Campus Visit</span>
-                <ArrowRight className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#1D4F91] transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
           </Card>
@@ -705,7 +705,7 @@ export default async function HomePage() {
                 </h2>
                 <Link
                   href="/gallery"
-                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
+                  className="sps-btn inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
                   View All Photos
                 </Link>
@@ -754,14 +754,14 @@ export default async function HomePage() {
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98] sm:w-auto"
+                  className="sps-btn sps-btn-primary group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] hover:bg-[#e5b354] sm:w-auto"
                 >
                   <span>Submit Admission Enquiry</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91] sm:w-auto"
+                  className="sps-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4F91] sm:w-auto"
                 >
                   <span>Contact Office</span>
                 </Link>

@@ -113,7 +113,7 @@ export function AcademicsTabs() {
           <TabsTrigger
             key={stage.id}
             value={stage.id}
-            className="h-auto min-h-[48px] w-full whitespace-normal px-2.5 py-2 text-center text-xs leading-snug sm:w-auto sm:whitespace-nowrap sm:px-4 sm:text-sm"
+            className="sps-btn h-auto min-h-[48px] w-full whitespace-normal px-2.5 py-2 text-center text-xs leading-snug transition-[transform,background-color,color,box-shadow] duration-200 sm:w-auto sm:whitespace-nowrap sm:px-4 sm:text-sm"
           >
             {stage.label}
           </TabsTrigger>
