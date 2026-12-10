@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, MailCheck, Send } from "lucide-react";
+import { CheckCircle2, Loader2, MailCheck, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   ALLOWED_CLASSES,
@@ -346,6 +346,34 @@ export function AdmissionEnquiryForm() {
     }
   };
 
+  const handleResetForm = () => {
+    setParentName("");
+    setMobile("");
+    setEmail("");
+    setStudentName("");
+    setInterestedClass("");
+    setCallbackMethod("Phone");
+    setCallbackTime("Morning (9:00 AM – 12:00 PM)");
+    setMessage("");
+    setDpdpConsent(false);
+    setHoneypot("");
+    setErrors({});
+    setServerError("");
+    setReferenceNumber("");
+    setButtonErrorShake(false);
+    setIsLaunchingPlane(false);
+    idempotencyKeyRef.current = "";
+    if (TURNSTILE_SITE_KEY && turnstileWidgetIdRef.current && window.turnstile) {
+      setTurnstileToken("");
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+    try {
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError("");
@@ -523,6 +551,18 @@ export function AdmissionEnquiryForm() {
                 </span>
               </div>
             )}
+            <div className="mt-5">
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                onClick={handleResetForm}
+                className="inline-flex items-center gap-2"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Submit Another Enquiry</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -892,7 +932,7 @@ export function AdmissionEnquiryForm() {
         </div>
       )}
 
-      <div>
+      <div className="flex flex-wrap items-center gap-3">
         <Button
           type="submit"
           size="lg"
@@ -950,6 +990,22 @@ export function AdmissionEnquiryForm() {
               <span>{serverError ? "Try Again" : "Submit Admission Enquiry"}</span>
             </span>
           )}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={isSubmitting}
+          onClick={handleResetForm}
+          className="group w-full sm:w-auto"
+          aria-label="Reset admission enquiry form"
+        >
+          <RotateCcw
+            className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-90"
+            aria-hidden="true"
+          />
+          <span>Reset Form</span>
         </Button>
       </div>
     </form>
