@@ -574,12 +574,12 @@ export function AdmissionEnquiryForm({
               <button
                 type="button"
                 onClick={handleCopyReference}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#102B52]/30 bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#102B52] shadow-xs transition-colors hover:bg-[#D4CCB9] sm:w-auto cursor-pointer"
+                className="sps-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#102B52]/30 bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#102B52] shadow-xs hover:bg-[#D4CCB9] sm:w-auto cursor-pointer"
               >
                 {copiedRef ? (
                   <>
                     <Check
-                      className="h-4 w-4 shrink-0 text-emerald-700"
+                      className="animate-success-pop h-4 w-4 shrink-0 text-emerald-700"
                       aria-hidden="true"
                     />
                     <span>Copied Reference</span>
@@ -620,7 +620,7 @@ export function AdmissionEnquiryForm({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800 sm:w-auto"
+                  className="sps-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-800 sm:w-auto"
                 >
                   <MessageCircle
                     className="h-4 w-4 shrink-0"
@@ -632,7 +632,7 @@ export function AdmissionEnquiryForm({
               {telHref && (
                 <a
                   href={telHref}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4F91] sm:w-auto"
+                  className="sps-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4F91] sm:w-auto"
                 >
                   <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Call Office</span>
@@ -643,9 +643,12 @@ export function AdmissionEnquiryForm({
                 variant="outline"
                 size="default"
                 onClick={handleResetForm}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto"
+                className="sps-btn group inline-flex min-h-11 w-full items-center justify-center gap-2 sm:w-auto"
               >
-                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <RotateCcw
+                  className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:-rotate-90"
+                  aria-hidden="true"
+                />
                 <span>Submit Another Enquiry</span>
               </Button>
             </div>

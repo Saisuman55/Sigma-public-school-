@@ -77,7 +77,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               type="button"
               aria-pressed={active}
               onClick={() => setSelectedCategory(cat.value)}
-              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] cursor-pointer ${
+              className={`sps-btn min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm cursor-pointer ${
                 active
                   ? "border-2 border-[#D9A441] bg-[#102B52] font-bold text-white shadow-md"
                   : "border border-[#9E947E] bg-[#E4DDD0] font-semibold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9]"
@@ -103,7 +103,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => setActiveItem(item)}
-              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] sps-hover-lift hover:border-[#1D4F91] hover:shadow-md cursor-pointer"
+              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] sps-hover-lift hover:border-[#1D4F91] hover:shadow-md active:scale-[0.98] cursor-pointer"
             >
               <div className="aspect-4/3 overflow-hidden bg-[#D4CCB9]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -170,7 +170,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
         }}
         title={activeItem?.title || ""}
         subtitle={activeItem?.category}
-        className="w-[min(calc(100vw-16px),56rem)] max-w-[calc(100vw-16px)] max-h-[90dvh]"
+        className="w-[min(calc(100vw-16px),56rem)] max-w-[calc(100vw-16px)] max-h-[90dvh] [&_[aria-label='Close_dialog']]:transition-transform [&_[aria-label='Close_dialog']]:duration-150 [&_[aria-label='Close_dialog']]:hover:scale-105 [&_[aria-label='Close_dialog']]:active:scale-90"
       >
         {activeItem && (
           <>
@@ -188,17 +188,23 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                     type="button"
                     onClick={showPrev}
                     aria-label="Previous photo"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer sm:left-4"
+                    className="sps-btn-icon group absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] cursor-pointer sm:left-4"
                   >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    <ChevronLeft
+                      className="h-5 w-5 transition-transform duration-150 group-hover:-translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                   <button
                     type="button"
                     onClick={showNext}
                     aria-label="Next photo"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer sm:right-4"
+                    className="sps-btn-icon group absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] cursor-pointer sm:right-4"
                   >
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                    <ChevronRight
+                      className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </>
               )}

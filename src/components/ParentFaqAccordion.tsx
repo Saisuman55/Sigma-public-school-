@@ -49,7 +49,7 @@ export function ParentFaqAccordion({
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear FAQ search"
-            className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#102B52]/70 hover:bg-[#D4CCB9] hover:text-[#102B52] cursor-pointer"
+            className="sps-btn-icon absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#102B52]/70 hover:bg-[#D4CCB9] hover:text-[#102B52] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -57,7 +57,7 @@ export function ParentFaqAccordion({
       </div>
 
       {hasResults ? (
-        <Accordion>
+        <Accordion className="[&_button]:transition-[transform,color] [&_button]:duration-150 [&_button]:ease-out [&_button:active]:scale-[0.99]">
           {matchesDocs && (
             <AccordionItem
               title="Required Documents at Admission Verification"
@@ -88,7 +88,7 @@ export function ParentFaqAccordion({
           <button
             type="button"
             onClick={() => setQuery("")}
-            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#102B52] bg-[#102B52] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1D4F91] cursor-pointer"
+            className="sps-btn mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#102B52] bg-[#102B52] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
           >
             Clear search
           </button>

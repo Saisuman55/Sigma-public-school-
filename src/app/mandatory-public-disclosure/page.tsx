@@ -20,10 +20,13 @@ function PdfLinkCell({ url, label = "View PDF" }: { url: string; label?: string 
         href={url.trim()}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+        className="sps-btn group inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]"
       >
         <span>{label}</span>
-        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        <ExternalLink
+          className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
       </a>
     );
   }
@@ -91,7 +94,7 @@ export default async function MandatoryPublicDisclosurePage() {
             <a
               key={link.id}
               href={`#${link.id}`}
-              className="inline-flex min-h-11 shrink-0 whitespace-nowrap items-center rounded-xl border-2 border-[#9E947E] bg-[#E4DDD0] px-4 py-2 text-xs font-bold text-[#102B52] shadow-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[var(--ease-out)] hover:border-[#102B52] hover:bg-[#102B52] hover:text-white hover:shadow-sm active:scale-[0.98]"
+              className="sps-btn inline-flex min-h-11 shrink-0 whitespace-nowrap items-center rounded-xl border-2 border-[#9E947E] bg-[#E4DDD0] px-4 py-2 text-xs font-bold text-[#102B52] shadow-xs hover:border-[#102B52] hover:bg-[#102B52] hover:text-white hover:shadow-sm"
             >
               {link.label}
             </a>
@@ -578,14 +581,17 @@ export default async function MandatoryPublicDisclosurePage() {
                         href={disclosure.inspection_youtube_url.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                        className="sps-btn sps-btn-primary group inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]"
                       >
                         <PlayCircle
                           className="h-3.5 w-3.5"
                           aria-hidden="true"
                         />
                         <span>Watch Inspection Video</span>
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        <ExternalLink
+                          className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
                       </a>
                     ) : (
                       <span className="inline-flex items-center rounded-md bg-[#D4CCB9] px-2.5 py-1 text-xs font-medium text-[#2B384A]">

@@ -109,10 +109,13 @@ export default async function AdmissionsPage() {
       >
         <a
           href="#enquiry-form"
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#e5b354] hover:shadow-md active:scale-[0.98]"
+          className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
         >
           <span>Open Online Enquiry Form</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <ArrowRight
+            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </a>
       </PageBanner>
 
@@ -140,10 +143,13 @@ export default async function AdmissionsPage() {
                   {item.step === "Step 01" && (
                     <a
                       href="#enquiry-form"
-                      className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md active:scale-[0.98]"
+                      className="sps-btn group mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
                     >
                       <span>Online Enquiry</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </a>
                   )}
                 </Card>
@@ -237,14 +243,17 @@ export default async function AdmissionsPage() {
                   </div>
                   <Link
                     href="/mandatory-public-disclosure#section-c"
-                    className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91] sm:w-auto"
+                    className="sps-btn group inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91] sm:w-auto"
                   >
                     <FileCheck2
                       className="h-4 w-4 text-[#D9A441]"
                       aria-hidden="true"
                     />
                     <span>View Fee Structure</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
               </Card>
