@@ -184,6 +184,10 @@ export function AdminNoticesClient({
     );
   };
 
+  const [selectedNoticeIds, setSelectedNoticeIds] = useState<string[]>([]);
+  const [bulkNoticeBusy, setBulkNoticeBusy] = useState(false);
+  const [confirmBulkDeleteNotices, setConfirmBulkDeleteNotices] = useState(false);
+
   const deleteNotice = async (item: NoticeEvent) => {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -217,8 +221,113 @@ export function AdminNoticesClient({
     }
 
     setNotices((prev) => prev.filter((n) => n.id !== item.id));
+    setSelectedNoticeIds((prev) => prev.filter((id) => id !== item.id));
     setFeedbackError(false);
     setFeedback(`"${item.title}" deleted.`);
+  };
+
+  const allNoticesSelected =
+    notices.length > 0 && notices.every((n) => selectedNoticeIds.includes(n.id));
+
+  const toggleSelectAllNotices = () => {
+    setConfirmBulkDeleteNotices(false);
+    if (allNoticesSelected) {
+      setSelectedNoticeIds([]);
+    } else {
+      setSelectedNoticeIds(notices.map((n) => n.id));
+    }
+  };
+
+  const toggleSelectNotice = (id: string) => {
+    setConfirmBulkDeleteNotices(false);
+    setSelectedNoticeIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const applyBulkNoticePublish = async (publish: boolean) => {
+    if (selectedNoticeIds.length === 0 || bulkNoticeBusy) return;
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase client is unavailable.");
+      return;
+    }
+
+    setBulkNoticeBusy(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { data, error } = await supabase
+      .from("notices_events")
+      .update({ is_published: publish })
+      .in("id", selectedNoticeIds)
+      .select("id");
+
+    setBulkNoticeBusy(false);
+
+    if (error || !data || data.length === 0) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Bulk notice update failed: ${error.message}`
+          : "No notices were updated (missing permissions or records not found)."
+      );
+      return;
+    }
+
+    const updatedSet = new Set(data.map((row) => row.id));
+    setNotices((prev) =>
+      prev.map((n) =>
+        updatedSet.has(n.id) ? { ...n, is_published: publish } : n
+      )
+    );
+    setSelectedNoticeIds((prev) => prev.filter((id) => !updatedSet.has(id)));
+    setFeedbackError(false);
+    setFeedback(
+      publish
+        ? `Published ${updatedSet.size} selected notice(s).`
+        : `Moved ${updatedSet.size} selected notice(s) to draft.`
+    );
+  };
+
+  const applyBulkNoticeDelete = async () => {
+    if (selectedNoticeIds.length === 0 || bulkNoticeBusy) return;
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase client is unavailable.");
+      return;
+    }
+
+    setBulkNoticeBusy(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { data, error } = await supabase
+      .from("notices_events")
+      .delete()
+      .in("id", selectedNoticeIds)
+      .select("id");
+
+    setBulkNoticeBusy(false);
+    setConfirmBulkDeleteNotices(false);
+
+    if (error || !data || data.length === 0) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Bulk notice delete failed: ${error.message}`
+          : "No notices were deleted (missing permissions or records not found)."
+      );
+      return;
+    }
+
+    const deletedSet = new Set(data.map((row) => row.id));
+    setNotices((prev) => prev.filter((n) => !deletedSet.has(n.id)));
+    setSelectedNoticeIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+    setFeedbackError(false);
+    setFeedback(`Deleted ${deletedSet.size} selected notice(s).`);
   };
 
   const handleGalleryImageUpload = async (file: File | undefined) => {
@@ -516,12 +625,102 @@ export function AdminNoticesClient({
         </form>
 
         <div className="lg:col-span-7 space-y-3">
+          {notices.length > 0 && (
+            <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-3 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#102B52] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allNoticesSelected}
+                    onChange={toggleSelectAllNotices}
+                    className="h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
+                  />
+                  <span>Select all notices ({notices.length})</span>
+                </label>
+                {selectedNoticeIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedNoticeIds([]);
+                      setConfirmBulkDeleteNotices(false);
+                    }}
+                    className="text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
+                  >
+                    Clear ({selectedNoticeIds.length})
+                  </button>
+                )}
+              </div>
+
+              {selectedNoticeIds.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-[#DDD7CA] pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => applyBulkNoticePublish(true)}
+                    disabled={bulkNoticeBusy}
+                    className="min-h-[36px] rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
+                  >
+                    Publish Selected ({selectedNoticeIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyBulkNoticePublish(false)}
+                    disabled={bulkNoticeBusy}
+                    className="min-h-[36px] rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
+                  >
+                    Move to Draft ({selectedNoticeIds.length})
+                  </button>
+                  {confirmBulkDeleteNotices ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={applyBulkNoticeDelete}
+                        disabled={bulkNoticeBusy}
+                        className="min-h-[36px] rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
+                      >
+                        Confirm Delete ({selectedNoticeIds.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmBulkDeleteNotices(false)}
+                        disabled={bulkNoticeBusy}
+                        className="min-h-[36px] rounded-lg border border-[#9E947E] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmBulkDeleteNotices(true)}
+                      disabled={bulkNoticeBusy}
+                      className="min-h-[36px] rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                    >
+                      Delete Selected ({selectedNoticeIds.length})
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {notices.map((item) => (
             <div
               key={item.id}
-              className="flex items-start justify-between gap-4 rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4"
+              className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-shadow ${
+                selectedNoticeIds.includes(item.id)
+                  ? "border-[#102B52] bg-[#FAF8F4] ring-2 ring-[#102B52]/20"
+                  : "border-[#B3AA96] bg-[#E4DDD0]"
+              }`}
             >
-              <div>
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={selectedNoticeIds.includes(item.id)}
+                  onChange={() => toggleSelectNotice(item.id)}
+                  aria-label={`Select notice ${item.title}`}
+                  className="mt-1 h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
+                />
+                <div>
                 <div className="flex items-center gap-2 text-[11px] font-bold uppercase">
                   <span className="text-[#1D4F91]">{item.type}</span>
                   {item.is_urgent && (
@@ -539,6 +738,7 @@ export function AdminNoticesClient({
                   {item.title}
                 </h3>
                 <p className="mt-1 text-xs text-[#4A586E]">{item.summary}</p>
+                </div>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">

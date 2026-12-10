@@ -83,6 +83,14 @@ export function AdminEnquiriesClient({
     setFeedback("Enquiry updated.");
   };
 
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkStatus, setBulkStatus] = useState<EnquiryStatus>("CONTACTED");
+  const [bulkNote, setBulkNote] = useState("");
+  const [bulkNoteMode, setBulkNoteMode] = useState<"append" | "replace">("append");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [feedbackError, setFeedbackError] = useState(false);
+
   const deleteEnquiry = async (item: AdmissionEnquiry) => {
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
@@ -112,7 +120,204 @@ export function AdminEnquiriesClient({
     }
 
     setEnquiries((prev) => prev.filter((row) => row.id !== item.id));
+    setSelectedIds((prev) => prev.filter((id) => id !== item.id));
+    setFeedbackError(false);
     setFeedback(`Deleted enquiry ${item.reference_number}.`);
+  };
+
+  const filteredIds = filtered.map((e) => e.id);
+  const allFilteredSelected =
+    filteredIds.length > 0 && filteredIds.every((id) => selectedIds.includes(id));
+
+  const toggleSelectAllFiltered = () => {
+    setConfirmBulkDelete(false);
+    if (allFilteredSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !filteredIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const toggleSelectOne = (id: string) => {
+    setConfirmBulkDelete(false);
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const applyBulkStatus = async () => {
+    if (selectedIds.length === 0 || bulkBusy) return;
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase not configured.");
+      return;
+    }
+
+    setBulkBusy(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { data, error } = await supabase
+      .from("admission_enquiries")
+      .update({ status: bulkStatus })
+      .in("id", selectedIds)
+      .select("id");
+
+    setBulkBusy(false);
+
+    if (error || !data || data.length === 0) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Bulk status update failed: ${error.message}`
+          : "No enquiries were updated (missing permissions or records not found)."
+      );
+      return;
+    }
+
+    const updatedSet = new Set(data.map((row) => row.id));
+    setEnquiries((prev) =>
+      prev.map((row) =>
+        updatedSet.has(row.id) ? { ...row, status: bulkStatus } : row
+      )
+    );
+    setSelectedIds((prev) => prev.filter((id) => !updatedSet.has(id)));
+    setFeedbackError(false);
+    setFeedback(`Updated status to ${bulkStatus} for ${updatedSet.size} enquiry(s).`);
+  };
+
+  const applyBulkNotes = async () => {
+    const trimmed = bulkNote.trim();
+    if (selectedIds.length === 0 || bulkBusy) return;
+    if (!trimmed) {
+      setFeedbackError(true);
+      setFeedback("Enter a follow-up note before applying bulk update.");
+      return;
+    }
+
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase not configured.");
+      return;
+    }
+
+    setBulkBusy(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    if (bulkNoteMode === "replace") {
+      const { data, error } = await supabase
+        .from("admission_enquiries")
+        .update({ follow_up_notes: trimmed })
+        .in("id", selectedIds)
+        .select("id");
+
+      setBulkBusy(false);
+
+      if (error || !data || data.length === 0) {
+        setFeedbackError(true);
+        setFeedback(
+          error
+            ? `Bulk note update failed: ${error.message}`
+            : "No enquiries were updated (missing permissions or records not found)."
+        );
+        return;
+      }
+
+      const updatedSet = new Set(data.map((row) => row.id));
+      setEnquiries((prev) =>
+        prev.map((row) =>
+          updatedSet.has(row.id) ? { ...row, follow_up_notes: trimmed } : row
+        )
+      );
+      setSelectedIds((prev) => prev.filter((id) => !updatedSet.has(id)));
+      setBulkNote("");
+      setFeedbackError(false);
+      setFeedback(`Replaced follow-up notes for ${updatedSet.size} enquiry(s).`);
+      return;
+    }
+
+    const targets = enquiries.filter((row) => selectedIds.includes(row.id));
+    const results = await Promise.all(
+      targets.map(async (item) => {
+        const nextNote = item.follow_up_notes?.trim()
+          ? `${item.follow_up_notes.trim()}\n${trimmed}`
+          : trimmed;
+        const { data, error } = await supabase
+          .from("admission_enquiries")
+          .update({ follow_up_notes: nextNote })
+          .eq("id", item.id)
+          .select("id")
+          .maybeSingle();
+        return { id: item.id, nextNote, ok: !error && Boolean(data) };
+      })
+    );
+
+    setBulkBusy(false);
+    const succeeded = results.filter((r) => r.ok);
+    if (succeeded.length === 0) {
+      setFeedbackError(true);
+      setFeedback("Failed to append follow-up notes (check permissions).");
+      return;
+    }
+
+    const noteMap = new Map(succeeded.map((r) => [r.id, r.nextNote]));
+    setEnquiries((prev) =>
+      prev.map((row) =>
+        noteMap.has(row.id)
+          ? { ...row, follow_up_notes: noteMap.get(row.id) ?? row.follow_up_notes }
+          : row
+      )
+    );
+    setSelectedIds((prev) => prev.filter((id) => !noteMap.has(id)));
+    setBulkNote("");
+    setFeedbackError(succeeded.length < targets.length);
+    setFeedback(
+      succeeded.length < targets.length
+        ? `Appended note to ${succeeded.length} of ${targets.length} selected enquiries.`
+        : `Appended follow-up note to ${succeeded.length} enquiry(s).`
+    );
+  };
+
+  const applyBulkDelete = async () => {
+    if (selectedIds.length === 0 || bulkBusy) return;
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase) {
+      setFeedbackError(true);
+      setFeedback("Supabase not configured.");
+      return;
+    }
+
+    setBulkBusy(true);
+    setFeedback("");
+    setFeedbackError(false);
+
+    const { data, error } = await supabase
+      .from("admission_enquiries")
+      .delete()
+      .in("id", selectedIds)
+      .select("id");
+
+    setBulkBusy(false);
+    setConfirmBulkDelete(false);
+
+    if (error || !data || data.length === 0) {
+      setFeedbackError(true);
+      setFeedback(
+        error
+          ? `Bulk delete failed: ${error.message}`
+          : "No enquiries were deleted (missing permissions or already removed)."
+      );
+      return;
+    }
+
+    const deletedSet = new Set(data.map((row) => row.id));
+    setEnquiries((prev) => prev.filter((row) => !deletedSet.has(row.id)));
+    setSelectedIds((prev) => prev.filter((id) => !deletedSet.has(id)));
+    setFeedbackError(false);
+    setFeedback(`Deleted ${deletedSet.size} selected enquiry(s).`);
   };
 
   const exportCsv = () => {
@@ -239,8 +444,138 @@ export function AdminEnquiriesClient({
         </select>
       </div>
 
+      {/* Bulk Selection & Modification */}
+      {filtered.length > 0 && (
+        <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2.5 text-xs font-bold text-[#102B52] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={allFilteredSelected}
+                onChange={toggleSelectAllFiltered}
+                className="h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
+              />
+              <span>Select all visible ({filtered.length})</span>
+            </label>
+
+            {selectedIds.length > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-[#102B52] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  {selectedIds.length} selected
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIds([]);
+                    setConfirmBulkDelete(false);
+                  }}
+                  className="text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
+                >
+                  Clear selection
+                </button>
+              </div>
+            )}
+          </div>
+
+          {selectedIds.length > 0 && (
+            <div className="grid gap-3 border-t border-[#DDD7CA] pt-3 lg:grid-cols-12 lg:items-center">
+              <div className="flex flex-wrap items-center gap-2 lg:col-span-4">
+                <select
+                  aria-label="Bulk status"
+                  value={bulkStatus}
+                  onChange={(e) => setBulkStatus(e.target.value as EnquiryStatus)}
+                  disabled={bulkBusy}
+                  className="min-h-[40px] flex-1 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-2.5 text-xs font-semibold text-[#102B52]"
+                >
+                  {STATUS_OPTIONS.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={applyBulkStatus}
+                  disabled={bulkBusy}
+                  className="min-h-[40px] rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
+                >
+                  Apply Status
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 lg:col-span-5">
+                <select
+                  aria-label="Bulk note mode"
+                  value={bulkNoteMode}
+                  onChange={(e) => setBulkNoteMode(e.target.value as "append" | "replace")}
+                  disabled={bulkBusy}
+                  className="min-h-[40px] rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-2 text-xs font-semibold text-[#102B52]"
+                >
+                  <option value="append">Append note</option>
+                  <option value="replace">Replace note</option>
+                </select>
+                <input
+                  type="text"
+                  aria-label="Bulk follow-up note"
+                  value={bulkNote}
+                  onChange={(e) => setBulkNote(e.target.value)}
+                  disabled={bulkBusy}
+                  placeholder="Bulk follow-up note..."
+                  className="min-h-[40px] flex-1 min-w-[160px] rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-2.5 text-xs text-[#1E2A3A]"
+                />
+                <button
+                  type="button"
+                  onClick={applyBulkNotes}
+                  disabled={bulkBusy}
+                  className="min-h-[40px] rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
+                >
+                  Apply Note
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 lg:col-span-3">
+                {confirmBulkDelete ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={applyBulkDelete}
+                      disabled={bulkBusy}
+                      className="min-h-[40px] rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
+                    >
+                      Confirm Delete ({selectedIds.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmBulkDelete(false)}
+                      disabled={bulkBusy}
+                      className="min-h-[40px] rounded-lg border border-[#9E947E] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBulkDelete(true)}
+                    disabled={bulkBusy}
+                    className="min-h-[40px] rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    Delete Selected ({selectedIds.length})
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {feedback && (
-        <p className="text-xs font-semibold text-[#1D4F91]" role="status">
+        <p
+          className={`text-xs font-semibold ${
+            feedbackError ? "text-red-700" : "text-[#1D4F91]"
+          }`}
+          role={feedbackError ? "alert" : "status"}
+        >
           {feedback}
         </p>
       )}
@@ -251,13 +586,25 @@ export function AdminEnquiriesClient({
           filtered.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-5 shadow-xs space-y-4"
+              className={`rounded-xl border p-5 shadow-xs space-y-4 transition-shadow ${
+                selectedIds.includes(item.id)
+                  ? "border-[#102B52] bg-[#FAF8F4] ring-2 ring-[#102B52]/20"
+                  : "border-[#B3AA96] bg-[#E4DDD0]"
+              }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <span className="font-mono text-xs font-bold text-[#1D4F91]">
-                    {item.reference_number}
-                  </span>
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.includes(item.id)}
+                    onChange={() => toggleSelectOne(item.id)}
+                    aria-label={`Select enquiry ${item.reference_number} for ${item.student_name}`}
+                    className="mt-1 h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
+                  />
+                  <div>
+                    <span className="font-mono text-xs font-bold text-[#1D4F91]">
+                      {item.reference_number}
+                    </span>
                   <h2 className="mt-1 font-heading text-base font-bold text-[#102B52]">
                     {item.student_name} — {item.interested_class}
                   </h2>
@@ -283,6 +630,7 @@ export function AdminEnquiriesClient({
                       <span>WhatsApp</span>
                     </a>
                   </div>
+                </div>
                 </div>
 
                 <div className="flex w-full items-center gap-2 sm:w-auto">
