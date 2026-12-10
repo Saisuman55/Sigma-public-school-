@@ -104,6 +104,15 @@
     .group:hover .sps-hover-zoom {
       transform: none !important;
     }
+
+    .sps-btn,
+    .sps-btn-primary,
+    .sps-btn-primary::after,
+    .sps-btn-icon {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      transform: none !important;
+    }
   }
 }
 
@@ -395,6 +404,88 @@ dialog::backdrop {
 
 .animate-button-shake {
   animation: sps-button-shake 0.36s ease-in-out;
+}
+
+/* Shared button micro-animation primitives */
+.sps-btn {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn:active {
+  transform: scale(0.96);
+}
+
+.sps-btn:disabled:active {
+  transform: scale(1);
+}
+
+.sps-btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 248, 225, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.sps-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.sps-btn-primary:hover::after {
+  animation: sps-sheen-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sps-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.sps-btn-primary:disabled:hover {
+  transform: none;
+}
+
+.sps-btn-primary:disabled:hover::after {
+  animation: none;
+}
+
+.sps-btn-primary:disabled:active {
+  transform: scale(1);
+}
+
+.sps-btn-icon {
+  transition-property: transform;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn-icon:hover {
+  transform: scale(1.05);
+}
+
+.sps-btn-icon:active {
+  transform: scale(0.9);
+}
+
+.sps-btn-icon:disabled:hover,
+.sps-btn-icon:disabled:active {
+  transform: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
