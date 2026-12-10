@@ -36,7 +36,7 @@ export function ScrollToTopButton() {
       type="button"
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className={`group no-print print:hidden fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-2 sm:right-3 z-30 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#B3AA96] bg-[#FAF8F4]/90 backdrop-blur-md text-[#102B52] shadow-md transition-[opacity,transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] hover:border-[#D9A441] hover:bg-[#102B52] hover:text-[#F6D58E] active:scale-95 cursor-pointer ${
+      className={`group no-print print:hidden fixed bottom-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] right-[max(0.5rem,env(safe-area-inset-right))] sm:right-[max(0.75rem,env(safe-area-inset-right))] z-30 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#B3AA96] bg-[#FAF8F4]/90 backdrop-blur-md text-[#102B52] shadow-md transition-[opacity,transform,background-color,border-color,color] duration-200 ease-[var(--ease-out)] hover:border-[#D9A441] hover:bg-[#102B52] hover:text-[#F6D58E] active:scale-95 motion-reduce:active:scale-100 cursor-pointer ${
         visible
           ? "opacity-100 translate-y-0"
           : "pointer-events-none opacity-0 translate-y-3 motion-reduce:translate-y-0"

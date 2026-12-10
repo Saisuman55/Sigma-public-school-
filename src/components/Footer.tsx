@@ -84,7 +84,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
             <h3 className="font-heading text-sm font-semibold text-white">
               Explore School
             </h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm md:grid-cols-1">
+            <ul className="mt-4 flex flex-col gap-1 text-sm">
               {[
                 { href: "/about", label: "About Us" },
                 { href: "/academics", label: "Academics" },
@@ -98,7 +98,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-block py-1.5 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
+                    className="inline-flex min-h-11 items-center py-2 text-slate-300 transition-colors duration-150 hover:text-[#D9A441]"
                   >
                     {item.label}
                   </Link>
@@ -131,14 +131,14 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
               )}
               <li className="flex items-start gap-2.5">
                 <Phone
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]"
+                  className="mt-3 h-4 w-4 shrink-0 text-[#D9A441]"
                   aria-hidden="true"
                 />
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {hasValidPhone && (
                     <a
                       href={phoneTelHref}
-                      className="transition-colors duration-150 hover:text-white"
+                      className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
                     >
                       {settings.phone.trim()}
                     </a>
@@ -151,7 +151,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   {showLandline && (
                     <a
                       href="tel:06755221029"
-                      className="transition-colors duration-150 hover:text-white"
+                      className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
                     >
                       06755-221029
                     </a>
@@ -166,7 +166,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                   />
                   <a
                     href={`mailto:${trimmedEmail}`}
-                    className="break-all transition-colors duration-150 hover:text-white"
+                    className="inline-flex min-h-11 items-center break-all transition-colors duration-150 hover:text-white"
                   >
                     {trimmedEmail}
                   </a>
@@ -178,7 +178,7 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-2 font-medium text-emerald-300 transition-colors duration-150 hover:text-emerald-200"
+                    className="inline-flex min-h-11 items-center gap-2 font-medium text-emerald-300 transition-colors duration-150 hover:text-emerald-200"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     <span>Message on WhatsApp</span>
@@ -189,27 +189,27 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-xs text-slate-300 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 text-center text-xs text-slate-300 sm:flex-row sm:text-left">
           <p>
             © {new Date().getFullYear()} {settings.school_name}, Khordha, Odisha.
             All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 sm:justify-end">
             <Link
               href="/privacy-policy"
-              className="transition-colors duration-150 hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className="transition-colors duration-150 hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
             >
               Terms of Use
             </Link>
             <Link
               href="/mandatory-public-disclosure"
-              className="transition-colors duration-150 hover:text-white"
+              className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white"
             >
               Public Disclosure
             </Link>

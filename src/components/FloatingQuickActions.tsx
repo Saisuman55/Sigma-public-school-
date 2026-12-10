@@ -37,7 +37,7 @@ export function FloatingQuickActions({
   return (
     <aside
       aria-label="Quick admissions actions"
-      className="no-print print:hidden fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2.5"
+      className="no-print print:hidden fixed right-[max(0.5rem,env(safe-area-inset-right))] sm:right-[max(0.75rem,env(safe-area-inset-right))] top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2.5"
     >
       {/* 1. New Enquiry */}
       <div className="group relative flex items-center justify-end">
@@ -51,7 +51,7 @@ export function FloatingQuickActions({
         <Link
           href="/admissions#enquiry-form"
           aria-label="New Admission Enquiry"
-          className={`animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-[#16345E] hover:shadow-lg active:scale-[0.97] ${
+          className={`motion-safe:animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-[#16345E] hover:shadow-lg active:scale-[0.97] motion-reduce:active:scale-100 ${
             isAdmissionsPage ? "opacity-85 hover:opacity-100" : ""
           }`}
         >
@@ -60,7 +60,7 @@ export function FloatingQuickActions({
             className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
           >
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D9A441] opacity-70" />
-            <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D9A441] ring-2 ring-[#FAF8F4]" />
+            <span className="motion-safe:animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D9A441] ring-2 ring-[#FAF8F4]" />
           </span>
           <ClipboardEdit className="h-5 w-5" aria-hidden="true" />
         </Link>
@@ -81,14 +81,14 @@ export function FloatingQuickActions({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
-            className="animate-attention-bounce-delayed relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#15803D]/95 backdrop-blur-sm text-white ring-1 ring-white/25 shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-[#166534] hover:shadow-lg active:scale-[0.97]"
+            className="motion-safe:animate-attention-bounce-delayed relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#15803D]/95 backdrop-blur-sm text-white ring-1 ring-white/25 shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-[#166534] hover:shadow-lg active:scale-[0.97] motion-reduce:active:scale-100"
           >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -top-1 -right-1 flex h-2.5 w-2.5"
             >
               <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-              <span className="animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#FAF8F4]" />
+              <span className="motion-safe:animate-gentle-blink relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300 ring-2 ring-[#FAF8F4]" />
             </span>
             <svg
               viewBox="0 0 24 24"
