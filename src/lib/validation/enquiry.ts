@@ -20,9 +20,9 @@ export const enquiryPayloadSchema = z
     email: z
       .string()
       .trim()
+      .min(1, "Please provide a valid email address.")
       .max(160, "Email address must be 160 characters or fewer.")
-      .optional()
-      .default(""),
+      .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please provide a valid email address."),
     student_name: z
       .string()
       .trim()
@@ -62,23 +62,7 @@ export const enquiryPayloadSchema = z
     utm_content: z.string().trim().max(120).optional().default(""),
     landing_page: z.string().trim().max(200).optional().default(""),
   })
-  .strict()
-  .superRefine((data, ctx) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (data.preferred_callback_method === "Email" && !emailRegex.test(data.email)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["email"],
-        message: "Please provide a valid email address for Email callback.",
-      });
-    } else if (data.email && !emailRegex.test(data.email)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["email"],
-        message: "Please provide a valid email address.",
-      });
-    }
-  });
+  .strict();
 
 export type ValidatedEnquiryPayload = z.infer<typeof enquiryPayloadSchema>;
 

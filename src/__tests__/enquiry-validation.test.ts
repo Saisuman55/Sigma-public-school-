@@ -41,6 +41,20 @@ describe("Admission enquiry validation", () => {
     expect(res.success).toBe(false);
   });
 
+  it("rejects missing or invalid email addresses", () => {
+    const missing = enquiryPayloadSchema.safeParse({
+      ...VALID_PAYLOAD,
+      email: "",
+    });
+    expect(missing.success).toBe(false);
+
+    const invalid = enquiryPayloadSchema.safeParse({
+      ...VALID_PAYLOAD,
+      email: "not-an-email",
+    });
+    expect(invalid.success).toBe(false);
+  });
+
   it("rejects missing DPDP consent", () => {
     const res = enquiryPayloadSchema.safeParse({
       ...VALID_PAYLOAD,

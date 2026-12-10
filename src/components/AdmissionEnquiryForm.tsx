@@ -67,6 +67,8 @@ export function AdmissionEnquiryForm() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isClickAnimating, setIsClickAnimating] = useState(false);
+  const clickAnimTimerRef = useRef<number | null>(null);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -247,10 +249,17 @@ export function AdmissionEnquiryForm() {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (clickAnimTimerRef.current) {
+        window.clearTimeout(clickAnimTimerRef.current);
+      }
+    };
+  }, []);
+
   const validateField = (
     field: keyof FormErrors,
-    value: unknown,
-    method: CallbackMethod = callbackMethod
+    value: unknown
   ): string | undefined => {
     switch (field) {
       case "parentName":
@@ -268,16 +277,8 @@ export function AdmissionEnquiryForm() {
       }
       case "email": {
         const trimmed = typeof value === "string" ? value.trim() : "";
-        if (method === "Email" && !trimmed) {
-          return "Enter a valid email address for Email callback.";
-        }
-        if (
-          trimmed.length > 0 &&
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
-        ) {
-          return method === "Email"
-            ? "Enter a valid email address for Email callback."
-            : "Enter a valid email address or leave this field blank.";
+        if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+          return "Enter a valid email address.";
         }
         return undefined;
       }
@@ -320,7 +321,7 @@ export function AdmissionEnquiryForm() {
     const nextErrors: FormErrors = {
       parentName: validateField("parentName", parentName),
       mobile: validateField("mobile", mobile),
-      email: validateField("email", email, callbackMethod),
+      email: validateField("email", email),
       studentName: validateField("studentName", studentName),
       interestedClass: validateField("interestedClass", interestedClass),
       dpdpConsent: validateField("dpdpConsent", dpdpConsent),
@@ -669,16 +670,7 @@ export function AdmissionEnquiryForm() {
             htmlFor="email"
             className="block text-sm font-semibold text-[#102B52] sm:min-h-[40px] lg:min-h-0"
           >
-            {callbackMethod === "Email" ? (
-              <>
-                Email Address <span className="text-red-600">*</span>{" "}
-                <span className="text-xs font-normal text-[#2B384A]">
-                  (Required for Email callback)
-                </span>
-              </>
-            ) : (
-              "Email Address (Optional)"
-            )}
+            Email Address <span className="text-red-600">*</span>
           </label>
           <input
             ref={emailRef}
@@ -687,7 +679,7 @@ export function AdmissionEnquiryForm() {
             type="email"
             inputMode="email"
             maxLength={160}
-            required={callbackMethod === "Email"}
+            required
             spellCheck={false}
             autoComplete="email"
             value={email}
@@ -730,7 +722,7 @@ export function AdmissionEnquiryForm() {
               if (errors.email || email.trim().length > 0) {
                 setErrors((prev) => ({
                   ...prev,
-                  email: validateField("email", email, nextMethod),
+                  email: validateField("email", email),
                 }));
               }
             }}
@@ -854,18 +846,46 @@ export function AdmissionEnquiryForm() {
           type="submit"
           size="lg"
           disabled={isSubmitting}
-          className="w-full sm:w-auto"
+          onClick={() => {
+            setIsClickAnimating(true);
+            if (clickAnimTimerRef.current) {
+              window.clearTimeout(clickAnimTimerRef.current);
+            }
+            clickAnimTimerRef.current = window.setTimeout(() => {
+              setIsClickAnimating(false);
+            }, 520);
+          }}
+          className={`group relative w-full overflow-hidden sm:w-auto active:scale-[0.96] transition-transform duration-200 ${
+            isClickAnimating ? "scale-[0.98]" : ""
+          }`}
         >
+          {isClickAnimating && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#D9A441] animate-submit-ripple"
+            />
+          )}
+          {isSubmitting && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-[#D9A441]/30 to-transparent animate-submit-shimmer"
+            />
+          )}
           {isSubmitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" aria-hidden="true" />
               <span>Submitting Enquiry…</span>
-            </>
+            </span>
           ) : (
-            <>
-              <Send className="h-4 w-4" aria-hidden="true" />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              <Send
+                className={`h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                  isClickAnimating ? "animate-send-launch" : ""
+                }`}
+                aria-hidden="true"
+              />
               <span>Submit Admission Enquiry</span>
-            </>
+            </span>
           )}
         </Button>
       </div>
