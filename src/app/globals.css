@@ -79,6 +79,10 @@
     .animate-gentle-blink,
     .animate-attention-bounce,
     .animate-attention-bounce-delayed,
+    .animate-plane-launch,
+    .animate-sheen-sweep,
+    .animate-success-pop,
+    .animate-button-shake,
     .animate-send-launch,
     .animate-submit-ripple,
     .animate-submit-shimmer {
@@ -324,6 +328,73 @@ dialog::backdrop {
 
 .animate-submit-shimmer {
   animation: sps-submit-shimmer 1.15s ease-in-out infinite;
+}
+
+/* Paper-plane launch on submit */
+@keyframes sps-plane-launch {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  30% {
+    transform: translate(-3px, 3px) scale(0.92) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(26px, -22px) scale(0.75) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* Subtle gold sheen sweep on hover/click */
+@keyframes sps-sheen-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+/* Crisp checkmark pop on success */
+@keyframes sps-success-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Short micro-shake on validation or API error */
+@keyframes sps-button-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.animate-plane-launch {
+  animation: sps-plane-launch 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-sheen-sweep {
+  animation: sps-sheen-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-success-pop {
+  animation: sps-success-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-button-shake {
+  animation: sps-button-shake 0.36s ease-in-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
