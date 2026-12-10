@@ -170,16 +170,17 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
         }}
         title={activeItem?.title || ""}
         subtitle={activeItem?.category}
+        className="w-[min(calc(100vw-16px),56rem)] max-w-[calc(100vw-16px)] max-h-[90dvh]"
       >
         {activeItem && (
           <>
-            <div className="relative flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
+            <div className="relative flex max-h-[60dvh] w-full items-center justify-center overflow-hidden bg-slate-950">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 key={activeItem.id}
                 src={activeItem.image_url}
                 alt={activeItem.title}
-                className="animate-tab-enter max-h-[70dvh] w-auto object-contain"
+                className="animate-tab-enter max-h-[60dvh] w-auto max-w-full object-contain"
               />
               {filtered.length > 1 && (
                 <>
@@ -187,7 +188,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                     type="button"
                     onClick={showPrev}
                     aria-label="Previous photo"
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer sm:left-4"
                   >
                     <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                   </button>
@@ -195,18 +196,30 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                     type="button"
                     onClick={showNext}
                     aria-label="Next photo"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/25 bg-[#102B52]/80 text-white backdrop-blur-md transition-[background-color,transform] duration-150 hover:bg-[#102B52] active:scale-95 cursor-pointer sm:right-4"
                   >
                     <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </>
               )}
             </div>
-            {activeItem.caption && (
-              <p className="bg-[#E4DDD0] px-5 py-3 text-sm text-[#2B384A]">
-                {activeItem.caption}
+            <div className="space-y-2 overflow-y-auto bg-[#E4DDD0] px-4 py-3 sm:px-5">
+              {activeItem.caption && (
+                <p className="break-words text-sm leading-relaxed text-[#2B384A]">
+                  {activeItem.caption}
+                </p>
+              )}
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-[#2B384A]/90">
+                <ShieldCheck
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1D4F91]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Published with parental consent (DPDP Act). Contact the School
+                  Office to request removal.
+                </span>
               </p>
-            )}
+            </div>
           </>
         )}
       </Dialog>
