@@ -59,11 +59,11 @@ flowchart LR
 
 | Pillar | What's Engineered |
 | :--- | :--- |
-| **Admissions & Instant Alerts** | Zod-validated enquiry flow (`POST /api/enquiries`), **DPDP Act 2023** consent logging, same-origin + honeypot checks, **Upstash Redis** distributed rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + email outbox persistence. |
-| **Bilingual & Accessible UX** | English / **ଓଡ଼ିଆ (Odia)** admissions guide, searchable parent FAQ, responsive across `320px`–`1920px`, and verified with **WCAG 2.2 AA** (`@axe-core/playwright`). |
-| **Consent-Gated Photo Pipeline** | Uploads land in `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, and tombstone/unpublish immediately on withdrawal. |
-| **Zero-Trust Admin CMS** | Immutable `auth_user_id` identity, role allowlists (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `CONTENT_EDITOR`, `CMS_EDITOR`, `VIEWER`), enforced **TOTP MFA (`aal2`)**, and structured audit logging. |
-| **CBSE Appendix-IX Ready** | Dedicated `/mandatory-public-disclosure` page with `@media print` support covering Sections A–E, TGT/PRT/NTT staff breakdown, Class X 3-year results, and official documents. |
+| **Admissions & Instant Alerts** | Zod-validated enquiry flow (`POST /api/enquiries`), **DPDP Act 2023** consent logging, `sessionStorage` draft persistence, same-origin + honeypot checks, **Upstash Redis** rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + email outbox persistence. |
+| **Bilingual & Parent UX** | English / **ଓଡ଼ିଆ (Odia)** admissions guide, interactive **DOB → Class Eligibility Checker**, searchable parent FAQ, notice deep-linking (`#notice-<id>`) with **Urgent Only** filter & WhatsApp share, responsive across `320px`–`1920px`, and **WCAG 2.2 AA** (`@axe-core/playwright`). |
+| **Consent-Gated Photo Pipeline** | Uploads land in `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, tombstone immediately on withdrawal, and render with smooth lightbox crossfades. |
+| **Command-Center Admin CMS** | `/admin` KPI dashboard, `/admin/team` (role management, email outbox monitor/retry & audit logs), notice editing, enquiry deletion, unsaved-changes guards, image/PDF previews, and instant cache revalidation (`/api/admin/revalidate`). |
+| **CBSE Appendix-IX Ready** | Dedicated `/mandatory-public-disclosure` page with `@media print` support covering Sections A–E, TGT/PRT/NTT staff breakdown, auto-calculated Class X 3-year pass percentages, and official documents. |
 
 ---
 
@@ -101,7 +101,7 @@ flowchart LR
 
 ```text
 ├── src/
-│   ├── app/                  # 12 public pages, 7 admin pages, 5 API route handlers
+│   ├── app/                  # 12 public pages, 8 admin pages, 8 API route handlers
 │   ├── components/           # Reusable UI, forms, bilingual guide, and CMS components
 │   ├── lib/                  # Auth guards, Turnstile, Redis rate-limit, outbox, media security
 │   └── __tests__/            # Vitest unit & security test suite
@@ -141,12 +141,13 @@ flowchart LR
 | Route | Description |
 | :--- | :--- |
 | `/admin/login`, `/admin/mfa` | Administrator sign-in and TOTP MFA enrollment/verification (`aal2`) |
-| `/admin`, `/admin/enquiries` | Dashboard & admission enquiry management with CSV export |
-| `/admin/notices` | Notices/events and consent-gated gallery management |
-| `/admin/disclosure`, `/admin/settings` | Appendix-IX disclosure and school settings management |
+| `/admin`, `/admin/enquiries` | Command-center KPI dashboard & admission enquiry management (notes, delete, CSV export) |
+| `/admin/notices` | Create/edit/publish notices & consent-gated gallery approval/withdrawal |
+| `/admin/disclosure`, `/admin/settings` | Appendix-IX disclosure, school settings, media previews & instant cache revalidation |
+| `/admin/team` | Admin user & role management, email outbox monitor/retry & security audit logs |
 | `POST /api/enquiries` | Public admission enquiry submission |
 | `GET /api/cron/email-outbox` | Authenticated (`CRON_SECRET`) email outbox batch processor |
-| `/api/admin/enquiries`, `/api/admin/gallery`, `/api/admin/media` | AAL2-protected admin APIs |
+| `/api/admin/enquiries`, `/api/admin/gallery`, `/api/admin/media`, `/api/admin/users`, `/api/admin/outbox`, `/api/admin/revalidate` | Authenticated admin APIs |
 
 </details>
 
