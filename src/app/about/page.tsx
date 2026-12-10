@@ -82,7 +82,7 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-2">
             <Reveal delayMs={0}>
-              <div className="h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 sm:p-7">
+              <div className="sps-hover-lift h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:border-[#1D4F91]/60 sm:p-7">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
                   <Eye className="h-5 w-5" aria-hidden="true" />
                 </div>
@@ -96,7 +96,7 @@ export default async function AboutPage() {
             </Reveal>
 
             <Reveal delayMs={120}>
-              <div className="h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[#1D4F91]/60 sm:p-7">
+              <div className="sps-hover-lift h-full rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:border-[#1D4F91]/60 sm:p-7">
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#102B52] text-[#D9A441]">
                   <Target className="h-5 w-5" aria-hidden="true" />
                 </div>
