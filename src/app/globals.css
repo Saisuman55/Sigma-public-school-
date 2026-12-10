@@ -16,8 +16,10 @@
 }
 
 :root {
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-drawer: cubic-bezier(0.25, 1, 0.35, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-expo: var(--ease-out);
 }
 
 @layer base {
@@ -70,13 +72,33 @@
     html {
       scroll-behavior: auto;
     }
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+
+    .animate-ambient-glow,
+    .animate-slow-spin,
+    .animate-rotate-3d,
+    .animate-gentle-blink {
+      animation: none !important;
     }
+
+    .animate-fade-up,
+    .animate-tab-enter {
+      animation: sps-reduced-fade 150ms ease both;
+    }
+
+    dialog:modal,
+    dialog[data-sheet-dialog]:modal {
+      transform: none !important;
+      transition: opacity 150ms ease;
+    }
+  }
+}
+
+@keyframes sps-reduced-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -84,19 +106,16 @@
 dialog:modal {
   overscroll-behavior: contain;
   opacity: 1;
-  filter: blur(0px);
   transform: scale(1) translate3d(0, 0, 0);
   transition:
-    opacity 360ms var(--ease-out-expo),
-    filter 360ms var(--ease-out-expo),
-    transform 420ms var(--ease-out-expo);
+    opacity 220ms var(--ease-out),
+    transform 240ms var(--ease-out);
 }
 
 @starting-style {
   dialog:modal {
     opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.95) translate3d(0, 12px, 0);
+    transform: scale(0.96) translate3d(0, 8px, 0);
   }
 }
 
@@ -104,8 +123,8 @@ dialog[data-sheet-dialog]:modal {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
-    opacity 420ms var(--ease-drawer),
-    transform 520ms var(--ease-drawer);
+    opacity 320ms var(--ease-drawer),
+    transform 420ms var(--ease-drawer);
 }
 
 @starting-style {
@@ -117,19 +136,16 @@ dialog[data-sheet-dialog]:modal {
 
 dialog::backdrop {
   background: rgba(16, 43, 82, 0.52);
-  backdrop-filter: blur(6px) saturate(140%);
+  backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 1;
-  transition:
-    opacity 360ms var(--ease-out-expo),
-    backdrop-filter 360ms var(--ease-out-expo);
+  transition: opacity 200ms var(--ease-out);
 }
 
 @starting-style {
   dialog::backdrop {
     opacity: 0;
-    backdrop-filter: blur(0px) saturate(100%);
   }
 }
 
@@ -167,13 +183,11 @@ dialog::backdrop {
 }
 
 .animate-fade-up {
-  animation: sps-fade-up 850ms var(--ease-out-expo) both;
-  will-change: transform, opacity;
+  animation: sps-fade-up 260ms var(--ease-out) both;
 }
 
 .animate-tab-enter {
-  animation: sps-tab-enter 440ms var(--ease-out-expo) both;
-  will-change: transform, opacity;
+  animation: sps-tab-enter 180ms var(--ease-out) both;
 }
 
 @keyframes sps-slow-spin {
@@ -213,81 +227,24 @@ dialog::backdrop {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.92);
+    opacity: 0.55;
   }
 }
 
 .animate-gentle-blink {
-  animation: sps-gentle-blink 2.2s ease-in-out infinite;
+  animation: sps-gentle-blink 2.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-gentle-blink,
-  .animate-attention-bounce,
-  .animate-attention-bounce-delayed,
-  .animate-enroll-peek {
-    animation: none !important;
+@media (hover: hover) and (pointer: fine) {
+  .sps-hover-lift:hover {
+    transform: translate3d(0, -2px, 0);
   }
-}
 
-@keyframes sps-enroll-peek {
-  0%,
-  62%,
-  100% {
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(14px, 0, 0) scale(0.9);
+  .group:hover .sps-hover-zoom {
+    transform: scale(1.03);
   }
-  66%,
-  96% {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.animate-enroll-peek {
-  animation: sps-enroll-peek 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform, opacity;
-}
-
-.animate-enroll-peek:hover,
-.animate-enroll-peek:focus-visible {
-  animation-play-state: paused;
-}
-
-@keyframes sps-attention-bounce {
-  0%,
-  58%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  68% {
-    transform: translate3d(-8px, 0, 0) scale(1.05);
-  }
-  78% {
-    transform: translate3d(0, 0, 0) scale(0.98);
-  }
-  86% {
-    transform: translate3d(-4px, 0, 0) scale(1.02);
-  }
-  94% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.animate-attention-bounce {
-  animation: sps-attention-bounce 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  will-change: transform;
-}
-
-.animate-attention-bounce-delayed {
-  animation: sps-attention-bounce 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s infinite;
-  will-change: transform;
 }
 
 /* Pause bounce on hover/focus so the button never dodges the user's cursor or thumb */

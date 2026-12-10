@@ -54,7 +54,7 @@ export function AccordionItem({
         >
           <ChevronDown
             className={cn(
-              "h-4 w-4 transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "h-4 w-4 transition-transform duration-[240ms] ease-[var(--ease-out)]",
               open && "rotate-180"
             )}
           />
@@ -62,7 +62,7 @@ export function AccordionItem({
       </button>
       <div
         className={cn(
-          "grid transition-[grid-template-rows,opacity] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "grid transition-[grid-template-rows,opacity] duration-[240ms] ease-[var(--ease-out)]",
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         )}
       >
