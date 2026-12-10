@@ -10,7 +10,7 @@ import {
   type EnquiryNotificationPayload,
 } from "./enquiry-email";
 
-export interface OutboxJobRow {
+interface OutboxJobRow {
   id: string;
   enquiry_id: string | null;
   email_kind: "ADMIN_NOTIFICATION" | "PARENT_CONFIRMATION";
@@ -87,44 +87,6 @@ export async function buildEnquiryOutboxJobPayloads(
   }
 
   return rows;
-}
-
-export async function enqueueEnquiryEmails(params: {
-  enquiryId: string;
-  payload: EnquiryNotificationPayload;
-  deferProcessing?: boolean;
-}): Promise<{ queued: boolean; immediateSent: boolean }> {
-  const supabaseAdmin = createServiceRoleClient();
-  if (!supabaseAdmin) {
-    return { queued: false, immediateSent: false };
-  }
-
-  const jobPayloads = await buildEnquiryOutboxJobPayloads(params.payload);
-  if (jobPayloads.length === 0) {
-    return { queued: false, immediateSent: false };
-  }
-
-  const rows = jobPayloads.map((job) => ({
-    enquiry_id: params.enquiryId,
-    ...job,
-    status: "PENDING" as const,
-  }));
-
-  const { error } = await supabaseAdmin
-    .from("email_outbox")
-    .upsert(rows, { onConflict: "enquiry_id,email_kind", ignoreDuplicates: true });
-
-  if (error) {
-    console.error("[email-outbox] enqueue_failed", { code: error.code });
-    return { queued: false, immediateSent: false };
-  }
-
-  if (params.deferProcessing) {
-    return { queued: true, immediateSent: false };
-  }
-
-  const result = await processEmailOutboxBatch(`req-${params.enquiryId.slice(0, 8)}`, 2);
-  return { queued: true, immediateSent: result.sentCount > 0 };
 }
 
 export async function processEmailOutboxBatch(

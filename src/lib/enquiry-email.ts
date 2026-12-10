@@ -256,44 +256,6 @@ export function buildEnquiryAdminEmailContent(
   return { subject, textBody, htmlBody };
 }
 
-export async function sendEnquiryAdminNotification(
-  payload: EnquiryNotificationPayload
-): Promise<{
-  sent: boolean;
-  provider?: "smtp" | "resend" | "webhook";
-  reason?: string;
-}> {
-  const smtpUser = process.env.SMTP_USER?.trim();
-  const smtpPass =
-    process.env.SMTP_PASSWORD?.trim() || process.env.SMTP_PASS?.trim();
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
-
-  if (!(smtpUser && smtpPass) && !resendApiKey && !webhookUrl) {
-    return { sent: false, reason: "Email provider not configured" };
-  }
-
-  const adminEmail = await resolveAdminEmail();
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    "https://sigma-public-school.vercel.app"
-  ).replace(/\/+$/, "");
-
-  const { subject, textBody, htmlBody } = buildEnquiryAdminEmailContent(
-    payload,
-    siteUrl
-  );
-
-  return deliverEmail({
-    to: adminEmail,
-    replyTo: payload.email || undefined,
-    subject,
-    text: textBody,
-    html: htmlBody,
-    webhookPayload: payload,
-  });
-}
-
 export async function deliverEmail({
   to,
   replyTo,
@@ -598,36 +560,4 @@ export function buildEnquiryParentEmailContent(
 </html>`;
 
   return { subject, textBody, htmlBody };
-}
-
-export async function sendEnquiryParentConfirmation(
-  payload: EnquiryNotificationPayload
-): Promise<{
-  sent: boolean;
-  provider?: "smtp" | "resend" | "webhook";
-  reason?: string;
-}> {
-  const parentEmail = payload.email.trim();
-  if (!parentEmail) {
-    return { sent: false, reason: "No parent email provided" };
-  }
-
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-    "https://sigma-public-school.vercel.app"
-  ).replace(/\/+$/, "");
-
-  const { subject, textBody, htmlBody } = buildEnquiryParentEmailContent(
-    payload,
-    siteUrl
-  );
-
-  const adminEmail = await resolveAdminEmail();
-  return deliverEmail({
-    to: parentEmail,
-    replyTo: adminEmail,
-    subject,
-    text: textBody,
-    html: htmlBody,
-  });
 }
