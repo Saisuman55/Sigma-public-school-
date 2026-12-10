@@ -535,7 +535,7 @@ export function AdminNoticesClient({
               required
               value={nTitle}
               onChange={(e) => setNTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <div>
@@ -548,10 +548,10 @@ export function AdminNoticesClient({
               rows={3}
               value={nSummary}
               onChange={(e) => setNSummary(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label htmlFor="n-type" className="block text-xs font-bold text-[#4A586E]">
                 Type
@@ -560,7 +560,7 @@ export function AdminNoticesClient({
                 id="n-type"
                 value={nType}
                 onChange={(e) => setNType(e.target.value as NoticeType)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               >
                 <option value="NOTICE">NOTICE</option>
                 <option value="EVENT">EVENT</option>
@@ -575,7 +575,7 @@ export function AdminNoticesClient({
                 type="date"
                 value={nDate}
                 onChange={(e) => setNDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           </div>
@@ -589,25 +589,25 @@ export function AdminNoticesClient({
               value={nPdf}
               onChange={(e) => setNPdf(e.target.value)}
               placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <label htmlFor="n-urgent" className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
             <input
               id="n-urgent"
               type="checkbox"
               checked={nUrgent}
               onChange={(e) => setNUrgent(e.target.checked)}
-              className="h-4 w-4 accent-[#102B52]"
+              className="h-5 w-5 accent-[#102B52]"
             />
-            <label htmlFor="n-urgent" className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-semibold text-slate-700">
               Mark as Urgent / Important
-            </label>
-          </div>
-          <div className="flex items-center gap-2">
+            </span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>{editingNoticeId ? "Save Changes" : "Save Notice Draft"}</span>
@@ -616,7 +616,7 @@ export function AdminNoticesClient({
               <button
                 type="button"
                 onClick={cancelEditNotice}
-                className="rounded-xl border border-[#9E947E] px-4 py-2.5 text-sm font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                className="min-h-11 rounded-xl border border-[#9E947E] px-4 py-2.5 text-sm font-semibold text-[#4A586E] hover:bg-[#D4CCB9] cursor-pointer"
               >
                 Cancel
               </button>
@@ -628,12 +628,12 @@ export function AdminNoticesClient({
           {notices.length > 0 && (
             <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#102B52] cursor-pointer">
+                <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[#102B52] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allNoticesSelected}
                     onChange={toggleSelectAllNotices}
-                    className="h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
+                    className="h-5 w-5 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
                   />
                   <span>Select all notices ({notices.length})</span>
                 </label>
@@ -644,7 +644,7 @@ export function AdminNoticesClient({
                       setSelectedNoticeIds([]);
                       setConfirmBulkDeleteNotices(false);
                     }}
-                    className="text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
+                    className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
                   >
                     Clear ({selectedNoticeIds.length})
                   </button>
@@ -657,7 +657,7 @@ export function AdminNoticesClient({
                     type="button"
                     onClick={() => applyBulkNoticePublish(true)}
                     disabled={bulkNoticeBusy}
-                    className="min-h-[36px] rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
+                    className="min-h-11 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
                   >
                     Publish Selected ({selectedNoticeIds.length})
                   </button>
@@ -665,7 +665,7 @@ export function AdminNoticesClient({
                     type="button"
                     onClick={() => applyBulkNoticePublish(false)}
                     disabled={bulkNoticeBusy}
-                    className="min-h-[36px] rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
+                    className="min-h-11 rounded-lg border border-[#102B52] bg-white px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
                   >
                     Move to Draft ({selectedNoticeIds.length})
                   </button>
@@ -675,7 +675,7 @@ export function AdminNoticesClient({
                         type="button"
                         onClick={applyBulkNoticeDelete}
                         disabled={bulkNoticeBusy}
-                        className="min-h-[36px] rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
+                        className="min-h-11 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
                       >
                         Confirm Delete ({selectedNoticeIds.length})
                       </button>
@@ -683,7 +683,7 @@ export function AdminNoticesClient({
                         type="button"
                         onClick={() => setConfirmBulkDeleteNotices(false)}
                         disabled={bulkNoticeBusy}
-                        className="min-h-[36px] rounded-lg border border-[#9E947E] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
+                        className="min-h-11 rounded-lg border border-[#9E947E] px-3 py-2 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -693,7 +693,7 @@ export function AdminNoticesClient({
                       type="button"
                       onClick={() => setConfirmBulkDeleteNotices(true)}
                       disabled={bulkNoticeBusy}
-                      className="min-h-[36px] rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                      className="min-h-11 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
                     >
                       Delete Selected ({selectedNoticeIds.length})
                     </button>
@@ -706,22 +706,24 @@ export function AdminNoticesClient({
           {notices.map((item) => (
             <div
               key={item.id}
-              className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-shadow ${
+              className={`flex flex-col gap-3 rounded-xl border p-4 transition-shadow sm:flex-row sm:items-start sm:justify-between ${
                 selectedNoticeIds.includes(item.id)
                   ? "border-[#102B52] bg-[#FAF8F4] ring-2 ring-[#102B52]/20"
                   : "border-[#B3AA96] bg-[#E4DDD0]"
               }`}
             >
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={selectedNoticeIds.includes(item.id)}
-                  onChange={() => toggleSelectNotice(item.id)}
-                  aria-label={`Select notice ${item.title}`}
-                  className="mt-1 h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
-                />
-                <div>
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase">
+              <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
+                <label className="inline-flex min-h-11 min-w-11 -ml-2 -mt-2 items-center justify-center rounded-lg cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={selectedNoticeIds.includes(item.id)}
+                    onChange={() => toggleSelectNotice(item.id)}
+                    aria-label={`Select notice ${item.title}`}
+                    className="h-5 w-5 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
+                  />
+                </label>
+                <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
                   <span className="text-[#1D4F91]">{item.type}</span>
                   {item.is_urgent && (
                     <span className="text-amber-700">• Urgent</span>
@@ -734,20 +736,20 @@ export function AdminNoticesClient({
                     • {item.is_published ? "Published" : "Draft"}
                   </span>
                 </div>
-                <h3 className="mt-1 font-heading text-sm font-bold text-[#102B52]">
+                <h3 className="mt-1 font-heading text-sm font-bold text-[#102B52] break-words">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#4A586E]">{item.summary}</p>
+                <p className="mt-1 text-xs text-[#4A586E] break-words">{item.summary}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => startEditNotice(item)}
                   disabled={noticeActionId === item.id}
                   aria-label={`Edit ${item.title}`}
-                  className="rounded-lg border border-[#B3AA96] p-2 text-[#102B52] hover:bg-[#D4CCB9] disabled:opacity-50"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B3AA96] p-2 text-[#102B52] hover:bg-[#D4CCB9] disabled:opacity-50 cursor-pointer"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
@@ -756,7 +758,7 @@ export function AdminNoticesClient({
                   onClick={() => toggleNoticePublish(item)}
                   disabled={noticeActionId === item.id}
                   aria-label={item.is_published ? `Unpublish ${item.title}` : `Publish ${item.title}`}
-                  className="rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9] disabled:opacity-50"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9] disabled:opacity-50 cursor-pointer"
                 >
                   {item.is_published ? (
                     <Eye className="h-4 w-4" />
@@ -770,14 +772,14 @@ export function AdminNoticesClient({
                       type="button"
                       onClick={() => deleteNotice(item)}
                       disabled={noticeActionId === item.id}
-                      className="rounded-lg bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                      className="min-h-11 rounded-lg bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
                     >
                       Confirm Delete
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteNoticeId(null)}
-                      className="rounded-lg border border-[#B3AA96] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                      className="min-h-11 rounded-lg border border-[#B3AA96] px-3 py-2 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -788,7 +790,7 @@ export function AdminNoticesClient({
                     onClick={() => setConfirmDeleteNoticeId(item.id)}
                     disabled={noticeActionId === item.id}
                     aria-label={`Delete ${item.title}`}
-                    className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -817,7 +819,7 @@ export function AdminNoticesClient({
               required
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <div>
@@ -828,7 +830,7 @@ export function AdminNoticesClient({
               id="g-cat"
               value={gCategory}
               onChange={(e) => setGCategory(e.target.value as GalleryCategory)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             >
               <option value="CAMPUS">CAMPUS</option>
               <option value="ACADEMICS">ACADEMICS</option>
@@ -848,9 +850,9 @@ export function AdminNoticesClient({
                 readOnly
                 value={gStagedPath}
                 placeholder="Upload a PNG/JPG/WebP to stage..."
-                className="w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="min-h-11 min-w-0 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
-              <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+              <label className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
                 {uploadingImage ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -883,19 +885,19 @@ export function AdminNoticesClient({
               id="g-cap"
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>Add Photo</span>
           </button>
         </form>
 
-        <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+        <div className="lg:col-span-7 grid grid-cols-1 gap-4 md:grid-cols-2">
           {gallery.map((item) => {
             const consentStatus = item.consent_status ?? "PENDING";
             const isApprovedAndLive =
@@ -940,9 +942,9 @@ export function AdminNoticesClient({
                       disabled={busy}
                       onClick={() => deleteGalleryItem(item.id)}
                       aria-label="Delete gallery item"
-                      className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
@@ -982,7 +984,7 @@ export function AdminNoticesClient({
                         type="button"
                         disabled={busy}
                         onClick={() => approveAndPublishGalleryItem(item)}
-                        className="rounded-lg bg-[#102B52] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
                       >
                         Verify Consent &amp; Publish
                       </button>
@@ -992,7 +994,7 @@ export function AdminNoticesClient({
                         type="button"
                         disabled={busy}
                         onClick={() => withdrawGalleryConsent(item)}
-                        className="rounded-lg border border-red-300 bg-white/70 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        className="min-h-11 rounded-lg border border-red-300 bg-white/70 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                       >
                         Withdraw Consent
                       </button>

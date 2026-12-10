@@ -244,7 +244,7 @@ export function AdminTeamClient({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Principal Office"
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export function AdminTeamClient({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="staff@sigmapublicschool.org"
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
             <div>
@@ -275,7 +275,7 @@ export function AdminTeamClient({
                 id="adm-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value as AdminRole)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               >
                 {ROLE_OPTIONS.map((r) => (
                   <option key={r} value={r}>
@@ -298,13 +298,13 @@ export function AdminTeamClient({
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer"
             >
               {creating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -346,7 +346,7 @@ export function AdminTeamClient({
                         </span>
                       )}
                     </p>
-                    <p className="text-xs text-[#4A586E]">{u.email}</p>
+                    <p className="text-xs text-[#4A586E] break-all">{u.email}</p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -357,7 +357,7 @@ export function AdminTeamClient({
                       onChange={(e) =>
                         handlePatchUser(u, { role: e.target.value as AdminRole })
                       }
-                      className="rounded-lg border border-[#9E947E] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-semibold text-[#102B52] disabled:opacity-60"
+                      className="min-h-11 rounded-lg border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base font-semibold text-[#102B52] disabled:opacity-60 sm:text-xs"
                     >
                       {ROLE_OPTIONS.map((r) => (
                         <option key={r} value={r}>
@@ -371,7 +371,7 @@ export function AdminTeamClient({
                       onClick={() =>
                         handlePatchUser(u, { isActive: !u.is_active })
                       }
-                      className={`rounded-lg px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${
+                      className={`min-h-11 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer ${
                         u.is_active
                           ? "bg-emerald-800 text-white hover:bg-emerald-900"
                           : "bg-slate-600 text-white hover:bg-slate-700"
@@ -399,12 +399,12 @@ export function AdminTeamClient({
               Monitor parent confirmations and school office notifications.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
             <button
               type="button"
               disabled={processingOutbox}
               onClick={() => handleOutboxAction("PROCESS_NOW")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${processingOutbox ? "animate-spin" : ""}`}
@@ -415,7 +415,7 @@ export function AdminTeamClient({
               type="button"
               disabled={processingOutbox}
               onClick={() => handleOutboxAction("RETRY_FAILED_AND_DEAD_LETTER")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8862D] bg-[#D9A441] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#e5b354] disabled:opacity-60"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8862D] bg-[#D9A441] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#e5b354] disabled:opacity-60 sm:w-auto cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry Failed &amp; Dead-Letter</span>

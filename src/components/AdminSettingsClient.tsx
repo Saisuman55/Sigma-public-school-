@@ -220,7 +220,7 @@ export function AdminSettingsClient({
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           General Contact, Media &amp; Principal
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {textFields.map((field) => {
             const isImageUploadable =
               field.key === "logo_url" || field.key === "principal_photo_url";
@@ -244,7 +244,7 @@ export function AdminSettingsClient({
                     type="text"
                     value={currentValue}
                     onChange={(e) => handleChange(field.key, e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                    className="min-w-0 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                   />
                   {imageKey && (
                     <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
@@ -348,7 +348,7 @@ export function AdminSettingsClient({
                 rows={3}
                 value={String(form[field.key] ?? "")}
                 onChange={(e) => handleChange(field.key, e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}
@@ -365,7 +365,7 @@ export function AdminSettingsClient({
             open in a new tab.
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             { key: "external_erp_parent_url" as const, label: "Parent Portal URL" },
             { key: "external_erp_student_url" as const, label: "Student Portal URL" },
@@ -384,7 +384,7 @@ export function AdminSettingsClient({
                 value={form[item.key]}
                 onChange={(e) => handleChange(item.key, e.target.value)}
                 placeholder="https://..."
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}

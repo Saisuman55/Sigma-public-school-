@@ -57,7 +57,7 @@ export function AdminDashboardEnquirySearch({
         </h2>
         <Link
           href="/admin/enquiries"
-          className="text-xs font-bold text-[#1D4F91] hover:underline"
+          className="inline-flex min-h-11 items-center text-xs font-bold text-[#1D4F91] hover:underline"
         >
           View all →
         </Link>
@@ -75,14 +75,14 @@ export function AdminDashboardEnquirySearch({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by parent name, child name, mobile, class, or Ref ID..."
           aria-label="Search enquiries by parent or child name"
-          className="min-h-[42px] w-full rounded-xl border border-[#9E947E] bg-[#EFECE4] py-2 pl-9 pr-9 text-sm text-[#1E2A3A] placeholder:text-[#4A586E]/75 focus:border-[#1D4F91] focus:outline-none"
+          className="min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#EFECE4] py-2 pl-9 pr-11 text-base text-[#1E2A3A] placeholder:text-[#4A586E]/75 focus:border-[#1D4F91] focus:outline-none sm:text-sm"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear enquiry search"
-            className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#4A586E] hover:bg-[#D4CCB9] hover:text-[#102B52]"
+            className="absolute right-0.5 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#4A586E] hover:bg-[#D4CCB9] hover:text-[#102B52]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -105,7 +105,7 @@ export function AdminDashboardEnquirySearch({
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setExpandedId(isOpen ? null : enq.id)}
-                  className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 text-left cursor-pointer"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-[#102B52]">
@@ -178,7 +178,7 @@ export function AdminDashboardEnquirySearch({
                     <div className="pt-1">
                       <Link
                         href="/admin/enquiries"
-                        className="inline-flex rounded-lg bg-[#102B52] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#1D4F91]"
+                        className="inline-flex min-h-11 items-center rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91]"
                       >
                         Update Status / Notes →
                       </Link>

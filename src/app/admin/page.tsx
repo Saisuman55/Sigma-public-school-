@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
         </div>
         <Link
           href="/admin/team"
-          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4F91]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4F91]"
         >
           <Shield className="h-4 w-4 text-[#D9A441]" />
           <span>Team, Outbox &amp; Audit</span>
