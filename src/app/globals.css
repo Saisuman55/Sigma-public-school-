@@ -76,7 +76,9 @@
     .animate-ambient-glow,
     .animate-slow-spin,
     .animate-rotate-3d,
-    .animate-gentle-blink {
+    .animate-gentle-blink,
+    .animate-attention-bounce,
+    .animate-attention-bounce-delayed {
       animation: none !important;
     }
 
@@ -235,6 +237,34 @@ dialog::backdrop {
 
 .animate-gentle-blink {
   animation: sps-gentle-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes sps-attention-bounce {
+  0%,
+  58%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  68% {
+    transform: translate3d(-8px, 0, 0) scale(1.05);
+  }
+  78% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  86% {
+    transform: translate3d(-4px, 0, 0) scale(1.02);
+  }
+  94% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-attention-bounce {
+  animation: sps-attention-bounce 3.4s var(--ease-out) infinite;
+}
+
+.animate-attention-bounce-delayed {
+  animation: sps-attention-bounce 3.4s var(--ease-out) 0.35s infinite;
 }
 
 @media (hover: hover) and (pointer: fine) {
