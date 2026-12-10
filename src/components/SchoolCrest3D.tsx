@@ -12,8 +12,8 @@ export function SchoolCrest3D({
   return (
     <div className="flex flex-col items-center justify-center py-2">
       {/* 3D Perspective Stage */}
-      <div className="[perspective:1000px] relative flex size-44 items-center justify-center sm:size-48">
-        <div className="animate-rotate-3d relative size-40 sm:size-44 [transform-style:preserve-3d]">
+      <div className="[perspective:1000px] relative flex size-40 max-w-full items-center justify-center sm:size-48">
+        <div className="animate-rotate-3d motion-reduce:animate-none relative size-36 sm:size-44 [transform-style:preserve-3d]">
           {/* Front Face */}
           <div className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full border-4 border-[#D9A441] bg-white shadow-xl [backface-visibility:hidden] [transform:translateZ(6px)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

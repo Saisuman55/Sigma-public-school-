@@ -104,16 +104,16 @@ export default function ActivitiesPage() {
               Khordha.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
             <Link
               href="/gallery"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#102B52] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91] sm:w-auto"
             >
               <span>Photo Gallery</span>
             </Link>
             <Link
               href="/admissions"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-colors hover:bg-[#e5b354] active:scale-[0.98] sm:w-auto"
             >
               <span>Enquire Now</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

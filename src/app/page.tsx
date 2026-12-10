@@ -172,23 +172,23 @@ export default async function HomePage() {
           className="animate-ambient-glow pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(217,164,65,0.18),transparent_55%)]"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-12 lg:py-24">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
             {/* Left Column */}
-            <div className="lg:col-span-7 animate-fade-up">
+            <div className="min-w-0 lg:col-span-7 animate-fade-up">
               <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.14em] text-[#F4D08A]">
-                <span className="h-px w-8 bg-[#D9A441]" aria-hidden="true" />
-                <span>
+                <span className="h-px w-6 shrink-0 bg-[#D9A441] sm:w-8" aria-hidden="true" />
+                <span className="break-words">
                   EST. {settings.established_year} • KHORDHA, ODISHA •
                   PRE-NURSERY TO CLASS X
                 </span>
               </div>
 
-              <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.08]">
+              <h1 className="mt-4 font-heading text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:mt-5 sm:text-5xl sm:leading-[1.08]">
                 Strong Academic Foundations &amp; Character from Pre-Nursery to
                 Class X
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-200 sm:mt-5 sm:text-lg">
                 {settings.school_name} in Khordha, Odisha provides structured,
                 child-centred school education from{" "}
                 <strong className="font-semibold text-white">
@@ -217,11 +217,11 @@ export default async function HomePage() {
 
             {/* Right Column: Solid Warm Paper Prospectus Card */}
             <div
-              className="lg:col-span-5 animate-fade-up"
+              className="min-w-0 lg:col-span-5 animate-fade-up"
               style={{ animationDelay: "180ms" }}
             >
-              <div className="rounded-2xl border border-[#DBD5C9] border-t-4 border-t-[#D9A441] bg-[#FAF8F4] p-6 text-[#102B52] shadow-xl sm:p-7">
-                <div className="flex items-center justify-between border-b border-[#DBD5C9] pb-4">
+              <div className="rounded-2xl border border-[#DBD5C9] border-t-4 border-t-[#D9A441] bg-[#FAF8F4] p-5 text-[#102B52] shadow-xl sm:p-7">
+                <div className="flex items-center justify-between gap-3 border-b border-[#DBD5C9] pb-4">
                   <div>
                     <h2 className="font-heading text-lg font-bold text-[#102B52]">
                       Academic Prospectus
@@ -254,16 +254,16 @@ export default async function HomePage() {
                   ))}
                 </ul>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#DBD5C9] pt-4 text-xs">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#DBD5C9] pt-3 text-xs">
                   <Link
                     href="/academics"
-                    className="font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
+                    className="inline-flex min-h-[44px] items-center font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
                   >
                     Curriculum &amp; Timings
                   </Link>
                   <Link
                     href="/admissions"
-                    className="font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
+                    className="inline-flex min-h-[44px] items-center font-semibold text-[#3B495C] transition-colors hover:text-[#102B52]"
                   >
                     Enquire Now
                   </Link>
@@ -280,12 +280,12 @@ export default async function HomePage() {
         className="border-b border-[#DBD5C9] bg-[#FAF8F4]"
       >
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5 text-sm">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#102B52] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F4D08A]">
+          <div className="flex min-w-0 items-start gap-2.5 text-sm sm:items-center">
+            <span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#102B52] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#F4D08A] sm:mt-0">
               <Bell className="h-3 w-3 text-[#D9A441]" aria-hidden="true" />
               <span>{notices[0] ? notices[0].type : "Updates"}</span>
             </span>
-            <p className="truncate font-semibold text-[#102B52]">
+            <p className="min-w-0 break-words font-semibold leading-snug text-[#102B52]">
               {notices[0]
                 ? notices[0].title
                 : "Admissions Open for Academic Session 2027–28 (Pre-Nursery to Class X)"}
@@ -293,7 +293,7 @@ export default async function HomePage() {
           </div>
           <Link
             href={notices[0] ? "/news" : "/admissions"}
-            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#1D4F91] transition-colors hover:text-[#102B52]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 self-start py-1 text-xs font-bold text-[#1D4F91] transition-colors hover:text-[#102B52] sm:self-auto"
           >
             <span>{notices[0] ? "View All Notices" : "Enquire Now"}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -372,7 +372,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/academics"
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1D4F91] transition-colors hover:text-[#102B52] hover:underline"
             >
               <span>Explore Academics</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -462,7 +462,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/about"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#C2CEE0]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-4 py-2 text-xs font-semibold text-[#102B52] transition-colors hover:border-[#102B52] hover:bg-[#C2CEE0]"
                 >
                   <span>About Our School</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -483,7 +483,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/news"
-                  className="text-xs font-semibold text-[#1D4F91] hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
                   View All
                 </Link>
@@ -511,7 +511,7 @@ export default async function HomePage() {
                         )}
                       </div>
                       <h3 className="mt-2 flex items-center justify-between gap-2 font-heading text-sm font-bold text-[#1E2A3A] group-hover:text-[#1D4F91]">
-                        <span>{item.title}</span>
+                        <span className="min-w-0 break-words">{item.title}</span>
                         {hasPdf ? (
                           <ExternalLink
                             className="h-3.5 w-3.5 shrink-0 text-[#1D4F91]"
@@ -574,7 +574,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/facilities"
-              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] transition-colors hover:text-white"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#F4D08A] transition-colors hover:text-white"
             >
               <span>Explore All Facilities</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -705,7 +705,7 @@ export default async function HomePage() {
                 </h2>
                 <Link
                   href="/gallery"
-                  className="text-xs font-semibold text-[#1D4F91] hover:underline"
+                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#1D4F91] hover:underline"
                 >
                   View All Photos
                 </Link>
@@ -739,7 +739,7 @@ export default async function HomePage() {
 
           {/* Admission Enquiry CTA + Map Preview */}
           <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
-            <div className="rounded-2xl bg-[#102B52] p-8 text-white">
+            <div className="rounded-2xl bg-[#102B52] p-6 text-white sm:p-8">
               <Badge variant="gold" className="bg-[#D9A441]/20 text-[#F4D08A]">
                 Admissions • Pre-Nursery to Class X
               </Badge>
@@ -751,34 +751,34 @@ export default async function HomePage() {
                 connect with you to schedule a campus tour and share document
                 guidelines.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/admissions"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#e5b354] active:scale-[0.98] sm:w-auto"
                 >
                   <span>Submit Admission Enquiry</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-[#16345E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4F91] sm:w-auto"
                 >
                   <span>Contact Office</span>
                 </Link>
               </div>
             </div>
 
-            <Card className="p-6 shadow-xs">
+            <Card className="p-5 shadow-xs sm:p-6">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-heading text-base font-bold text-[#1E2A3A]">
                     Campus Location — Khordha, Odisha
                   </h3>
-                  <p className="mt-1 text-sm text-[#2B384A]">
+                  <p className="mt-1 break-words text-sm text-[#2B384A]">
                     {displayAddress}
                   </p>
                 </div>

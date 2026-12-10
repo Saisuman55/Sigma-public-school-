@@ -88,7 +88,7 @@ export default async function AcademicsPage() {
                 href={calendarUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
               >
                 <span>Download Calendar PDF</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -110,7 +110,7 @@ export default async function AcademicsPage() {
                 href={disclosure.annual_report_pdf_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
               >
                 <span>Download Annual Report</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

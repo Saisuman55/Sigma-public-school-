@@ -105,9 +105,16 @@ const STAGES = [
 export function AcademicsTabs() {
   return (
     <Tabs defaultValue="foundational">
-      <TabsList aria-label="Academic Stages">
+      <TabsList
+        aria-label="Academic Stages"
+        className="grid w-full grid-cols-2 gap-2 whitespace-normal sm:inline-flex sm:w-auto sm:flex-wrap sm:whitespace-nowrap"
+      >
         {STAGES.map((stage) => (
-          <TabsTrigger key={stage.id} value={stage.id}>
+          <TabsTrigger
+            key={stage.id}
+            value={stage.id}
+            className="h-auto min-h-[48px] w-full whitespace-normal px-2.5 py-2 text-center text-xs leading-snug sm:w-auto sm:whitespace-nowrap sm:px-4 sm:text-sm"
+          >
             {stage.label}
           </TabsTrigger>
         ))}

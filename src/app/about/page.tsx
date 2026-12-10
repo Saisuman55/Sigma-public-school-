@@ -51,20 +51,20 @@ export default async function AboutPage() {
           <Reveal>
             <div className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs sm:p-8">
               <div className="grid gap-8 md:grid-cols-12 md:items-center">
-                <div className="md:col-span-8">
+                <div className="min-w-0 md:col-span-8">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-                    <History className="h-4 w-4" aria-hidden="true" />
+                    <History className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Our Heritage (Est. 1994)</span>
                   </div>
                   <h2 className="mt-2 font-heading text-2xl font-bold text-[#1E2A3A]">
                     School History
                   </h2>
-                  <p className="mt-3 max-w-prose text-sm leading-relaxed text-[#2B384A] sm:text-base">
+                  <p className="mt-3 max-w-prose break-words text-sm leading-relaxed text-[#2B384A] sm:text-base">
                     {settings.about_history}
                   </p>
                 </div>
 
-                <div className="flex justify-center md:col-span-4 md:justify-center md:pr-6">
+                <div className="flex min-w-0 justify-center overflow-hidden py-1 md:col-span-4 md:justify-center md:pr-6">
                   <SchoolCrest3D
                     logoUrl={settings.logo_url || "/school-assets/logo.jpg"}
                     schoolName={settings.school_name}
@@ -151,14 +151,14 @@ export default async function AboutPage() {
                   </div>
                 </div>
 
-                <div className="md:col-span-8">
+                <div className="min-w-0 md:col-span-8">
                   <p className="text-xs font-semibold text-[#1D4F91]">
                     Leadership Message
                   </p>
                   <h2 className="mt-1 font-heading text-2xl font-bold text-[#1E2A3A]">
                     Principal&apos;s Message
                   </h2>
-                  <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-relaxed text-[#2B384A] sm:text-base">
+                  <p className="mt-4 max-w-prose break-words whitespace-pre-line text-sm leading-relaxed text-[#2B384A] sm:text-base">
                     {settings.principal_message}
                   </p>
                 </div>

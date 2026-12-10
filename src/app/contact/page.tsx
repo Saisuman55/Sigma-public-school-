@@ -90,50 +90,70 @@ export default async function ContactPage() {
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
         {/* Scannable Parent Helpdesk & Visiting Hours Strip */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+          <div className="min-w-0 rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <Clock className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <Clock className="h-4 w-4 shrink-0 text-[#9A6E1B]" aria-hidden="true" />
               <span>Visiting Hours</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
+            <p className="mt-2 break-words text-sm font-semibold text-[#1E2A3A]">
               {settings.school_timings}
             </p>
           </div>
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+          <div className="min-w-0 rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <Phone className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <Phone className="h-4 w-4 shrink-0 text-[#9A6E1B]" aria-hidden="true" />
               <span>Parent Helpdesk</span>
             </div>
-            <p className="mt-2 text-sm font-semibold text-[#1E2A3A]">
-              {hasPrimaryPhone
-                ? settings.phone
-                : "School Office, Khordha"}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {hasPrimaryPhone ? (
+                <a
+                  href={primaryTelHref}
+                  className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1D4F91] hover:underline"
+                >
+                  {settings.phone}
+                </a>
+              ) : (
+                <p className="inline-flex min-h-[44px] items-center text-sm font-semibold text-[#1E2A3A]">
+                  School Office, Khordha
+                </p>
+              )}
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-600"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+            </div>
           </div>
-          <div className="rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
+          <div className="min-w-0 rounded-2xl border border-[#B3AA96] bg-[#EFECE4] p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102B52]">
-              <MapPin className="h-4 w-4 text-[#9A6E1B]" aria-hidden="true" />
+              <MapPin className="h-4 w-4 shrink-0 text-[#9A6E1B]" aria-hidden="true" />
               <span>Campus Location</span>
             </div>
-            <p className="mt-2 line-clamp-2 text-sm font-semibold text-[#1E2A3A]">
+            <p className="mt-2 line-clamp-2 break-words [overflow-wrap:anywhere] text-sm font-semibold text-[#1E2A3A]">
               {displayAddress}
             </p>
           </div>
         </div>
         <div className="grid gap-8 lg:grid-cols-12 animate-fade-up">
           {/* Contact Details */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-5 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6">
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            <div className="space-y-5 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 sm:p-6">
               <div className="flex items-start gap-3">
                 <MapPin
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Campus Address
                   </h2>
-                  <p className="mt-1 text-sm text-[#2B384A]">
+                  <p className="mt-1 break-words [overflow-wrap:anywhere] text-sm text-[#2B384A]">
                     {displayAddress}
                   </p>
                 </div>
@@ -144,11 +164,11 @@ export default async function ContactPage() {
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Office Hours
                   </h2>
-                  <p className="mt-1 text-sm text-[#2B384A]">
+                  <p className="mt-1 break-words text-sm text-[#2B384A]">
                     {settings.office_hours}
                   </p>
                 </div>
@@ -159,15 +179,15 @@ export default async function ContactPage() {
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Phone &amp; Helplines
                   </h2>
-                  <div className="mt-1.5 space-y-1.5 text-sm">
+                  <div className="mt-1 space-y-0.5 text-sm">
                     {hasPrimaryPhone && (
                       <a
                         href={primaryTelHref}
-                        className="block font-semibold text-[#1D4F91] hover:underline"
+                        className="flex min-h-[44px] items-center font-semibold text-[#1D4F91] hover:underline"
                       >
                         {settings.phone.trim()} (Primary Office)
                       </a>
@@ -175,17 +195,17 @@ export default async function ContactPage() {
                     {showLandline && (
                       <a
                         href={normalizeTelHref(landline)}
-                        className="block font-medium text-[#1D4F91] hover:underline"
+                        className="flex min-h-[44px] items-center font-medium text-[#1D4F91] hover:underline"
                       >
                         {landline} (Landline)
                       </a>
                     )}
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 pt-0.5">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
                       {additionalHelplines.map((num) => (
                         <a
                           key={num}
                           href={normalizeTelHref(num)}
-                          className="font-medium text-[#1D4F91] hover:underline"
+                          className="inline-flex min-h-[44px] items-center font-medium text-[#1D4F91] hover:underline"
                         >
                           {num}
                         </a>
@@ -200,14 +220,14 @@ export default async function ContactPage() {
                   className="mt-0.5 h-5 w-5 shrink-0 text-[#9A6E1B]"
                   aria-hidden="true"
                 />
-                <div>
+                <div className="min-w-0">
                   <h2 className="font-heading text-sm font-bold text-[#102B52]">
                     Email
                   </h2>
                   {hasValidEmail ? (
                     <a
                       href={`mailto:${settings.email.trim()}`}
-                      className="mt-1 block break-all text-sm font-medium text-[#1D4F91] hover:underline"
+                      className="mt-0.5 inline-flex min-h-[44px] items-center break-all [overflow-wrap:anywhere] text-sm font-medium text-[#1D4F91] hover:underline"
                     >
                       {settings.email.trim()}
                     </a>
@@ -250,18 +270,18 @@ export default async function ContactPage() {
           </div>
 
           {/* Map Embed */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <div className="flex h-full flex-col justify-between gap-4 rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-4 shadow-xs">
               {hasSafeMapEmbedUrl ? (
                 <iframe
                   src={settings.google_maps_embed_url}
                   title="Sigma Public School Khordha Campus Map"
-                  className="h-full min-h-[380px] w-full flex-1 rounded-xl border-0"
+                  className="aspect-4/3 min-h-[260px] w-full flex-1 rounded-xl border-0 sm:aspect-auto sm:h-full sm:min-h-[380px]"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="flex h-full min-h-[380px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-8 text-center">
+                <div className="flex min-h-[260px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#9E947E] bg-[#D4CCB9] p-6 text-center sm:min-h-[380px] sm:p-8">
                   <MapPin
                     className="h-10 w-10 text-[#102B52]/50"
                     aria-hidden="true"
@@ -276,15 +296,15 @@ export default async function ContactPage() {
               )}
 
               {hasSafeMapLink && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 py-3">
-                  <p className="text-xs font-medium text-[#2B384A]">
+                <div className="flex flex-col gap-3 rounded-xl border border-[#DDD7CA] bg-[#D4CCB9] px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <p className="min-w-0 break-words [overflow-wrap:anywhere] text-xs font-medium text-[#2B384A]">
                     {displayAddress}
                   </p>
                   <a
                     href={settings.google_maps_link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#102B52] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91]"
+                    className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#102B52] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4F91] sm:w-auto"
                   >
                     <span>Open in Google Maps</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
