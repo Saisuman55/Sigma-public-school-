@@ -10,6 +10,10 @@ import {
   Shield,
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/admin-guard";
+import {
+  AdminDashboardEnquirySearch,
+  type DashboardEnquiryRow,
+} from "@/components/AdminDashboardEnquirySearch";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +59,11 @@ export default async function AdminDashboardPage() {
       .in("status", ["FAILED", "DEAD_LETTER"]),
     supabase
       .from("admission_enquiries")
-      .select("id, reference_number, student_name, interested_class, parent_name, status, created_at")
+      .select(
+        "id, reference_number, student_name, interested_class, parent_name, mobile, email, preferred_callback_method, preferred_callback_time, message, follow_up_notes, status, created_at"
+      )
       .order("created_at", { ascending: false })
-      .limit(5),
+      .limit(250),
     supabase
       .from("admin_audit_logs")
       .select("id, actor_role, action, resource_type, created_at")
@@ -73,7 +79,7 @@ export default async function AdminDashboardPage() {
   const sentEmails = outboxSent.count ?? 0;
   const failedEmails = outboxAttention.count ?? 0;
 
-  const recentEnquiries = recentEnquiriesRes.data ?? [];
+  const recentEnquiries = (recentEnquiriesRes.data ?? []) as DashboardEnquiryRow[];
   const recentAudits = recentAuditRes.data ?? [];
 
   return (
@@ -208,50 +214,9 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Recent Enquiries + Recent Audit Activity */}
+      {/* Enquiry Search & Details + Recent Audit Activity */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-5">
-          <div className="flex items-center justify-between border-b border-[#D5CDBE] pb-3">
-            <h2 className="font-heading text-base font-bold text-[#102B52]">
-              Recent Admission Enquiries
-            </h2>
-            <Link
-              href="/admin/enquiries"
-              className="text-xs font-bold text-[#1D4F91] hover:underline"
-            >
-              View all →
-            </Link>
-          </div>
-          {recentEnquiries.length === 0 ? (
-            <p className="py-6 text-sm text-[#4A586E]">
-              No admission enquiries recorded yet.
-            </p>
-          ) : (
-            <ul className="divide-y divide-[#E4DDD0]">
-              {recentEnquiries.map((enq) => (
-                <li
-                  key={enq.id}
-                  className="flex items-center justify-between gap-3 py-3 text-sm"
-                >
-                  <div>
-                    <p className="font-semibold text-[#102B52]">
-                      {enq.student_name}{" "}
-                      <span className="text-xs font-normal text-[#4A586E]">
-                        ({enq.interested_class})
-                      </span>
-                    </p>
-                    <p className="text-xs text-[#4A586E]">
-                      Parent: {enq.parent_name} • {enq.reference_number}
-                    </p>
-                  </div>
-                  <span className="rounded-md bg-[#E4DDD0] px-2 py-0.5 text-[11px] font-bold text-[#102B52]">
-                    {enq.status}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <AdminDashboardEnquirySearch enquiries={recentEnquiries} />
 
         <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-5">
           <div className="flex items-center justify-between border-b border-[#D5CDBE] pb-3">
