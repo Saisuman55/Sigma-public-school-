@@ -10,6 +10,7 @@ import {
   School,
 } from "lucide-react";
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
+import { AgeEligibilityChecker } from "@/components/AgeEligibilityChecker";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
@@ -157,6 +158,10 @@ export default async function AdmissionsPage() {
         <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
           <Reveal>
             <BilingualAdmissionSummary />
+          </Reveal>
+
+          <Reveal>
+            <AgeEligibilityChecker />
           </Reveal>
 
           <div className="grid gap-6 lg:grid-cols-12">

@@ -12,6 +12,8 @@ import {
 
 const TURNSTILE_SITE_KEY =
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+const DRAFT_STORAGE_KEY = "sps:admission-enquiry-draft";
+const CALLBACK_METHODS: CallbackMethod[] = ["Phone", "WhatsApp", "Email"];
 
 declare global {
   interface Window {
@@ -69,6 +71,7 @@ export function AdmissionEnquiryForm() {
   const [referenceNumber, setReferenceNumber] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const idempotencyKeyRef = useRef<string>("");
+  const hasRestoredDraftRef = useRef(false);
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetIdRef = useRef<string | undefined>(undefined);
 
@@ -89,6 +92,103 @@ export function AdmissionEnquiryForm() {
       utm_content: params.get("utm_content") || "",
       landing_page: window.location.pathname,
     });
+
+    try {
+      const rawDraft = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+      if (rawDraft) {
+        const draft = JSON.parse(rawDraft) as Record<string, unknown>;
+        if (draft && typeof draft === "object") {
+          if (typeof draft.parentName === "string") setParentName(draft.parentName);
+          if (typeof draft.mobile === "string") setMobile(draft.mobile);
+          if (typeof draft.email === "string") setEmail(draft.email);
+          if (typeof draft.studentName === "string") setStudentName(draft.studentName);
+          if (
+            typeof draft.interestedClass === "string" &&
+            (draft.interestedClass === "" ||
+              ALLOWED_CLASSES.includes(draft.interestedClass as AllowedClass))
+          ) {
+            setInterestedClass(draft.interestedClass as AllowedClass | "");
+          }
+          if (
+            typeof draft.callbackMethod === "string" &&
+            CALLBACK_METHODS.includes(draft.callbackMethod as CallbackMethod)
+          ) {
+            setCallbackMethod(draft.callbackMethod as CallbackMethod);
+          }
+          if (typeof draft.callbackTime === "string") {
+            setCallbackTime(draft.callbackTime);
+          }
+          if (typeof draft.message === "string") setMessage(draft.message);
+        }
+      }
+    } catch {
+      // Ignore unavailable or malformed sessionStorage
+    }
+
+    const classParam = params.get("class");
+    if (classParam && ALLOWED_CLASSES.includes(classParam as AllowedClass)) {
+      setInterestedClass(classParam as AllowedClass);
+    }
+
+    hasRestoredDraftRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!hasRestoredDraftRef.current || referenceNumber) return;
+    try {
+      sessionStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          parentName,
+          mobile,
+          email,
+          studentName,
+          interestedClass,
+          callbackMethod,
+          callbackTime,
+          message,
+        })
+      );
+    } catch {
+      // Ignore storage quota or private-mode errors
+    }
+  }, [
+    parentName,
+    mobile,
+    email,
+    studentName,
+    interestedClass,
+    callbackMethod,
+    callbackTime,
+    message,
+    referenceNumber,
+  ]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onSelectClass = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      let candidate = "";
+      if (typeof detail === "string") {
+        candidate = detail;
+      } else if (detail && typeof detail === "object") {
+        const obj = detail as Record<string, unknown>;
+        const raw =
+          obj.className ?? obj.interestedClass ?? obj.class ?? obj.value;
+        if (typeof raw === "string") {
+          candidate = raw;
+        }
+      }
+      if (ALLOWED_CLASSES.includes(candidate as AllowedClass)) {
+        setInterestedClass(candidate as AllowedClass);
+        setErrors((prev) =>
+          prev.interestedClass ? { ...prev, interestedClass: undefined } : prev
+        );
+      }
+    };
+    window.addEventListener("sps:select-class", onSelectClass);
+    return () => window.removeEventListener("sps:select-class", onSelectClass);
   }, []);
 
   useEffect(() => {
@@ -315,6 +415,11 @@ export function AdmissionEnquiryForm() {
 
       setReferenceNumber(data.reference_number);
       idempotencyKeyRef.current = "";
+      try {
+        sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch {
+        // Ignore sessionStorage errors
+      }
     } catch {
       setServerError(
         "Network error while submitting your enquiry. Please try again."
@@ -329,7 +434,7 @@ export function AdmissionEnquiryForm() {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        className="animate-fade-up rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
@@ -424,7 +529,7 @@ export function AdmissionEnquiryForm() {
             {errors.parentName && (
               <p
                 id="parent-name-err"
-                className="text-xs font-medium text-red-700"
+                className="animate-tab-enter text-xs font-medium text-red-700"
               >
                 {errors.parentName}
               </p>
@@ -467,7 +572,7 @@ export function AdmissionEnquiryForm() {
             {errors.mobile && (
               <p
                 id="mobile-err"
-                className="text-xs font-medium text-red-700"
+                className="animate-tab-enter text-xs font-medium text-red-700"
               >
                 {errors.mobile}
               </p>
@@ -507,7 +612,7 @@ export function AdmissionEnquiryForm() {
             {errors.studentName && (
               <p
                 id="student-name-err"
-                className="text-xs font-medium text-red-700"
+                className="animate-tab-enter text-xs font-medium text-red-700"
               >
                 {errors.studentName}
               </p>
@@ -549,7 +654,7 @@ export function AdmissionEnquiryForm() {
             {errors.interestedClass && (
               <p
                 id="class-err"
-                className="text-xs font-medium text-red-700"
+                className="animate-tab-enter text-xs font-medium text-red-700"
               >
                 {errors.interestedClass}
               </p>
@@ -600,7 +705,7 @@ export function AdmissionEnquiryForm() {
             {errors.email && (
               <p
                 id="email-err"
-                className="text-xs font-medium text-red-700"
+                className="animate-tab-enter text-xs font-medium text-red-700"
               >
                 {errors.email}
               </p>
@@ -720,7 +825,7 @@ export function AdmissionEnquiryForm() {
           {errors.dpdpConsent && (
             <p
               id="consent-err"
-              className="text-xs font-medium text-red-700"
+              className="animate-tab-enter text-xs font-medium text-red-700"
             >
               {errors.dpdpConsent}
             </p>
@@ -738,7 +843,7 @@ export function AdmissionEnquiryForm() {
         <div
           role="alert"
           aria-live="polite"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+          className="animate-tab-enter rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
         >
           {serverError}
         </div>

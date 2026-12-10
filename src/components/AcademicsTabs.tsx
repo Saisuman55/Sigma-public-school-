@@ -1,6 +1,13 @@
 "use client";
 
-import { BookOpen, GraduationCap, Layers, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  ClipboardCheck,
+  Clock,
+  GraduationCap,
+  Layers,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +28,11 @@ const STAGES = [
       "Art, Craft, Rhymes & Storytelling",
       "Motor & Play Activities",
     ],
+    rhythm: {
+      day: "Morning assembly & rhymes, TLM play-way learning blocks, sensory/art activities, snack & outdoor play, and storytelling.",
+      assessment:
+        "Continuous observation-based milestones, activity portfolios, and regular parent-teacher interactions.",
+    },
   },
   {
     id: "preparatory",
@@ -38,6 +50,11 @@ const STAGES = [
       "Computer Basics & General Knowledge",
       "Art Education & Physical Education",
     ],
+    rhythm: {
+      day: "Morning assembly & yoga values, core literacy & numeracy periods, Smart Class modules, Computer Basics, and games/art.",
+      assessment:
+        "Weekly & monthly classwork reviews, periodic unit checks, and monthly PTMs with evaluated answer sheets.",
+    },
   },
   {
     id: "middle",
@@ -46,7 +63,7 @@ const STAGES = [
     classes: "Classes VI to VIII",
     icon: Layers,
     focus:
-      "Subject-specific conceptual depth, scientific inquiry, analytical writing, and project-based learning.",
+      "Subject-specific depth, scientific inquiry, analytical writing, and project-based learning.",
     subjects: [
       "English",
       "Hindi / Odia / Sanskrit",
@@ -55,6 +72,11 @@ const STAGES = [
       "Social Science (History, Geography, Civics)",
       "Computer Science & Co-Scholastics",
     ],
+    rhythm: {
+      day: "Morning assembly, subject periods across Languages, Maths, Science & Social Science, Science/Computer lab practicals, and library/sports.",
+      assessment:
+        "Periodic tests, lab & project work, term-end examinations, and monthly PTMs sharing evaluated answer scripts.",
+    },
   },
   {
     id: "secondary",
@@ -72,6 +94,11 @@ const STAGES = [
       "Social Science",
       "Information Technology / Skill Subject (as applicable)",
     ],
+    rhythm: {
+      day: "Morning assembly, focused NCERT subject sessions, Physics/Chemistry/Biology & IT practicals, and structured doubt-clearing.",
+      assessment:
+        "Regular periodic assessments, practical evaluations, pre-board practice papers, and monthly PTMs with detailed answer-sheet review.",
+    },
   },
 ];
 
@@ -121,6 +148,38 @@ export function AcademicsTabs() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="mt-6 border-t border-[#DBD5C9] pt-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2B384A]">
+                  Typical School Day &amp; Assessment Rhythm
+                </h3>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#102B52]">
+                      <Clock
+                        className="h-4 w-4 text-[#9A6E1B]"
+                        aria-hidden="true"
+                      />
+                      <span>Typical School Day</span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#2B384A]">
+                      {stage.rhythm.day}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#102B52]">
+                      <ClipboardCheck
+                        className="h-4 w-4 text-[#9A6E1B]"
+                        aria-hidden="true"
+                      />
+                      <span>Assessment Rhythm</span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#2B384A]">
+                      {stage.rhythm.assessment}
+                    </p>
+                  </div>
+                </div>
               </div>
             </Card>
           </TabsContent>

@@ -1,4 +1,5 @@
 import type { SchoolSettings } from "@/lib/types";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import {
   formatDisplayAddress,
   isPlaceholderValue,
@@ -7,7 +8,7 @@ import {
 } from "@/lib/utils";
 
 export function JsonLd({ settings }: { settings: SchoolSettings }) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = getCanonicalSiteUrl();
 
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",

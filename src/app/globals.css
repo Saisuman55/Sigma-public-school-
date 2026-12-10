@@ -92,6 +92,11 @@
       transform: none !important;
       transition: opacity 150ms ease;
     }
+
+    .sps-hover-lift:hover,
+    .group:hover .sps-hover-zoom {
+      transform: none !important;
+    }
   }
 }
 

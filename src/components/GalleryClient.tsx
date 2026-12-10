@@ -103,7 +103,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               key={item.id}
               type="button"
               onClick={() => setActiveItem(item)}
-              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91] hover:shadow-md cursor-pointer"
+              className="animate-fade-up group overflow-hidden rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] text-left transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] sps-hover-lift hover:border-[#1D4F91] hover:shadow-md cursor-pointer"
             >
               <div className="aspect-4/3 overflow-hidden bg-[#D4CCB9]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -112,7 +112,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                   alt={item.title}
                   width={640}
                   height={480}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]"
+                  className="h-full w-full object-cover transition-transform duration-200 ease-[var(--ease-out)] sps-hover-zoom"
                 />
               </div>
               <div className="p-4">
@@ -176,9 +176,10 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
             <div className="relative flex max-h-[70dvh] items-center justify-center overflow-hidden bg-slate-950">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
+                key={activeItem.id}
                 src={activeItem.image_url}
                 alt={activeItem.title}
-                className="max-h-[70dvh] w-auto object-contain"
+                className="animate-tab-enter max-h-[70dvh] w-auto object-contain"
               />
               {filtered.length > 1 && (
                 <>
