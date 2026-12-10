@@ -67,8 +67,13 @@ export function AdmissionEnquiryForm() {
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [buttonErrorShake, setButtonErrorShake] = useState(false);
+  const [isLaunchingPlane, setIsLaunchingPlane] = useState(false);
   const [isClickAnimating, setIsClickAnimating] = useState(false);
   const clickAnimTimerRef = useRef<number | null>(null);
+  const shakeTimerRef = useRef<number | null>(null);
+  const planeTimerRef = useRef<number | null>(null);
+  const confirmationRef = useRef<HTMLDivElement>(null);
   const [serverError, setServerError] = useState("");
   const [referenceNumber, setReferenceNumber] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -254,8 +259,35 @@ export function AdmissionEnquiryForm() {
       if (clickAnimTimerRef.current) {
         window.clearTimeout(clickAnimTimerRef.current);
       }
+      if (shakeTimerRef.current) {
+        window.clearTimeout(shakeTimerRef.current);
+      }
+      if (planeTimerRef.current) {
+        window.clearTimeout(planeTimerRef.current);
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!referenceNumber || !confirmationRef.current) return;
+    confirmationRef.current.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [referenceNumber]);
+
+  const triggerButtonShake = () => {
+    setButtonErrorShake(false);
+    window.requestAnimationFrame(() => {
+      setButtonErrorShake(true);
+      if (shakeTimerRef.current) {
+        window.clearTimeout(shakeTimerRef.current);
+      }
+      shakeTimerRef.current = window.setTimeout(() => {
+        setButtonErrorShake(false);
+      }, 380);
+    });
+  };
 
   const validateField = (
     field: keyof FormErrors,
@@ -330,31 +362,38 @@ export function AdmissionEnquiryForm() {
     setErrors(nextErrors);
 
     if (nextErrors.parentName) {
+      triggerButtonShake();
       parentRef.current?.focus();
       return;
     }
     if (nextErrors.mobile) {
+      triggerButtonShake();
       mobileRef.current?.focus();
       return;
     }
     if (nextErrors.email) {
+      triggerButtonShake();
       emailRef.current?.focus();
       return;
     }
     if (nextErrors.studentName) {
+      triggerButtonShake();
       studentRef.current?.focus();
       return;
     }
     if (nextErrors.interestedClass) {
+      triggerButtonShake();
       classRef.current?.focus();
       return;
     }
     if (nextErrors.dpdpConsent) {
+      triggerButtonShake();
       consentRef.current?.focus();
       return;
     }
 
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      triggerButtonShake();
       setServerError(
         "Please complete the human verification check before submitting."
       );
@@ -368,6 +407,13 @@ export function AdmissionEnquiryForm() {
           : `enq-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
     }
 
+    setIsLaunchingPlane(true);
+    if (planeTimerRef.current) {
+      window.clearTimeout(planeTimerRef.current);
+    }
+    planeTimerRef.current = window.setTimeout(() => {
+      setIsLaunchingPlane(false);
+    }, 450);
     setIsSubmitting(true);
 
     try {
@@ -399,6 +445,7 @@ export function AdmissionEnquiryForm() {
       }
 
       if (!res.ok) {
+        triggerButtonShake();
         setServerError(
           data?.error || "Unable to submit enquiry right now. Please try again."
         );
@@ -410,6 +457,7 @@ export function AdmissionEnquiryForm() {
       }
 
       if (!data?.reference_number) {
+        triggerButtonShake();
         setServerError("Unexpected server response. Please try again.");
         return;
       }
@@ -422,24 +470,27 @@ export function AdmissionEnquiryForm() {
         // Ignore sessionStorage errors
       }
     } catch {
+      triggerButtonShake();
       setServerError(
         "Network error while submitting your enquiry. Please try again."
       );
     } finally {
       setIsSubmitting(false);
+      setIsLaunchingPlane(false);
     }
   };
 
   if (referenceNumber) {
     return (
       <div
+        ref={confirmationRef}
         role="status"
         aria-live="polite"
-        className="animate-fade-up rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
+        className="animate-fade-up scroll-mt-28 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2
-            className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700"
+            className="animate-success-pop mt-0.5 h-6 w-6 shrink-0 text-emerald-700"
             aria-hidden="true"
           />
           <div>
@@ -857,8 +908,12 @@ export function AdmissionEnquiryForm() {
           }}
           className={`group relative w-full overflow-hidden sm:w-auto active:scale-[0.96] transition-transform duration-200 ${
             isClickAnimating ? "scale-[0.98]" : ""
-          }`}
+          } ${buttonErrorShake ? "animate-button-shake" : ""}`}
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-[#D9A441]/30 to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-sheen-sweep"
+          />
           {isClickAnimating && (
             <span
               aria-hidden="true"
@@ -873,14 +928,21 @@ export function AdmissionEnquiryForm() {
           )}
           {isSubmitting ? (
             <span className="relative z-10 inline-flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" aria-hidden="true" />
+              {isLaunchingPlane ? (
+                <Send
+                  className="h-4 w-4 text-[#D9A441] animate-plane-launch"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" aria-hidden="true" />
+              )}
               <span>Submitting Enquiry…</span>
             </span>
           ) : (
             <span className="relative z-10 inline-flex items-center gap-2">
               <Send
                 className={`h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                  isClickAnimating ? "animate-send-launch" : ""
+                  isClickAnimating ? "animate-plane-launch" : ""
                 }`}
                 aria-hidden="true"
               />
