@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Save, Upload } from "lucide-react";
+import { CheckCircle2, Loader2, Save, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type { SchoolSettings } from "@/lib/types";
@@ -14,6 +14,8 @@ export function AdminSettingsClient({
 }) {
   const [form, setForm] = useState<SchoolSettings>(initialSettings);
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveShake, setSaveShake] = useState(false);
   const [uploadingField, setUploadingField] = useState<
     "logo_url" | "principal_photo_url" | "academic_calendar_pdf_url" | null
   >(null);
@@ -118,6 +120,7 @@ export function AdminSettingsClient({
     if (!supabase) {
       setIsError(true);
       setStatusMsg("Supabase is not configured.");
+      setSaveShake(true);
       return;
     }
 
@@ -137,6 +140,7 @@ export function AdminSettingsClient({
     if (error) {
       setIsError(true);
       setStatusMsg(`Save failed: ${error.message}`);
+      setSaveShake(true);
       return;
     }
 
@@ -149,6 +153,8 @@ export function AdminSettingsClient({
     setIsDirty(false);
     setIsError(false);
     setStatusMsg("School settings saved successfully.");
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 1800);
   };
 
   const textFields: { key: keyof SchoolSettings; label: string; hint?: string }[] = [
@@ -192,14 +198,20 @@ export function AdminSettingsClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
+          aria-busy={saving}
+          onAnimationEnd={() => setSaveShake(false)}
+          className={`sps-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer ${
+            saveShake ? "animate-button-shake" : ""
+          }`}
         >
           {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : saveSuccess ? (
+            <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
           ) : (
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>Save Settings</span>
+          <span>{saving ? "Saving…" : saveSuccess ? "Saved" : "Save Settings"}</span>
         </button>
       </div>
 
@@ -247,7 +259,10 @@ export function AdminSettingsClient({
                     className="min-w-0 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                   />
                   {imageKey && (
-                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                    <label
+                      aria-busy={uploadingField === imageKey}
+                      className="sps-btn inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]"
+                    >
                       {uploadingField === imageKey ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -270,7 +285,10 @@ export function AdminSettingsClient({
                     </label>
                   )}
                   {isPdfUploadable && (
-                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                    <label
+                      aria-busy={uploadingField === "academic_calendar_pdf_url"}
+                      className="sps-btn inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]"
+                    >
                       {uploadingField === "academic_calendar_pdf_url" ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (

@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
         </div>
         <Link
           href="/admin/team"
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4F91]"
+          className="sps-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4F91]"
         >
           <Shield className="h-4 w-4 text-[#D9A441]" />
           <span>Team, Outbox &amp; Audit</span>
@@ -199,7 +199,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={card.href}
               href={card.href}
-              className="group rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4 transition hover:border-[#102B52] hover:bg-[#FAF8F4]"
+              className="sps-btn group rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-4 hover:border-[#102B52] hover:bg-[#FAF8F4]"
             >
               <div className="flex items-center justify-between">
                 <Icon className="h-5 w-5 text-[#102B52]" />

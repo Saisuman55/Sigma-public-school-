@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  CheckCircle2,
   Loader2,
   MailCheck,
   RefreshCw,
@@ -76,8 +77,16 @@ export function AdminTeamClient({
   const [role, setRole] = useState<AdminRole>("SCHOOL_ADMIN");
   const [password, setPassword] = useState("");
   const [creating, setCreating] = useState(false);
+  const [createSuccess, setCreateSuccess] = useState(false);
+  const [createShake, setCreateShake] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [processingOutbox, setProcessingOutbox] = useState(false);
+  const [outboxAction, setOutboxAction] = useState<
+    "PROCESS_NOW" | "RETRY_FAILED_AND_DEAD_LETTER" | null
+  >(null);
+  const [outboxSuccess, setOutboxSuccess] = useState<
+    "PROCESS_NOW" | "RETRY_FAILED_AND_DEAD_LETTER" | null
+  >(null);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,6 +111,7 @@ export function AdminTeamClient({
     if (!res.ok || !data.user) {
       setFeedbackError(true);
       setFeedback(data.error ?? "Failed to create admin user.");
+      setCreateShake(true);
       return;
     }
 
@@ -119,6 +129,8 @@ export function AdminTeamClient({
     setPassword("");
     setFeedbackError(false);
     setFeedback(`Admin account "${data.user.email}" saved as ${data.user.role}.`);
+    setCreateSuccess(true);
+    setTimeout(() => setCreateSuccess(false), 1600);
   };
 
   const handlePatchUser = async (
@@ -155,6 +167,7 @@ export function AdminTeamClient({
     action: "PROCESS_NOW" | "RETRY_FAILED_AND_DEAD_LETTER"
   ) => {
     setProcessingOutbox(true);
+    setOutboxAction(action);
     setFeedback("");
     setFeedbackError(false);
 
@@ -173,6 +186,7 @@ export function AdminTeamClient({
       error?: string;
     };
     setProcessingOutbox(false);
+    setOutboxAction(null);
 
     if (!res.ok) {
       setFeedbackError(true);
@@ -181,6 +195,8 @@ export function AdminTeamClient({
     }
 
     setFeedbackError(false);
+    setOutboxSuccess(action);
+    setTimeout(() => setOutboxSuccess(null), 1600);
     setFeedback(
       `Outbox processed: requeued ${data.requeuedCount ?? 0}, claimed ${
         data.claimed ?? 0
@@ -304,14 +320,26 @@ export function AdminTeamClient({
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer"
+              aria-busy={creating}
+              onAnimationEnd={() => setCreateShake(false)}
+              className={`sps-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer ${
+                createShake ? "animate-button-shake" : ""
+              }`}
             >
               {creating ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : createSuccess ? (
+                <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
               ) : (
-                <Shield className="h-4 w-4 text-[#D9A441]" />
+                <Shield className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
               )}
-              <span>Save Admin Account</span>
+              <span>
+                {creating
+                  ? "Saving…"
+                  : createSuccess
+                  ? "Saved"
+                  : "Save Admin Account"}
+              </span>
             </button>
           </form>
         )}
@@ -368,16 +396,20 @@ export function AdminTeamClient({
                     <button
                       type="button"
                       disabled={!isSuperAdmin || isSelf || updatingId === u.id}
+                      aria-busy={updatingId === u.id}
                       onClick={() =>
                         handlePatchUser(u, { isActive: !u.is_active })
                       }
-                      className={`min-h-11 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer ${
+                      className={`sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer ${
                         u.is_active
                           ? "bg-emerald-800 text-white hover:bg-emerald-900"
                           : "bg-slate-600 text-white hover:bg-slate-700"
                       }`}
                     >
-                      {u.is_active ? "Active" : "Inactive"}
+                      {updatingId === u.id && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      )}
+                      <span>{u.is_active ? "Active" : "Inactive"}</span>
                     </button>
                   </div>
                 </div>
@@ -403,21 +435,33 @@ export function AdminTeamClient({
             <button
               type="button"
               disabled={processingOutbox}
+              aria-busy={processingOutbox && outboxAction === "PROCESS_NOW"}
               onClick={() => handleOutboxAction("PROCESS_NOW")}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer"
+              className="sps-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer"
             >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${processingOutbox ? "animate-spin" : ""}`}
-              />
+              {processingOutbox && outboxAction === "PROCESS_NOW" ? (
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : outboxSuccess === "PROCESS_NOW" ? (
+                <CheckCircle2 className="h-3.5 w-3.5 animate-success-pop text-emerald-300" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               <span>Process Pending Now</span>
             </button>
             <button
               type="button"
               disabled={processingOutbox}
+              aria-busy={processingOutbox && outboxAction === "RETRY_FAILED_AND_DEAD_LETTER"}
               onClick={() => handleOutboxAction("RETRY_FAILED_AND_DEAD_LETTER")}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8862D] bg-[#D9A441] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#e5b354] disabled:opacity-60 sm:w-auto cursor-pointer"
+              className="sps-btn inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8862D] bg-[#D9A441] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#e5b354] disabled:opacity-60 sm:w-auto cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              {processingOutbox && outboxAction === "RETRY_FAILED_AND_DEAD_LETTER" ? (
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : outboxSuccess === "RETRY_FAILED_AND_DEAD_LETTER" ? (
+                <CheckCircle2 className="h-3.5 w-3.5 animate-success-pop text-emerald-800" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               <span>Retry Failed &amp; Dead-Letter</span>
             </button>
           </div>
