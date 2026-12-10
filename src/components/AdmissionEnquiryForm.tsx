@@ -897,6 +897,7 @@ export function AdmissionEnquiryForm() {
           type="submit"
           size="lg"
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
           onClick={() => {
             setIsClickAnimating(true);
             if (clickAnimTimerRef.current) {
@@ -946,7 +947,7 @@ export function AdmissionEnquiryForm() {
                 }`}
                 aria-hidden="true"
               />
-              <span>Submit Admission Enquiry</span>
+              <span>{serverError ? "Try Again" : "Submit Admission Enquiry"}</span>
             </span>
           )}
         </Button>
