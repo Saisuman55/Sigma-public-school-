@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
 
   const otp = generateNumericOtp();
   const otpHash = hashEmailOtp(emailNorm, otp);
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + 2 * 60 * 1000).toISOString();
 
   const dbPurpose =
     parsed.data.purpose === "START_APPLICATION"
@@ -133,8 +133,8 @@ export async function POST(request: NextRequest) {
   await deliverEmail({
     to: parsed.data.email,
     subject: "Sigma Public School – Admission Form Verification Code",
-    text: `Your 6-digit verification code to access your Sigma Public School Online Admission Form (${session}) is: ${otp}\n\nThis code expires in 10 minutes. Do not share it with anyone.`,
-    html: `<p>Your 6-digit verification code to access your Sigma Public School Online Admission Form (${escapeHtml(session)}) is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#102B52;">${otp}</p><p>This code expires in 10 minutes. Do not share it with anyone.</p>`,
+    text: `Your 6-digit verification code to access your Sigma Public School Online Admission Form (${session}) is: ${otp}\n\nThis code expires in 2 minutes. Do not share it with anyone.`,
+    html: `<p>Your 6-digit verification code to access your Sigma Public School Online Admission Form (${escapeHtml(session)}) is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:4px;color:#102B52;">${otp}</p><p>This code expires in 2 minutes. Do not share it with anyone.</p>`,
     messageId: `<otp-${Date.now()}@sigmapublicschool.local>`,
   });
 
