@@ -5,10 +5,11 @@ import {
   CalendarCheck,
   Clock,
   FileCheck2,
+  FileText,
   HelpCircle,
   School,
 } from "lucide-react";
-import { AdmissionsTabsClient } from "@/components/AdmissionsTabsClient";
+import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { AgeEligibilityChecker } from "@/components/AgeEligibilityChecker";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
@@ -17,7 +18,7 @@ import { ParentFaqAccordion } from "@/components/ParentFaqAccordion";
 import { Reveal } from "@/components/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
+import { getSchoolSettings } from "@/lib/data";
 import { isPlaceholderValue, normalizeTelHref } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -29,18 +30,18 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     step: "Step 01",
-    title: "Fill Online Admission Form",
-    desc: "Complete the Sigma Public School Admission Application Form below (CBSE & Odisha aligned).",
+    title: "Online Enquiry",
+    desc: "Submit the form below to receive a unique reference number from our School Office.",
   },
   {
     step: "Step 02",
-    title: "Save / Print Reference",
-    desc: "Receive your official Application Reference (SPS-ADM-YYYY-XXXXXX) and print the A4 form.",
+    title: "Campus Visit",
+    desc: "Visit the Khordha campus with your child during office hours for interaction.",
   },
   {
     step: "Step 03",
-    title: "Campus Visit & Docs",
-    desc: "Visit the Khordha School Office with original Birth Certificate / TC for verification.",
+    title: "Document Verification",
+    desc: "Submit required age proof, transfer certificate (where applicable), and photos.",
   },
   {
     step: "Step 04",
@@ -51,10 +52,11 @@ const STEPS = [
 
 const DOCUMENTS = [
   "Birth Certificate (issued by Municipal Corporation / Competent Authority)",
-  "Original Transfer Certificate (TC) & Progress Report Card (mandatory for Classes II–X)",
-  "Passport-size photographs of the student (3) and parent/guardian (1 each)",
-  "Proof of Residence (Utility Bill, Voter ID, or optional Aadhaar — shown in person only)",
-  "Category / EWS / Accessibility Support Certificate (only if applicable)",
+  "Aadhaar Card (ward, father, and mother / guardian for verification)",
+  "Transfer Certificate (TC) from previous school (where applicable)",
+  "Previous Class Progress Report / Mark Sheet (where applicable)",
+  "Passport-size photographs of the student, parents/guardians, and a Family Photo",
+  "Completed Admission Application Form (available at School Office)",
 ];
 
 const FAQS = [
@@ -87,10 +89,7 @@ const FAQS = [
 export const dynamic = "force-dynamic";
 
 export default async function AdmissionsPage() {
-  const [settings, disclosure] = await Promise.all([
-    getSchoolSettings(),
-    getDisclosureInfo(),
-  ]);
+  const settings = await getSchoolSettings();
   const hasPhone =
     !isPlaceholderValue(settings.phone) && normalizeTelHref(settings.phone) !== "";
   const telHref = hasPhone ? normalizeTelHref(settings.phone) : "";
@@ -109,10 +108,10 @@ export default async function AdmissionsPage() {
         subtitle="Enquire for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X) admissions in Khordha."
       >
         <a
-          href="#admission-form"
+          href="#enquiry-form"
           className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
         >
-          <span>Fill Admission Application Form</span>
+          <span>Open Online Enquiry Form</span>
           <ArrowRight
             className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
             aria-hidden="true"
@@ -143,10 +142,10 @@ export default async function AdmissionsPage() {
                   </div>
                   {item.step === "Step 01" && (
                     <a
-                      href="#admission-form"
+                      href="#enquiry-form"
                       className="sps-btn group mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
                     >
-                      <span>Start Application (Step 1)</span>
+                      <span>Online Enquiry</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -261,19 +260,36 @@ export default async function AdmissionsPage() {
             </div>
           </div>
 
-          <AdmissionsTabsClient
-            settings={settings}
-            disclosure={disclosure}
-            telHref={telHref}
-            whatsappUrl={whatsappUrl}
-          />
+          <Card id="enquiry-form" className="scroll-mt-36 p-5 sm:p-8">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>Online Enquiry Form</span>
+            </div>
+            <h2
+              id="enquiry-form-heading"
+              className="mt-1 font-heading text-2xl font-bold text-[#102B52]"
+            >
+              Submit Admission Enquiry
+            </h2>
+            <p className="mt-2 text-sm text-[#2B384A]">
+              Fields marked with <span className="text-red-600">*</span> are
+              required.
+            </p>
+
+            <div className="mt-6">
+              <AdmissionEnquiryForm
+                telHref={telHref}
+                whatsappUrl={whatsappUrl}
+              />
+            </div>
+          </Card>
         </div>
       </section>
 
       <MobileQuickActionBar
         telHref={telHref}
         whatsappUrl={whatsappUrl}
-        enquireHref="#admission-form"
+        enquireHref="#enquiry-form"
       />
     </div>
   );

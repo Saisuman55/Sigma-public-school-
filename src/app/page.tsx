@@ -199,10 +199,10 @@ export default async function HomePage() {
 
               <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                 <Link
-                  href="/admissions#admission-form"
+                  href="/admissions"
                   className="sps-btn sps-btn-primary group inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] sm:w-auto"
                 >
-                  <span>Apply for Admission</span>
+                  <span>Admission Enquiry</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
 

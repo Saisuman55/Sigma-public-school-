@@ -123,11 +123,11 @@ export function AdmissionPopup({
         {/* Focused Actions */}
         <div className="flex flex-col gap-2 pt-0.5">
           <Link
-            href="/admissions#admission-form"
+            href="/admissions#enquiry-form"
             onClick={() => handleOpenChange(false)}
             className="group sps-btn sps-btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354]"
           >
-            <span>Apply for Admission</span>
+            <span>Enquire Now</span>
             <ArrowRight
               className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
               aria-hidden="true"
