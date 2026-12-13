@@ -85,6 +85,8 @@ interface CbseFormProps {
   disclosure: DisclosureInfo;
   telHref?: string;
   whatsappUrl?: string;
+  paymentAccessToken?: string;
+  lockedClass?: AllowedClass;
 }
 
 type FieldErrors = Partial<Record<string, string>>;
@@ -102,6 +104,8 @@ export function CbseAdmissionForm({
   disclosure,
   telHref = "",
   whatsappUrl = "",
+  paymentAccessToken = "",
+  lockedClass,
 }: CbseFormProps) {
   const activeSession = settings.active_academic_session?.trim() || "2027-28";
   const admissionsOpen = settings.admissions_open !== false;
@@ -111,7 +115,9 @@ export function CbseAdmissionForm({
   const cutoffLabel = `${cutoffDay} ${MONTH_NAMES[Math.max(0, Math.min(11, cutoffMonth - 1))]} ${sessionStartYear}`;
 
   // Section A
-  const [applyingClass, setApplyingClass] = useState<AllowedClass | "">("");
+  const [applyingClass, setApplyingClass] = useState<AllowedClass | "">(
+    lockedClass || ""
+  );
   const [studentName, setStudentName] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState<"Male" | "Female" | "Other" | "">("");
@@ -447,6 +453,7 @@ export function CbseAdmissionForm({
           cbse_declaration: cbseDeclaration,
           dpdp_consent: dpdpConsent,
           parent_adult_confirmed: parentAdultConfirmed,
+          payment_access_token: paymentAccessToken,
           website_url: honeypot,
           turnstile_token: turnstileToken,
           idempotency_key: idempotencyKeyRef.current,
@@ -922,6 +929,7 @@ export function CbseAdmissionForm({
                 ref={classRef}
                 id="adm_class"
                 value={applyingClass}
+                disabled={Boolean(lockedClass)}
                 onChange={(e) => {
                   setApplyingClass(e.target.value as AllowedClass | "");
                   clearErr("applyingClass");

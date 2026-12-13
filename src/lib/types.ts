@@ -65,6 +65,7 @@ export interface SchoolSettings {
   admission_age_cutoff_month?: number;
   admission_age_cutoff_day?: number;
   admission_age_advisory_only?: boolean;
+  admission_fee_paise?: number;
   updated_at?: string;
 }
 
@@ -284,4 +285,118 @@ export interface AdmissionApplication {
   utm_campaign: string;
   created_at: string;
   updated_at?: string;
+}
+
+export type PaymentEnvironment = "sandbox" | "live";
+
+export type PaymentStatus =
+  | "created"
+  | "pending"
+  | "under_review"
+  | "paid"
+  | "expired"
+  | "failed"
+  | "manual_verification_required";
+
+export type PaymentVerificationType =
+  | "PENDING"
+  | "AUTOMATIC_PG"
+  | "MANUAL_BANK_VERIFIED"
+  | "REJECTED";
+
+export interface AdmissionPaymentOrder {
+  id: string;
+  payment_reference: string;
+  admission_application_id: string | null;
+  academic_session: string;
+  applying_class: AllowedClass;
+  amount_paise: number;
+  currency: "INR";
+  gateway_provider: string;
+  gateway_order_id: string | null;
+  gateway_client_order_id: string;
+  payment_environment: PaymentEnvironment;
+  payment_method: string;
+  payment_status: PaymentStatus;
+  payment_url: string;
+  utr_reference: string | null;
+  verification_type: PaymentVerificationType;
+  last_event_sequence: number;
+  last_gateway_status: string;
+  last_gateway_sync_at: string | null;
+  last_webhook_at: string | null;
+  expires_at: string | null;
+  paid_at: string | null;
+  verified_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdmissionPaymentEvent {
+  id: string;
+  event_id: string;
+  event_sequence: number;
+  payment_order_id: string | null;
+  gateway_order_id: string;
+  event_type: string;
+  payment_environment: PaymentEnvironment;
+  payload_hash: string;
+  verification_result:
+    | "VALID"
+    | "INVALID_SIGNATURE"
+    | "EXPIRED_TIMESTAMP"
+    | "MALFORMED";
+  processing_status:
+    | "RECEIVED"
+    | "PROCESSED"
+    | "DUPLICATE"
+    | "FAILED"
+    | "QUARANTINED";
+  error_category: string;
+  retry_count: number;
+  safe_summary: Record<string, unknown>;
+  received_at: string;
+  processed_at: string | null;
+}
+
+export interface PaymentAuditLog {
+  id: string;
+  payment_order_id: string | null;
+  payment_reference: string;
+  actor_user_id: string | null;
+  actor_role: string;
+  action: string;
+  old_status: string;
+  new_status: string;
+  reason: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface PaymentAlert {
+  id: string;
+  alert_key: string;
+  severity: "INFO" | "WARNING" | "CRITICAL";
+  title: string;
+  description: string;
+  payment_order_id: string | null;
+  payment_reference: string;
+  status: "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+  acknowledged_by: string | null;
+  acknowledged_at: string | null;
+  created_at: string;
+}
+
+export interface PaymentGatewayHealthLog {
+  id: string;
+  environment: PaymentEnvironment;
+  health_status:
+    | "OPERATIONAL"
+    | "DEGRADED"
+    | "UNAVAILABLE"
+    | "CONFIG_MISSING"
+    | "SANDBOX_ONLY";
+  latency_ms: number | null;
+  error_summary: string;
+  checked_at: string;
 }

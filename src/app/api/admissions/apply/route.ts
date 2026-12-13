@@ -2,6 +2,10 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { buildAdmissionOutboxJobPayloads } from "@/lib/admission-email";
 import { getSchoolSettings } from "@/lib/data";
 import { processEmailOutboxBatch } from "@/lib/email-outbox";
+import {
+  consumeApplicationAccessToken,
+  verifyApplicationAccessToken,
+} from "@/lib/payments/access-token";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -100,6 +104,31 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const feePaise = settings.admission_fee_paise ?? 10000;
+  let verifiedToken: {
+    tokenId: string;
+    paymentOrderId: string;
+  } | null = null;
+
+  if (feePaise > 0) {
+    const tokenCheck = await verifyApplicationAccessToken(supabaseAdmin, {
+      rawToken: data.payment_access_token,
+      academicSession:
+        data.academic_session || settings.active_academic_session || "2027-28",
+      applyingClass: data.applying_class,
+    });
+    if (!tokenCheck.ok) {
+      return NextResponse.json(
+        { error: tokenCheck.error },
+        { status: 402 }
+      );
+    }
+    verifiedToken = {
+      tokenId: tokenCheck.tokenId,
+      paymentOrderId: tokenCheck.paymentOrderId,
+    };
+  }
+
   const outboxJobs = await buildAdmissionOutboxJobPayloads(data);
 
   const { data: rpcRows, error } = await supabaseAdmin.rpc(
@@ -164,13 +193,22 @@ export async function POST(request: NextRequest) {
   }
 
   const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+  const applicationId = (row as { application_id?: string } | null)?.application_id;
   const referenceNo = (row as { reference_no?: string } | null)?.reference_no;
 
-  if (!referenceNo) {
+  if (!referenceNo || !applicationId) {
     return NextResponse.json(
       { error: "Unexpected response saving admission application." },
       { status: 500 }
     );
+  }
+
+  if (verifiedToken) {
+    await consumeApplicationAccessToken(supabaseAdmin, {
+      tokenId: verifiedToken.tokenId,
+      paymentOrderId: verifiedToken.paymentOrderId,
+      applicationId,
+    });
   }
 
   if (outboxJobs.length > 0) {

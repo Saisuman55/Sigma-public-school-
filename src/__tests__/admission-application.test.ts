@@ -8,6 +8,8 @@ const mockCheckRateLimit = vi.fn();
 const mockVerifyTurnstile = vi.fn();
 const mockBuildOutbox = vi.fn();
 const mockProcessOutbox = vi.fn();
+const mockVerifyAccessToken = vi.fn();
+const mockConsumeAccessToken = vi.fn();
 
 vi.mock("next/server", async () => {
   const actual = await vi.importActual<typeof import("next/server")>("next/server");
@@ -46,6 +48,13 @@ vi.mock("@/lib/email-outbox", () => ({
   processEmailOutboxBatch: () => mockProcessOutbox(),
 }));
 
+vi.mock("@/lib/payments/access-token", () => ({
+  verifyApplicationAccessToken: (...args: unknown[]) =>
+    mockVerifyAccessToken(...args),
+  consumeApplicationAccessToken: (...args: unknown[]) =>
+    mockConsumeAccessToken(...args),
+}));
+
 const VALID_PRE_NURSERY = {
   academic_session: "2027-28",
   applying_class: "Pre-Nursery",
@@ -71,12 +80,18 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
     mockGetSchoolSettings.mockResolvedValue({
       admissions_open: true,
       active_academic_session: "2027-28",
+      admission_fee_paise: 0,
     });
+    mockVerifyAccessToken.mockResolvedValue({
+      ok: false,
+      error: "Missing or invalid payment access token.",
+    });
+    mockConsumeAccessToken.mockResolvedValue(true);
     mockCheckRateLimit.mockResolvedValue({ allowed: true, unavailable: false });
     mockVerifyTurnstile.mockResolvedValue({ ok: true });
     mockBuildOutbox.mockResolvedValue([]);
     mockRpc.mockResolvedValue({
-      data: [{ reference_no: "SPS-ADM-2027-AB12CD" }],
+      data: [{ application_id: "app-1", reference_no: "SPS-ADM-2027-AB12CD" }],
       error: null,
     });
   });
@@ -205,5 +220,62 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
       "create_admission_application_with_outbox",
       expect.any(Object)
     );
+  });
+
+  it("returns 402 when admission_fee_paise > 0 and payment_access_token is missing", async () => {
+    mockGetSchoolSettings.mockResolvedValue({
+      admissions_open: true,
+      active_academic_session: "2027-28",
+      admission_fee_paise: 10000,
+    });
+    const { POST } = await import("@/app/api/admissions/apply/route");
+    const req = new NextRequest("http://localhost:3000/api/admissions/apply", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      },
+      body: JSON.stringify(VALID_PRE_NURSERY),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(402);
+    expect(mockRpc).not.toHaveBeenCalled();
+  });
+
+  it("accepts and consumes valid payment_access_token when fee is 10000 paise", async () => {
+    mockGetSchoolSettings.mockResolvedValue({
+      admissions_open: true,
+      active_academic_session: "2027-28",
+      admission_fee_paise: 10000,
+    });
+    mockVerifyAccessToken.mockResolvedValue({
+      ok: true,
+      tokenId: "tok-1",
+      paymentOrderId: "ord-1",
+      academicSession: "2027-28",
+      applyingClass: "Pre-Nursery",
+    });
+    mockRpc.mockResolvedValue({
+      data: [{ application_id: "app-1", reference_no: "SPS-ADM-2027-AB12CD" }],
+      error: null,
+    });
+
+    const { POST } = await import("@/app/api/admissions/apply/route");
+    const req = new NextRequest("http://localhost:3000/api/admissions/apply", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      },
+      body: JSON.stringify({
+        ...VALID_PRE_NURSERY,
+        payment_access_token: "valid-token-value-with-length-over-32-chars",
+      }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(201);
+    expect(mockConsumeAccessToken).toHaveBeenCalled();
   });
 });

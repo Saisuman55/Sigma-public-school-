@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ClipboardList } from "lucide-react";
-import { CbseAdmissionForm } from "@/components/CbseAdmissionForm";
+import { AdmissionFeeGate } from "@/components/AdmissionFeeGate";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
@@ -56,7 +56,7 @@ export default async function AdmissionsApplyPage() {
             <span>Step 1 — Online Admission Application</span>
           </div>
 
-          <CbseAdmissionForm
+          <AdmissionFeeGate
             settings={settings}
             disclosure={disclosure}
             telHref={telHref}
