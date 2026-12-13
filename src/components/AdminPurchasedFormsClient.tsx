@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail, Receipt, RefreshCw } from "lucide-react";
+import { Download, KeyRound, Mail, Receipt, RefreshCw, Search } from "lucide-react";
+import { buildSafeCsv } from "@/lib/csv";
 
 export interface AdminFormPurchaseRow {
   id: string;
@@ -22,6 +23,8 @@ export interface AdminFormPurchaseRow {
   draftStatus: string;
 }
 
+type PurchaseFilterTab = "all" | "incomplete" | "submitted" | "pending";
+
 export function AdminPurchasedFormsClient({
   rows,
   canTriggerEmail,
@@ -30,11 +33,98 @@ export function AdminPurchasedFormsClient({
   canTriggerEmail: boolean;
 }) {
   const router = useRouter();
+  const [tab, setTab] = useState<PurchaseFilterTab>("incomplete");
+  const [search, setSearch] = useState("");
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      all: rows.length,
+      incomplete: rows.filter(
+        (r) => r.payment_status === "paid" && !r.admission_application_id
+      ).length,
+      submitted: rows.filter(
+        (r) => r.payment_status === "paid" && Boolean(r.admission_application_id)
+      ).length,
+      pending: rows.filter(
+        (r) =>
+          r.payment_status === "created" ||
+          r.payment_status === "pending" ||
+          r.payment_status === "under_review" ||
+          r.payment_status === "manual_verification_required"
+      ).length,
+    }),
+    [rows]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (tab === "incomplete" && (r.payment_status !== "paid" || r.admission_application_id)) {
+        return false;
+      }
+      if (tab === "submitted" && (r.payment_status !== "paid" || !r.admission_application_id)) {
+        return false;
+      }
+      if (
+        tab === "pending" &&
+        r.payment_status !== "created" &&
+        r.payment_status !== "pending" &&
+        r.payment_status !== "under_review" &&
+        r.payment_status !== "manual_verification_required"
+      ) {
+        return false;
+      }
+      if (q) {
+        const hay = `${r.parent_email} ${r.payment_reference} ${r.applying_class} ${r.academic_session}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [rows, tab, search]);
+
+  const exportFollowUpCsv = () => {
+    const headers = [
+      "Parent Email",
+      "Payment Reference",
+      "Academic Session",
+      "Class",
+      "Amount (INR)",
+      "Environment",
+      "Payment Status",
+      "Email Status",
+      "Draft Status",
+      "Submitted",
+      "Purchased At",
+    ];
+    const csv = buildSafeCsv(
+      headers,
+      filtered.map((r) => [
+        r.parent_email,
+        r.payment_reference,
+        r.academic_session,
+        r.applying_class,
+        String(Math.round(r.amount_paise / 100)),
+        r.payment_environment,
+        r.payment_status,
+        r.emailStatus,
+        r.draftStatus,
+        r.admission_application_id ? "Yes" : "No",
+        r.created_at,
+      ])
+    );
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sigma-form-purchases-${tab}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const triggerEmailAction = async (
     paymentOrderId: string,
@@ -70,14 +160,63 @@ export function AdminPurchasedFormsClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-[#102B52]">
-          <Receipt className="h-6 w-6 text-[#D9A441]" />
-          Admission Form Purchases
-        </h1>
-        <p className="mt-1 text-sm text-[#475569]">
-          Persistent ₹100 form-purchase entitlements, confirmation email status, draft progress, and submission tracking.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-[#102B52]">
+            <Receipt className="h-6 w-6 text-[#D9A441]" />
+            Admission Form Purchases
+          </h1>
+          <p className="mt-1 text-sm text-[#475569]">
+            Track parents who paid ₹100 but have not yet completed their admission form, and trigger follow-up recovery emails.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={exportFollowUpCsv}
+          className="sps-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 text-xs font-bold text-white"
+        >
+          <Download className="h-4 w-4 text-[#D9A441]" />
+          Export Follow-Up CSV ({filtered.length})
+        </button>
+      </div>
+
+      {/* Filter Tabs + Search */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["incomplete", `Paid — Incomplete Form (${counts.incomplete})`],
+              ["submitted", `Paid — Submitted (${counts.submitted})`],
+              ["pending", `Pending / Review (${counts.pending})`],
+              ["all", `All Purchases (${counts.all})`],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`sps-btn min-h-11 rounded-xl px-3.5 text-xs font-bold border ${
+                tab === key
+                  ? "bg-[#102B52] text-white border-[#102B52]"
+                  : "bg-[#FAF8F4] text-[#475569] border-[#DBD5C9] hover:text-[#102B52]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full lg:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search email, ref, class..."
+            className="min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] pl-9 pr-3 text-base sm:text-sm text-[#102B52]"
+          />
+        </div>
       </div>
 
       {feedback ? (
@@ -107,14 +246,14 @@ export function AdminPurchasedFormsClient({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#DBD5C9]">
-            {rows.length === 0 ? (
+            {filtered.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-4 py-8 text-center text-[#64748B]">
-                  No admission form purchases recorded yet.
+                  No form purchases match this filter.
                 </td>
               </tr>
             ) : (
-              rows.map((r) => (
+              filtered.map((r) => (
                 <tr key={r.id} className="hover:bg-[#EFECE4]/50">
                   <td className="px-4 py-3 font-medium text-[#102B52]">
                     {r.parent_email || "-"}
