@@ -212,16 +212,29 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             })}
           </nav>
 
-          <Link
-            href="/admissions"
-            className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
-          >
-            <span>Admissions</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/admissions/apply"
+              className="group sps-btn inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-3.5 py-2 text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
+            >
+              <FileCheck2
+                className="h-3.5 w-3.5 text-[#F4D08A] transition-transform duration-150 motion-safe:group-hover:scale-110"
+                aria-hidden="true"
+              />
+              <span>Admission Form</span>
+            </Link>
+
+            <Link
+              href="/admissions"
+              className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
+            >
+              <span>Admissions</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -291,6 +304,16 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 aria-hidden="true"
               />
               <span>Mandatory Public Disclosure</span>
+            </Link>
+            <Link
+              href="/admissions/apply"
+              className="group sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#102B52] bg-[#1D4F91] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#102B52]"
+            >
+              <FileCheck2
+                className="h-4 w-4 text-[#F4D08A]"
+                aria-hidden="true"
+              />
+              <span>Admission Application Form</span>
             </Link>
             <Link
               href="/admissions"
