@@ -110,8 +110,21 @@ describe("Dynamic UPI QR URI & UTR submission safety", () => {
     expect(json.isDirectUpi).toBe(true);
     expect(json.directUpi.vpa).toBe("school-test@upi");
     expect(json.directUpi.upiIntentUrl).toContain("pa=school-test%40upi");
-    expect(json.directUpi.upiIntentUrl).toContain("am=100.00");
-    expect(json.directUpi.upiIntentUrl).toContain("tn=SPS-ADM-PAY-123456ABCDEF");
+    expect(json.directUpi.upiIntentUrl).toContain("cu=INR");
+    // Personal P2P UPI omits am= and tn= to prevent NPCI P2P security declines
+    expect(json.directUpi.upiIntentUrl).not.toContain("am=100.00");
+
+    // When DIRECT_UPI_IS_MERCHANT=true, amount & reference are included
+    process.env.DIRECT_UPI_IS_MERCHANT = "true";
+    const merchantRes = await GET(req, {
+      params: Promise.resolve({ reference: "SPS-ADM-PAY-123456ABCDEF" }),
+    });
+    const merchantJson = (await merchantRes.json()) as {
+      directUpi: { upiIntentUrl: string };
+    };
+    expect(merchantJson.directUpi.upiIntentUrl).toContain("am=100.00");
+    expect(merchantJson.directUpi.upiIntentUrl).toContain("tn=SPS-ADM-PAY-123456ABCDEF");
+    delete process.env.DIRECT_UPI_IS_MERCHANT;
   });
 
   it("marks UTR submission as manual_verification_required (never paid) and blocks duplicate UTRs", async () => {

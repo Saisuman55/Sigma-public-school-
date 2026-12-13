@@ -137,14 +137,19 @@ export async function GET(
   const directVpa = process.env.DIRECT_UPI_VPA?.trim() || "";
   const directPayee =
     process.env.DIRECT_UPI_PAYEE_NAME?.trim() || "Sigma Public School";
+  const isMerchantUpi = process.env.DIRECT_UPI_IS_MERCHANT === "true";
   const amountInrStr = (order.amount_paise / 100).toFixed(2);
   const upiIntentUrl =
     isDirectUpi &&
     directVpa &&
     (order.payment_status === "created" || order.payment_status === "pending")
-      ? `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
-          directPayee
-        )}&am=${amountInrStr}&cu=INR&tn=${encodeURIComponent(order.payment_reference)}`
+      ? isMerchantUpi
+        ? `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
+            directPayee
+          )}&am=${amountInrStr}&cu=INR&tn=${encodeURIComponent(order.payment_reference)}`
+        : `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
+            directPayee
+          )}&cu=INR`
       : null;
 
   const responsePayload = {
