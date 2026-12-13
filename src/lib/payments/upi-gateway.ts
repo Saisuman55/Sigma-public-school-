@@ -95,14 +95,36 @@ export async function createGatewayOrder(params: {
   note?: string;
 }): Promise<{ ok: true; data: GatewayOrderData } | { ok: false; error: string; status: number }> {
   const cfg = getGatewayConfig();
-  const ready = assertGatewayReady(cfg);
-  if (!ready.ok) {
-    return { ok: false, error: ready.error, status: 503 };
-  }
-
   const amountInr = Number((params.amountPaise / 100).toFixed(2));
   if (!Number.isFinite(amountInr) || amountInr < 1) {
     return { ok: false, error: "Invalid payable amount.", status: 400 };
+  }
+
+  // Fallback to Direct UPI / UTR manual bank verification when external Laravel gateway is not connected
+  if (cfg.mode !== "mock" && !cfg.baseUrl) {
+    return {
+      ok: true,
+      data: {
+        order_id: `DIRECT-${params.clientOrderId}`,
+        client_order_id: params.clientOrderId,
+        amount: amountInr,
+        currency: "INR",
+        status: "pending",
+        verified_by: null,
+        environment: cfg.environment,
+        test: cfg.environment === "sandbox",
+        utr: null,
+        submitted_utr: null,
+        payment_url: `/admissions/payment/${encodeURIComponent(params.clientOrderId)}`,
+        paid_at: null,
+        expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      },
+    };
+  }
+
+  const ready = assertGatewayReady(cfg);
+  if (!ready.ok) {
+    return { ok: false, error: ready.error, status: 503 };
   }
 
   if (cfg.mode === "mock") {

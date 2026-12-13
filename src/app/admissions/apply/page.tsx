@@ -6,7 +6,6 @@ import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
 import { DEFAULT_DOCUMENT_REQUIREMENTS } from "@/lib/admissions/document-security";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
-import { assertGatewayReady, getGatewayConfig } from "@/lib/payments/upi-gateway";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { AdmissionDocumentRequirement } from "@/lib/types";
 import { isPlaceholderValue, normalizeTelHref } from "@/lib/utils";
@@ -49,8 +48,6 @@ export default async function AdmissionsApplyPage() {
     ? `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`
     : "";
 
-  const gatewayStatus = assertGatewayReady(getGatewayConfig());
-
   return (
     <div className="bg-[#D5CDBE] pb-20 md:pb-0">
       <PageBanner
@@ -82,7 +79,6 @@ export default async function AdmissionsApplyPage() {
             telHref={telHref}
             whatsappUrl={whatsappUrl}
             documentRequirements={documentRequirements}
-            gatewayReady={gatewayStatus.ok}
           />
         </div>
       </section>

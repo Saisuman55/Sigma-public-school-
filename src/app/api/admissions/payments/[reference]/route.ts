@@ -30,7 +30,7 @@ export async function GET(
   const { data: order, error } = await supabaseAdmin
     .from("admission_payment_orders")
     .select(
-      "id, payment_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, paid_at, verified_at, admission_application_id"
+      "id, payment_reference, gateway_order_id, utr_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, paid_at, verified_at, admission_application_id"
     )
     .eq("payment_reference", reference)
     .maybeSingle();
@@ -56,6 +56,20 @@ export async function GET(
       .maybeSingle(),
   ]);
 
+  const isDirectUpi = Boolean(order.gateway_order_id?.startsWith("DIRECT-"));
+  const directVpa = process.env.DIRECT_UPI_VPA?.trim() || "";
+  const directPayee =
+    process.env.DIRECT_UPI_PAYEE_NAME?.trim() || "Sigma Public School";
+  const amountInrStr = (order.amount_paise / 100).toFixed(2);
+  const upiIntentUrl =
+    isDirectUpi &&
+    directVpa &&
+    (order.payment_status === "created" || order.payment_status === "pending")
+      ? `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
+          directPayee
+        )}&am=${amountInrStr}&cu=INR&tn=${encodeURIComponent(order.payment_reference)}`
+      : null;
+
   const responsePayload = {
     paymentReference: order.payment_reference,
     academicSession: order.academic_session,
@@ -71,6 +85,16 @@ export async function GET(
     applicationSubmitted: Boolean(order.admission_application_id),
     emailDeliveryStatus: outboxRow?.status ?? null,
     draftStatus: draftRow?.form_status ?? "form_purchased",
+    isDirectUpi,
+    utrReference: order.utr_reference || null,
+    directUpi: isDirectUpi
+      ? {
+          configured: Boolean(directVpa),
+          vpa: directVpa || null,
+          payeeName: directPayee,
+          upiIntentUrl,
+        }
+      : null,
     hasActiveSession: false,
   };
 
