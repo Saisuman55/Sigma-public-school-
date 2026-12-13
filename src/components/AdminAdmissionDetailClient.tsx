@@ -12,10 +12,17 @@ import {
   History,
   Loader2,
   Mail,
+  Printer,
   ShieldCheck,
   User,
   Users,
 } from "lucide-react";
+import { SinglePageA4PrintForm } from "@/components/admissions/SinglePageA4PrintForm";
+import { DEFAULT_DOCUMENT_REQUIREMENTS } from "@/lib/admissions/document-security";
+import {
+  FALLBACK_DISCLOSURE_INFO,
+  FALLBACK_SCHOOL_SETTINGS,
+} from "@/lib/fallback-data";
 import type {
   AdmissionApplication,
   AdmissionApplicationDocument,
@@ -37,6 +44,16 @@ type TabKey =
   | "verification"
   | "review"
   | "audit";
+
+function formatStatusLabel(value: string): string {
+  return value
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
 
 export function AdminAdmissionDetailClient({
   application,
@@ -72,6 +89,9 @@ export function AdminAdmissionDetailClient({
     Record<string, OriginalDocVerificationStatus>
   >({});
   const [justVerifiedOrigId, setJustVerifiedOrigId] = useState<string | null>(null);
+  const [origActionMode, setOrigActionMode] = useState<
+    Record<string, Exclude<OriginalDocVerificationStatus, "not_started"> | null>
+  >({});
   const [discrepancyReasons, setDiscrepancyReasons] = useState<
     Record<string, string>
   >({});
@@ -138,6 +158,7 @@ export function AdminAdmissionDetailClient({
       setFeedback({ type: "err", text: "Network error generating signed URL." });
     } finally {
       setBusyId(null);
+      setOrigActionMode((prev) => ({ ...prev, [docId]: null }));
     }
   };
 
@@ -199,6 +220,7 @@ export function AdminAdmissionDetailClient({
     status: Exclude<OriginalDocVerificationStatus, "not_started">
   ) => {
     setBusyId(docId);
+    setOrigActionMode((prev) => ({ ...prev, [docId]: status }));
     setFeedback(null);
     try {
       const res = await fetch(
@@ -232,6 +254,7 @@ export function AdminAdmissionDetailClient({
       }
     } finally {
       setBusyId(null);
+      setOrigActionMode((prev) => ({ ...prev, [docId]: null }));
     }
   };
 
@@ -299,8 +322,15 @@ export function AdminAdmissionDetailClient({
     }
   };
 
+  const applicableDocRequirements = DEFAULT_DOCUMENT_REQUIREMENTS.filter(
+    (req) =>
+      req.is_active &&
+      req.applicable_classes.includes(application.applying_class)
+  );
+
   return (
     <div className="space-y-6">
+      <div className="no-print space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link
@@ -321,16 +351,24 @@ export function AdminAdmissionDetailClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="rounded-full border border-[#DBD5C9] bg-[#FAF8F4] px-3 py-1.5 text-[#102B52]">
-            Form: {formStatus}
+            Form: {formatStatusLabel(formStatus)}
           </span>
           <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-amber-900">
-            Physical Verification: {physicalVerificationStatus}
+            Physical Verification: {formatStatusLabel(physicalVerificationStatus)}
           </span>
           <span className="rounded-full border border-[#102B52] bg-[#102B52] px-3 py-1.5 text-white">
-            Decision: {admissionDecision}
+            Decision: {formatStatusLabel(admissionDecision)}
           </span>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
+          >
+            <Printer className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+            <span>Print Single-Page A4</span>
+          </button>
         </div>
       </div>
 
@@ -356,13 +394,13 @@ export function AdminAdmissionDetailClient({
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`sps-btn inline-flex shrink-0 min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`sps-btn inline-flex shrink-0 whitespace-nowrap min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 active
                   ? "bg-[#102B52] text-white"
                   : "bg-[#FAF8F4] text-[#475569] border border-[#DBD5C9] hover:text-[#102B52]"
               }`}
             >
-              <Icon className="h-3.5 w-3.5" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>{tab.label}</span>
             </button>
           );
@@ -571,6 +609,8 @@ export function AdminAdmissionDetailClient({
                 "pending";
               const isOrigVerified = effOrigStatus === "verified";
               const isOrigDiscrepancy = effOrigStatus === "discrepancy_found";
+              const isOrigBusy = busyId === doc.id;
+              const activeOrigMode = origActionMode[doc.id];
 
               return (
               <div
@@ -620,19 +660,24 @@ export function AdminAdmissionDetailClient({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    disabled={busyId === doc.id}
+                    disabled={isOrigBusy}
                     onClick={() => void handleOriginalVerification(doc.id, "verified")}
-                    className={`sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-all cursor-pointer ${
+                    className={`sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer ${
                       isOrigVerified
                         ? "border border-emerald-600 bg-emerald-50 text-emerald-800"
                         : "bg-[#102B52] text-white hover:bg-[#1D4F91]"
                     }`}
                   >
-                    <CheckCircle2
-                      className={`h-4 w-4 ${
-                        isOrigVerified ? "text-emerald-700" : "text-[#D9A441]"
-                      } ${justVerifiedOrigId === doc.id ? "animate-success-pop" : ""}`}
-                    />
+                    {isOrigBusy && activeOrigMode === "verified" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle2
+                        className={`h-4 w-4 ${
+                          isOrigVerified ? "text-emerald-700" : "text-[#D9A441]"
+                        } ${justVerifiedOrigId === doc.id ? "animate-success-pop" : ""}`}
+                        aria-hidden="true"
+                      />
+                    )}
                     <span>
                       {isOrigVerified
                         ? "Physically Verified"
@@ -641,25 +686,31 @@ export function AdminAdmissionDetailClient({
                   </button>
                   <button
                     type="button"
-                    disabled={busyId === doc.id}
+                    disabled={isOrigBusy}
                     onClick={() =>
                       void handleOriginalVerification(doc.id, "discrepancy_found")
                     }
-                    className={`sps-btn min-h-11 rounded-xl border px-4 text-xs font-semibold cursor-pointer ${
+                    className={`sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl border px-4 text-xs font-semibold disabled:opacity-50 cursor-pointer ${
                       isOrigDiscrepancy
                         ? "border-red-500 bg-red-100 text-red-950"
                         : "border-red-300 bg-red-50 text-red-900 hover:bg-red-100"
                     }`}
                   >
-                    Record Discrepancy
+                    {isOrigBusy && activeOrigMode === "discrepancy_found" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : null}
+                    <span>Record Discrepancy</span>
                   </button>
                   <button
                     type="button"
-                    disabled={busyId === doc.id || effOrigStatus === "pending"}
+                    disabled={isOrigBusy || effOrigStatus === "pending"}
                     onClick={() => void handleOriginalVerification(doc.id, "pending")}
-                    className="sps-btn min-h-11 rounded-xl border border-[#DBD5C9] bg-white px-4 text-xs font-semibold text-[#475569] hover:bg-[#EFECE4] disabled:opacity-50 cursor-pointer"
+                    className="sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-[#DBD5C9] bg-white px-4 text-xs font-semibold text-[#475569] hover:bg-[#EFECE4] disabled:opacity-50 cursor-pointer"
                   >
-                    Reset to Pending
+                    {isOrigBusy && activeOrigMode === "pending" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : null}
+                    <span>Reset to Pending</span>
                   </button>
                 </div>
               </div>
@@ -859,6 +910,57 @@ export function AdminAdmissionDetailClient({
           )}
         </section>
       )}
+      </div>
+
+      <SinglePageA4PrintForm
+        schoolName={FALLBACK_SCHOOL_SETTINGS.school_name}
+        logoUrl={FALLBACK_SCHOOL_SETTINGS.logo_url}
+        establishedYear={FALLBACK_SCHOOL_SETTINGS.established_year}
+        addressLine={FALLBACK_SCHOOL_SETTINGS.address_line}
+        affiliationNo={FALLBACK_DISCLOSURE_INFO.affiliation_no}
+        schoolCode={FALLBACK_DISCLOSURE_INFO.school_code}
+        activeSession={application.academic_session}
+        referenceNo={application.reference_no}
+        applyingClass={application.applying_class}
+        studentName={application.student_name}
+        dateOfBirth={application.date_of_birth}
+        gender={application.gender}
+        socialCategory={application.social_category || ""}
+        nationality={application.nationality || ""}
+        motherTongue={application.mother_tongue || ""}
+        bloodGroup={application.blood_group || ""}
+        requiresSupport={Boolean(application.requires_accessibility_support)}
+        fatherName={application.father_name || ""}
+        fatherOccupation={application.father_occupation || ""}
+        motherName={application.mother_name || ""}
+        motherOccupation={application.mother_occupation || ""}
+        guardianName={application.guardian_name || ""}
+        guardianRelationship={application.guardian_relationship || ""}
+        primaryMobile={application.primary_mobile || ""}
+        alternateMobile={application.alternate_mobile || ""}
+        email={application.email || ""}
+        address={application.address_line || ""}
+        city={application.city || ""}
+        stateName={application.state || ""}
+        pinCode={application.pin_code || ""}
+        previousSchool={application.previous_school || ""}
+        previousSchoolAddress=""
+        previousSchoolRecognition=""
+        previousBoard={application.previous_board || ""}
+        lastClassAttended={application.last_class_attended || ""}
+        lastClassPassed=""
+        previousAcademicSession=""
+        previousResultSummary=""
+        yearOfPassing={application.year_of_passing || ""}
+        tcStatus={application.tc_status || ""}
+        tcNumber=""
+        tcIssueDate=""
+        transferReason={application.rule_7_3_transfer_reason || ""}
+        previousBoardRegNo={application.previous_board_reg_no || ""}
+        rule73Reason={application.rule_7_3_transfer_reason || ""}
+        mediaPublicityConsent={Boolean(application.media_publicity_consent)}
+        documentRequirements={applicableDocRequirements}
+      />
     </div>
   );
 }

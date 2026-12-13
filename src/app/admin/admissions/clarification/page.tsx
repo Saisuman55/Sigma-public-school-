@@ -33,7 +33,7 @@ export default async function AdminClarificationQueuePage() {
         </p>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[#DBD5C9] bg-[#FAF8F4]">
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-[#DBD5C9] bg-[#FAF8F4]">
         <table className="w-full min-w-[740px] text-left text-xs">
           <thead className="border-b border-[#DBD5C9] bg-[#EFECE4] uppercase text-[#102B52]">
             <tr>
@@ -54,10 +54,17 @@ export default async function AdminClarificationQueuePage() {
               (apps ?? []).map((a) => (
                 <tr key={a.id} className="hover:bg-[#EFECE4]/50">
                   <td className="px-4 py-3 font-mono font-bold text-[#102B52]">
-                    {a.reference_no}
+                    <Link href={`/admin/admissions/${a.id}`} className="hover:underline">
+                      {a.reference_no}
+                    </Link>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-semibold">{a.student_name}</div>
+                    <Link
+                      href={`/admin/admissions/${a.id}`}
+                      className="font-semibold text-[#102B52] hover:underline"
+                    >
+                      {a.student_name}
+                    </Link>
                     <div className="text-[#64748B]">{a.applying_class}</div>
                   </td>
                   <td className="px-4 py-3 text-[#475569]">
@@ -69,7 +76,7 @@ export default async function AdminClarificationQueuePage() {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/admissions/${a.id}`}
-                      className="sps-btn rounded-lg bg-[#102B52] px-3 py-1.5 font-semibold text-white"
+                      className="sps-btn inline-flex min-h-11 items-center justify-center rounded-lg bg-[#102B52] px-3 py-2 font-semibold text-white whitespace-nowrap"
                     >
                       Open Review
                     </Link>
@@ -79,6 +86,56 @@ export default async function AdminClarificationQueuePage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="space-y-3 md:hidden">
+        {(apps ?? []).length === 0 ? (
+          <div className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] px-4 py-8 text-center text-xs text-[#64748B]">
+            No applications awaiting clarification.
+          </div>
+        ) : (
+          (apps ?? []).map((a) => (
+            <div
+              key={a.id}
+              className="space-y-3 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-4 text-xs"
+            >
+              <div className="space-y-0.5">
+                <Link
+                  href={`/admin/admissions/${a.id}`}
+                  className="block font-mono text-xs font-bold text-[#102B52] hover:underline"
+                >
+                  {a.reference_no}
+                </Link>
+                <Link
+                  href={`/admin/admissions/${a.id}`}
+                  className="block text-sm font-semibold text-[#102B52] hover:underline break-words"
+                >
+                  {a.student_name}
+                </Link>
+                <div className="text-[#64748B]">{a.applying_class}</div>
+              </div>
+
+              <div className="border-t border-[#DBD5C9] pt-3">
+                <div className="text-[11px] uppercase tracking-wide text-[#64748B]">
+                  Clarification / Review Note
+                </div>
+                <div className="mt-0.5 text-[#475569] break-words">
+                  {a.clarification_message ||
+                    (a.age_proof_alternative_requested
+                      ? "Age proof manual office review requested"
+                      : "-")}
+                </div>
+              </div>
+
+              <Link
+                href={`/admin/admissions/${a.id}`}
+                className="sps-btn inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white"
+              >
+                Open Review
+              </Link>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

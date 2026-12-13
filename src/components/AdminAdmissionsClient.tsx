@@ -12,6 +12,8 @@ import {
   X,
 } from "lucide-react";
 import type { AdmissionDashboardStats } from "@/app/admin/admissions/page";
+import { SinglePageA4PrintForm } from "@/components/admissions/SinglePageA4PrintForm";
+import { DEFAULT_DOCUMENT_REQUIREMENTS } from "@/lib/admissions/document-security";
 import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -345,7 +347,7 @@ export function AdminAdmissionsClient({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="space-y-2">
                 <select
                   aria-label={`Status for ${app.reference_no}`}
                   value={app.status}
@@ -355,7 +357,7 @@ export function AdminAdmissionsClient({
                       status: e.target.value as ApplicationStatus,
                     })
                   }
-                  className="min-h-11 flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 text-base font-semibold text-[#102B52]"
+                  className="min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 text-base font-semibold text-[#102B52]"
                 >
                   {APPLICATION_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -363,13 +365,23 @@ export function AdminAdmissionsClient({
                     </option>
                   ))}
                 </select>
-                <Link
-                  href={`/admin/admissions/${app.id}`}
-                  className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-bold text-white"
-                >
-                  <Eye className="h-4 w-4" />
-                  <span>Open 7-Tab Review</span>
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/admin/admissions/${app.id}`}
+                    className="sps-btn inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-bold text-white whitespace-nowrap"
+                  >
+                    <Eye className="h-4 w-4 shrink-0" />
+                    <span>Open 7-Tab Review</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedApp(app)}
+                    className="sps-btn inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-white px-4 py-2 text-xs font-bold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer whitespace-nowrap"
+                  >
+                    <Printer className="h-4 w-4 shrink-0 text-[#1D4F91]" />
+                    <span>Quick Print</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))
@@ -474,53 +486,44 @@ export function AdminAdmissionsClient({
 
       {/* Application Detail & Print Modal */}
       {selectedApp && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6 print:static print:bg-white print:p-0"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Review ${selectedApp.reference_no}`}
-        >
-          <div className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-5 sm:p-6 space-y-4 print:max-h-none print:border-0 print:bg-white">
-            <div className="no-print flex items-center justify-between gap-3 border-b border-[#B3AA96] pb-3">
-              <div>
-                <span className="font-mono text-xs font-bold text-[#1D4F91]">
-                  {selectedApp.reference_no}
-                </span>
-                <h2 className="font-heading text-lg font-bold text-[#102B52]">
-                  {selectedApp.student_name} — {selectedApp.applying_class}
-                </h2>
+        <>
+          <div
+            className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Review ${selectedApp.reference_no}`}
+          >
+            <div className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 border-b border-[#B3AA96] pb-3">
+                <div>
+                  <span className="font-mono text-xs font-bold text-[#1D4F91]">
+                    {selectedApp.reference_no}
+                  </span>
+                  <h2 className="font-heading text-lg font-bold text-[#102B52]">
+                    {selectedApp.student_name} — {selectedApp.applying_class}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="sps-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
+                  >
+                    <Printer className="h-4 w-4 text-[#D9A441]" />
+                    <span>Print A4</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedApp(null)}
+                    aria-label="Close review modal"
+                    className="sps-btn-icon inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#9E947E] text-[#102B52] cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="sps-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#102B52] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
-                >
-                  <Printer className="h-4 w-4 text-[#D9A441]" />
-                  <span>Print A4</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedApp(null)}
-                  aria-label="Close review modal"
-                  className="sps-btn-icon inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#9E947E] text-[#102B52] cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
 
-            <div className="print-only-block border-b-2 border-[#102B52] pb-3">
-              <h3 className="font-heading text-base font-bold text-[#102B52]">
-                {settings.school_name.toUpperCase()} — ADMISSION APPLICATION ({selectedApp.reference_no})
-              </h3>
-              <p className="text-xs">
-                Affiliation No: {disclosure.affiliation_no} • School Code:{" "}
-                {disclosure.school_code}
-              </p>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 text-xs border border-[#B3AA96] rounded-xl p-4 bg-white">
+              <div className="grid gap-3 sm:grid-cols-2 text-xs border border-[#B3AA96] rounded-xl p-4 bg-white">
               <div><strong>Session:</strong> {selectedApp.academic_session}</div>
               <div><strong>Class:</strong> {selectedApp.applying_class}</div>
               <div><strong>DOB:</strong> {selectedApp.date_of_birth}</div>
@@ -635,9 +638,64 @@ export function AdminAdmissionsClient({
               >
                 Save Notes
               </button>
+              </div>
             </div>
           </div>
-        </div>
+
+          <SinglePageA4PrintForm
+            schoolName={settings.school_name}
+            logoUrl={settings.logo_url || "/school-assets/logo.jpg"}
+            establishedYear={settings.established_year || 1994}
+            addressLine={settings.address_line}
+            affiliationNo={disclosure.affiliation_no}
+            schoolCode={disclosure.school_code}
+            activeSession={selectedApp.academic_session}
+            referenceNo={selectedApp.reference_no}
+            applyingClass={selectedApp.applying_class}
+            studentName={selectedApp.student_name}
+            dateOfBirth={selectedApp.date_of_birth}
+            gender={selectedApp.gender}
+            socialCategory={selectedApp.social_category || ""}
+            nationality={selectedApp.nationality || ""}
+            motherTongue={selectedApp.mother_tongue || ""}
+            bloodGroup={selectedApp.blood_group || ""}
+            requiresSupport={Boolean(selectedApp.requires_accessibility_support)}
+            fatherName={selectedApp.father_name || ""}
+            fatherOccupation={selectedApp.father_occupation || ""}
+            motherName={selectedApp.mother_name || ""}
+            motherOccupation={selectedApp.mother_occupation || ""}
+            guardianName={selectedApp.guardian_name || ""}
+            guardianRelationship={selectedApp.guardian_relationship || ""}
+            primaryMobile={selectedApp.primary_mobile || ""}
+            alternateMobile={selectedApp.alternate_mobile || ""}
+            email={selectedApp.email || ""}
+            address={selectedApp.address_line || ""}
+            city={selectedApp.city || ""}
+            stateName={selectedApp.state || ""}
+            pinCode={selectedApp.pin_code || ""}
+            previousSchool={selectedApp.previous_school || ""}
+            previousSchoolAddress=""
+            previousSchoolRecognition=""
+            previousBoard={selectedApp.previous_board || ""}
+            lastClassAttended={selectedApp.last_class_attended || ""}
+            lastClassPassed=""
+            previousAcademicSession=""
+            previousResultSummary=""
+            yearOfPassing={selectedApp.year_of_passing || ""}
+            tcStatus={selectedApp.tc_status || ""}
+            tcNumber=""
+            tcIssueDate=""
+            transferReason={selectedApp.rule_7_3_transfer_reason || ""}
+            previousBoardRegNo={selectedApp.previous_board_reg_no || ""}
+            rule73Reason={selectedApp.rule_7_3_transfer_reason || ""}
+            mediaPublicityConsent={Boolean(selectedApp.media_publicity_consent)}
+            documentRequirements={DEFAULT_DOCUMENT_REQUIREMENTS.filter(
+              (req) =>
+                req.is_active &&
+                req.applicable_classes.includes(selectedApp.applying_class)
+            )}
+          />
+        </>
       )}
     </div>
   );
