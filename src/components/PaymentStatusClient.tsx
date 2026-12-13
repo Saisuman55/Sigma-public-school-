@@ -226,9 +226,13 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
           </p>
         </div>
         <div className="text-right">
-          {data.environment === "sandbox" && (
+          {data.environment === "sandbox" ? (
             <span className="mb-1 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">
               Sandbox Test Mode
+            </span>
+          ) : (
+            <span className="mb-1 inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-emerald-900">
+              Official School Payment
             </span>
           )}
           <div className="font-heading text-xl font-bold text-[#102B52]">

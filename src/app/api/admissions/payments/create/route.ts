@@ -5,7 +5,10 @@ import { getSchoolSettings } from "@/lib/data";
 import { hashPayerMobile } from "@/lib/payments/access-token";
 import { normalizeParentEmail } from "@/lib/payments/entitlement-service";
 import { recordPaymentAudit } from "@/lib/payments/payment-service";
-import { createGatewayOrder, getGatewayConfig } from "@/lib/payments/upi-gateway";
+import {
+  createGatewayOrder,
+  resolveActivePaymentRuntime,
+} from "@/lib/payments/upi-gateway";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -157,7 +160,18 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const cfg = getGatewayConfig();
+  const runtime = resolveActivePaymentRuntime();
+  if (!runtime.ready) {
+    return NextResponse.json(
+      {
+        error:
+          runtime.error ||
+          "Online payment collection is not configured or live mode is disabled.",
+      },
+      { status: 503 }
+    );
+  }
+
   const paymentReference = generateOpaquePaymentReference();
   const payerMobileHash = parsed.data.payer_mobile
     ? hashPayerMobile(paymentReference, parsed.data.payer_mobile)
@@ -178,10 +192,11 @@ export async function POST(request: NextRequest) {
       applying_class: parsed.data.applying_class,
       amount_paise: amountPaise,
       currency: "INR",
-      gateway_provider: "upi_gateway",
+      gateway_provider: runtime.provider,
       gateway_client_order_id: paymentReference,
-      payment_environment: cfg.environment,
-      payment_method: "upi_generic",
+      payment_environment: runtime.environment,
+      payment_method:
+        runtime.provider === "direct_upi" ? "direct_upi" : "upi_generic",
       payment_status: "created",
       verification_type: "PENDING",
       payer_mobile_hash: payerMobileHash,
@@ -205,7 +220,11 @@ export async function POST(request: NextRequest) {
     action: "PAYMENT_INTENT_CREATED",
     newStatus: "created",
     reason: `Fee intent created for ${parsed.data.applying_class} (${session})`,
-    metadata: { amount_paise: amountPaise, environment: cfg.environment },
+    metadata: {
+      amount_paise: amountPaise,
+      environment: runtime.environment,
+      provider: runtime.provider,
+    },
   });
 
   const gatewayRes = await createGatewayOrder({

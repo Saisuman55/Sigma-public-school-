@@ -13,12 +13,21 @@ export function AdminPaymentSettingsClient({
   initialFeePaise: number;
   canEdit: boolean;
   configSummary: {
+    provider: string;
     env: PaymentEnvironment;
     liveEnabled: boolean;
     requireManualReview: boolean;
+    ready: boolean;
+    readyError: string | null;
+    directUpiConfigured: boolean;
+    youpiConfigured: boolean;
+    youpiWebhookConfigured: boolean;
     hasBaseUrl: boolean;
     hasApiKey: boolean;
     hasWebhookSecret: boolean;
+    healthStatus: string;
+    healthSummary: string | null;
+    lastWebhookAt: string | null;
   };
 }) {
   const router = useRouter();
@@ -147,22 +156,70 @@ export function AdminPaymentSettingsClient({
         </div>
 
         <div className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-3">
-          <h2 className="text-lg font-bold text-[#102B52]">
-            Environment & Security Locks
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-[#102B52]">
+              Live Readiness &amp; Runtime Diagnostics
+            </h2>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${
+                configSummary.ready
+                  ? configSummary.env === "live"
+                    ? "bg-emerald-100 text-emerald-900"
+                    : "bg-amber-100 text-amber-900"
+                  : "bg-red-100 text-red-900"
+              }`}
+            >
+              {configSummary.ready
+                ? configSummary.env === "live"
+                  ? "LIVE READY"
+                  : "SANDBOX READY"
+                : "CONFIG BLOCKED"}
+            </span>
+          </div>
+          {configSummary.readyError && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-900">
+              {configSummary.readyError}
+            </p>
+          )}
           <dl className="divide-y divide-[#DBD5C9] text-sm">
             <div className="flex justify-between py-2.5">
-              <dt className="text-[#475569]">Active Mode</dt>
+              <dt className="text-[#475569]">Active Provider</dt>
+              <dd className="font-semibold uppercase text-[#102B52]">
+                {configSummary.provider}
+              </dd>
+            </div>
+            <div className="flex justify-between py-2.5">
+              <dt className="text-[#475569]">Active Environment</dt>
               <dd className="font-semibold uppercase text-[#102B52]">
                 {configSummary.env}
               </dd>
             </div>
             <div className="flex justify-between py-2.5">
-              <dt className="text-[#475569]">Live Mode Switch</dt>
-              <dd className="font-semibold text-amber-800">
-                {configSummary.liveEnabled
-                  ? "ENABLED"
-                  : "DISABLED (Locked by UPI_GATEWAY_LIVE_ENABLED=false)"}
+              <dt className="text-[#475569]">Live Payments Enabled</dt>
+              <dd
+                className={`font-semibold ${
+                  configSummary.liveEnabled ? "text-emerald-800" : "text-amber-800"
+                }`}
+              >
+                {configSummary.liveEnabled ? "ENABLED" : "DISABLED"}
+              </dd>
+            </div>
+            <div className="flex justify-between py-2.5">
+              <dt className="text-[#475569]">Direct UPI Configured</dt>
+              <dd className="font-semibold text-[#102B52]">
+                {configSummary.directUpiConfigured ? "Configured" : "Not Set"}
+              </dd>
+            </div>
+            <div className="flex justify-between py-2.5">
+              <dt className="text-[#475569]">YouPI-PG Endpoint</dt>
+              <dd className="font-semibold text-[#102B52]">
+                {configSummary.youpiConfigured ? "Configured" : "Not Set"}
+              </dd>
+            </div>
+            <div className="flex justify-between py-2.5">
+              <dt className="text-[#475569]">YouPI-PG Webhook Secret</dt>
+              <dd className="font-semibold text-[#102B52]">
+                {configSummary.youpiWebhookConfigured ? "Configured (Server-only)" : "Not Set"}
               </dd>
             </div>
             <div className="flex justify-between py-2.5">
@@ -172,21 +229,20 @@ export function AdminPaymentSettingsClient({
               </dd>
             </div>
             <div className="flex justify-between py-2.5">
-              <dt className="text-[#475569]">Gateway Base URL</dt>
+              <dt className="text-[#475569]">Gateway Health</dt>
               <dd className="font-semibold text-[#102B52]">
-                {configSummary.hasBaseUrl ? "Configured" : "Not Set"}
+                {configSummary.healthStatus}
               </dd>
             </div>
             <div className="flex justify-between py-2.5">
-              <dt className="text-[#475569]">Merchant API Key / Secret</dt>
+              <dt className="text-[#475569]">Last Webhook Received</dt>
               <dd className="font-semibold text-[#102B52]">
-                {configSummary.hasApiKey ? "Configured (Server-only)" : "Not Set"}
-              </dd>
-            </div>
-            <div className="flex justify-between py-2.5">
-              <dt className="text-[#475569]">Webhook Signing Secret</dt>
-              <dd className="font-semibold text-[#102B52]">
-                {configSummary.hasWebhookSecret ? "Configured (Server-only)" : "Not Set"}
+                {configSummary.lastWebhookAt
+                  ? new Date(configSummary.lastWebhookAt).toLocaleString("en-IN", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })
+                  : "None recorded"}
               </dd>
             </div>
           </dl>

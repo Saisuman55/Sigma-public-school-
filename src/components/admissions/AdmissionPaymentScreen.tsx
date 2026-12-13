@@ -132,10 +132,15 @@ export default function AdmissionPaymentScreen({
         </header>
 
         <div className="p-4 sm:p-8">
-          {sandboxMode && (
+          {sandboxMode ? (
             <div className="mb-5 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-950">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
               <span>Sandbox test mode — do not make a real payment.</span>
+            </div>
+          ) : (
+            <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-950">
+              <Lock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>Official School Payment — Payee configured for Sigma Public School, Khordha. Payment status is confirmed only after server verification.</span>
             </div>
           )}
 

@@ -1,12 +1,33 @@
 import "server-only";
 import type { PaymentEnvironment } from "@/lib/types";
 import {
+  assertYoupiReady,
   checkYoupiHealth,
   createYoupiPaymentSession,
   getYoupiConfig,
   getYoupiPaymentStatus,
   isYoupiConfigured,
 } from "@/lib/payments/youpi-pg";
+
+export type ActivePaymentProvider =
+  | "youpi_pg"
+  | "upi_gateway"
+  | "direct_upi"
+  | "mock"
+  | "unconfigured";
+
+export interface PaymentRuntimeResolution {
+  provider: ActivePaymentProvider;
+  environment: PaymentEnvironment;
+  liveEnabled: boolean;
+  manualReviewRequired: boolean;
+  ready: boolean;
+  error?: string;
+  directUpiConfigured: boolean;
+  youpiConfigured: boolean;
+  youpiWebhookConfigured: boolean;
+  upiGatewayConfigured: boolean;
+}
 
 export interface GatewayOrderData {
   order_id: string;
@@ -95,80 +116,152 @@ function validateCheckoutUrl(paymentUrl: string, baseUrl: string, mode: "http" |
   }
 }
 
+export function resolveActivePaymentRuntime(): PaymentRuntimeResolution {
+  const cfg = getGatewayConfig();
+  const youpiCfg = getYoupiConfig();
+  const directVpa = process.env.DIRECT_UPI_VPA?.trim() || "";
+  const directUpiConfigured = Boolean(directVpa);
+  const youpiConfigured = isYoupiConfigured(youpiCfg);
+  const youpiWebhookConfigured = Boolean(youpiCfg.webhookSecret);
+  const upiGatewayConfigured = Boolean(cfg.baseUrl);
+  const manualReviewRequired = process.env.PAYMENT_REQUIRE_MANUAL_REVIEW !== "false";
+
+  if (cfg.mode === "mock") {
+    return {
+      provider: "mock",
+      environment: "sandbox",
+      liveEnabled: false,
+      manualReviewRequired,
+      ready: true,
+      directUpiConfigured,
+      youpiConfigured,
+      youpiWebhookConfigured,
+      upiGatewayConfigured,
+    };
+  }
+
+  // 1. YouPI-PG when YOUPI_API_URL is explicitly configured
+  if (youpiConfigured) {
+    const check = assertYoupiReady(youpiCfg);
+    return {
+      provider: "youpi_pg",
+      environment: youpiCfg.environment,
+      liveEnabled: youpiCfg.liveEnabled,
+      manualReviewRequired,
+      ready: check.ok,
+      ...(check.ok ? {} : { error: check.error }),
+      directUpiConfigured,
+      youpiConfigured,
+      youpiWebhookConfigured,
+      upiGatewayConfigured,
+    };
+  }
+
+  // 2. Existing UPI Gateway when UPI_GATEWAY_BASE_URL is configured
+  if (upiGatewayConfigured) {
+    const check = assertGatewayReady(cfg);
+    return {
+      provider: "upi_gateway",
+      environment: cfg.environment,
+      liveEnabled: cfg.liveEnabled,
+      manualReviewRequired,
+      ready: check.ok,
+      ...(check.ok ? {} : { error: check.error }),
+      directUpiConfigured,
+      youpiConfigured,
+      youpiWebhookConfigured,
+      upiGatewayConfigured,
+    };
+  }
+
+  // 3. Direct UPI when DIRECT_UPI_VPA is configured
+  if (directUpiConfigured) {
+    const directEnv: PaymentEnvironment =
+      process.env.DIRECT_UPI_ENV?.trim().toLowerCase() === "live"
+        ? "live"
+        : "sandbox";
+    const liveEnabled = process.env.UPI_GATEWAY_LIVE_ENABLED === "true";
+    const validVpa = /^[\w.\-]{2,}@[a-zA-Z0-9.\-]{2,}$/.test(directVpa);
+
+    if (!validVpa) {
+      return {
+        provider: "direct_upi",
+        environment: directEnv,
+        liveEnabled,
+        manualReviewRequired: true,
+        ready: false,
+        error: "Invalid DIRECT_UPI_VPA format.",
+        directUpiConfigured,
+        youpiConfigured,
+        youpiWebhookConfigured,
+        upiGatewayConfigured,
+      };
+    }
+
+    if (directEnv === "live" && !liveEnabled) {
+      return {
+        provider: "direct_upi",
+        environment: directEnv,
+        liveEnabled,
+        manualReviewRequired: true,
+        ready: false,
+        error:
+          "Live Direct UPI collection is disabled by configuration (set UPI_GATEWAY_LIVE_ENABLED=true).",
+        directUpiConfigured,
+        youpiConfigured,
+        youpiWebhookConfigured,
+        upiGatewayConfigured,
+      };
+    }
+
+    return {
+      provider: "direct_upi",
+      environment: directEnv,
+      liveEnabled,
+      manualReviewRequired: true,
+      ready: true,
+      directUpiConfigured,
+      youpiConfigured,
+      youpiWebhookConfigured,
+      upiGatewayConfigured,
+    };
+  }
+
+  return {
+    provider: "unconfigured",
+    environment: "sandbox",
+    liveEnabled: false,
+    manualReviewRequired,
+    ready: false,
+    error: "No payment provider is configured.",
+    directUpiConfigured,
+    youpiConfigured,
+    youpiWebhookConfigured,
+    upiGatewayConfigured,
+  };
+}
+
 export async function createGatewayOrder(params: {
   amountPaise: number;
   clientOrderId: string;
   redirectUrl: string;
   note?: string;
 }): Promise<{ ok: true; data: GatewayOrderData } | { ok: false; error: string; status: number }> {
-  const cfg = getGatewayConfig();
+  const runtime = resolveActivePaymentRuntime();
   const amountInr = Number((params.amountPaise / 100).toFixed(2));
   if (!Number.isFinite(amountInr) || amountInr < 1) {
     return { ok: false, error: "Invalid payable amount.", status: 400 };
   }
 
-  // Prefer YouPI-PG (Node.js open-source gateway) when YOUPI_API_URL is configured
-  const youpiCfg = getYoupiConfig();
-  if (cfg.mode !== "mock" && isYoupiConfigured(youpiCfg)) {
-    const youpiRes = await createYoupiPaymentSession({
-      orderId: params.clientOrderId,
-      amountPaise: params.amountPaise,
-      returnUrl: params.redirectUrl,
-      description: params.note,
-      idempotencyKey: params.clientOrderId,
-    });
-    if (!youpiRes.ok) {
-      return youpiRes;
-    }
-    const statusLower = youpiRes.data.status.toLowerCase();
+  if (!runtime.ready) {
     return {
-      ok: true,
-      data: {
-        order_id: youpiRes.data.paymentId,
-        client_order_id: youpiRes.data.orderId || params.clientOrderId,
-        amount: Number(youpiRes.data.amount || amountInr),
-        currency: youpiRes.data.currency || "INR",
-        status: statusLower === "success" ? "paid" : "pending",
-        verified_by: null,
-        environment: youpiCfg.environment,
-        test: youpiCfg.environment === "sandbox",
-        utr: null,
-        submitted_utr: null,
-        payment_url: youpiRes.data.checkoutUrl,
-        paid_at: null,
-        expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-      },
+      ok: false,
+      error: runtime.error || "Payment provider configuration is invalid or disabled.",
+      status: 503,
     };
   }
 
-  // Fallback to Direct UPI / UTR manual bank verification when external gateway is not connected
-  if (cfg.mode !== "mock" && !cfg.baseUrl) {
-    return {
-      ok: true,
-      data: {
-        order_id: `DIRECT-${params.clientOrderId}`,
-        client_order_id: params.clientOrderId,
-        amount: amountInr,
-        currency: "INR",
-        status: "pending",
-        verified_by: null,
-        environment: cfg.environment,
-        test: cfg.environment === "sandbox",
-        utr: null,
-        submitted_utr: null,
-        payment_url: `/admissions/payment/${encodeURIComponent(params.clientOrderId)}`,
-        paid_at: null,
-        expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-      },
-    };
-  }
-
-  const ready = assertGatewayReady(cfg);
-  if (!ready.ok) {
-    return { ok: false, error: ready.error, status: 503 };
-  }
-
-  if (cfg.mode === "mock") {
+  if (runtime.provider === "mock") {
     const mockOrderId = `MOCK-${params.clientOrderId}`;
     return {
       ok: true,
@@ -189,6 +282,61 @@ export async function createGatewayOrder(params: {
       },
     };
   }
+
+  if (runtime.provider === "youpi_pg") {
+    const youpiRes = await createYoupiPaymentSession({
+      orderId: params.clientOrderId,
+      amountPaise: params.amountPaise,
+      returnUrl: params.redirectUrl,
+      description: params.note,
+      idempotencyKey: params.clientOrderId,
+    });
+    if (!youpiRes.ok) {
+      return youpiRes;
+    }
+    const statusLower = youpiRes.data.status.toLowerCase();
+    return {
+      ok: true,
+      data: {
+        order_id: youpiRes.data.paymentId,
+        client_order_id: youpiRes.data.orderId || params.clientOrderId,
+        amount: Number(youpiRes.data.amount || amountInr),
+        currency: youpiRes.data.currency || "INR",
+        status: statusLower === "success" ? "paid" : "pending",
+        verified_by: null,
+        environment: runtime.environment,
+        test: runtime.environment === "sandbox",
+        utr: null,
+        submitted_utr: null,
+        payment_url: youpiRes.data.checkoutUrl,
+        paid_at: null,
+        expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      },
+    };
+  }
+
+  if (runtime.provider === "direct_upi") {
+    return {
+      ok: true,
+      data: {
+        order_id: `DIRECT-${params.clientOrderId}`,
+        client_order_id: params.clientOrderId,
+        amount: amountInr,
+        currency: "INR",
+        status: "pending",
+        verified_by: null,
+        environment: runtime.environment,
+        test: runtime.environment === "sandbox",
+        utr: null,
+        submitted_utr: null,
+        payment_url: `/admissions/payment/${encodeURIComponent(params.clientOrderId)}`,
+        paid_at: null,
+        expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+      },
+    };
+  }
+
+  const cfg = getGatewayConfig();
 
   try {
     const res = await fetch(`${cfg.baseUrl}/api/v1/orders`, {
@@ -363,17 +511,36 @@ export async function checkGatewayHealth(): Promise<{
   latencyMs: number | null;
   errorSummary: string;
 }> {
-  const cfg = getGatewayConfig();
-  if (cfg.mode !== "mock" && isYoupiConfigured()) {
+  const runtime = resolveActivePaymentRuntime();
+  if (runtime.provider === "youpi_pg") {
     return checkYoupiHealth();
   }
-  if (cfg.mode === "mock") {
+  if (runtime.provider === "mock") {
     return {
       healthStatus: "SANDBOX_ONLY",
       latencyMs: 1,
-      errorSummary: "Mock sandbox adapter active (no external Laravel VPS attached).",
+      errorSummary: "Mock sandbox adapter active.",
     };
   }
+  if (runtime.provider === "direct_upi") {
+    if (!runtime.ready) {
+      return {
+        healthStatus: "CONFIG_MISSING",
+        latencyMs: null,
+        errorSummary: runtime.error || "Direct UPI configuration is incomplete.",
+      };
+    }
+    return {
+      healthStatus: runtime.environment === "live" ? "OPERATIONAL" : "SANDBOX_ONLY",
+      latencyMs: 0,
+      errorSummary:
+        runtime.environment === "live"
+          ? "Direct UPI Dynamic QR active (manual bank UTR reconciliation)."
+          : "Direct UPI Dynamic QR in sandbox mode.",
+    };
+  }
+
+  const cfg = getGatewayConfig();
 
   const ready = assertGatewayReady(cfg);
   if (!ready.ok) {
