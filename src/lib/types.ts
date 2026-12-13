@@ -59,6 +59,12 @@ export interface SchoolSettings {
   external_erp_parent_url: string;
   external_erp_student_url: string;
   external_erp_staff_url: string;
+  active_academic_session?: string;
+  admissions_open?: boolean;
+  admissions_closed_message?: string;
+  admission_age_cutoff_month?: number;
+  admission_age_cutoff_day?: number;
+  admission_age_advisory_only?: boolean;
   updated_at?: string;
 }
 
@@ -173,4 +179,109 @@ export interface AdmissionEnquiry {
   utm_content: string;
   landing_page: string;
   created_at: string;
+}
+
+export type ApplicationStatus =
+  | "SUBMITTED"
+  | "UNDER_REVIEW"
+  | "DOCS_VERIFIED"
+  | "ADMITTED"
+  | "WAITLISTED"
+  | "WITHDRAWN";
+
+export type PrincipalReviewStatus =
+  | "NOT_REQUIRED"
+  | "PENDING_REVIEW"
+  | "APPROVED"
+  | "DECLINED";
+
+export type TcStatus =
+  | "Available Now"
+  | "Applied – Will Submit Before Joining"
+  | "Not Applicable (First Admission)";
+
+export type AdmissionDocType =
+  | "BIRTH_CERTIFICATE"
+  | "TRANSFER_CERTIFICATE"
+  | "PREVIOUS_REPORT_CARD"
+  | "STUDENT_PHOTO"
+  | "RESIDENCE_PROOF_VERIFIED"
+  | "CATEGORY_OR_SUPPORT_CERT"
+  | "CBSE_RULE_7_3_APPROVAL"
+  | "OTHER";
+
+export type AdmissionDocVerificationStatus =
+  | "PENDING"
+  | "VERIFIED"
+  | "REJECTED";
+
+export interface AdmissionApplicationDocument {
+  id: string;
+  application_id: string;
+  document_type: AdmissionDocType;
+  storage_bucket: string;
+  storage_path: string;
+  verification_status: AdmissionDocVerificationStatus;
+  verified_by?: string | null;
+  verified_at?: string | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface AdmissionApplication {
+  id: string;
+  reference_no: string;
+  academic_session: string;
+  applying_class: AllowedClass;
+  student_name: string;
+  date_of_birth: string;
+  gender: "Male" | "Female" | "Other";
+  social_category: string;
+  nationality: string;
+  mother_tongue: string;
+  blood_group: string;
+  requires_accessibility_support: boolean;
+  accessibility_support_notes: string;
+  father_name: string;
+  father_occupation: string;
+  mother_name: string;
+  mother_occupation: string;
+  guardian_name: string;
+  guardian_relationship: string;
+  primary_mobile: string;
+  alternate_mobile: string;
+  email: string;
+  address_line: string;
+  city: string;
+  state: string;
+  pin_code: string;
+  previous_school: string;
+  previous_board: string;
+  last_class_attended: string;
+  year_of_passing: string;
+  tc_status: string;
+  previous_board_reg_no: string;
+  rule_7_3_transfer_reason: string;
+  rule_6_5_post_cutoff: boolean;
+  principal_review_required: boolean;
+  principal_review_status: PrincipalReviewStatus;
+  principal_reviewed_by?: string | null;
+  principal_reviewed_at?: string | null;
+  principal_review_notes: string;
+  cbse_declaration: boolean;
+  dpdp_consent: boolean;
+  dpdp_consent_version: string;
+  dpdp_consent_at: string;
+  parent_adult_confirmed: boolean;
+  parent_adult_verification_method: string;
+  office_verifiable_consent_status:
+    | "PENDING_OFFICE_VERIFICATION"
+    | "VERIFIED_AT_OFFICE";
+  status: ApplicationStatus;
+  admin_notes: string;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  created_at: string;
+  updated_at?: string;
 }

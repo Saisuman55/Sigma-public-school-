@@ -1,0 +1,1896 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  FileCheck2,
+  Loader2,
+  MailCheck,
+  MessageCircle,
+  Phone,
+  Printer,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  ALLOWED_CLASSES,
+  type AllowedClass,
+  type DisclosureInfo,
+  type SchoolSettings,
+  type TcStatus,
+} from "@/lib/types";
+import {
+  CLASS_AGE_ADVISORY_YEARS,
+  computeAgeOnCutoffDate,
+} from "@/lib/validation/admission-application";
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+
+const CLASSES_SHOWING_PREV_ACADEMICS: ReadonlySet<AllowedClass> = new Set([
+  "Class I",
+  "Class II",
+  "Class III",
+  "Class IV",
+  "Class V",
+  "Class VI",
+  "Class VII",
+  "Class VIII",
+  "Class IX",
+  "Class X",
+]);
+
+const CLASSES_REQUIRING_PREV_ACADEMICS: ReadonlySet<AllowedClass> = new Set([
+  "Class II",
+  "Class III",
+  "Class IV",
+  "Class V",
+  "Class VI",
+  "Class VII",
+  "Class VIII",
+  "Class IX",
+  "Class X",
+]);
+
+const TC_STATUS_OPTIONS: TcStatus[] = [
+  "Available Now",
+  "Applied – Will Submit Before Joining",
+  "Not Applicable (First Admission)",
+];
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+interface CbseFormProps {
+  settings: SchoolSettings;
+  disclosure: DisclosureInfo;
+  telHref?: string;
+  whatsappUrl?: string;
+}
+
+type FieldErrors = Partial<Record<string, string>>;
+
+function displaySetting(value: string | undefined, fallback: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.toLowerCase().includes("to be updated")) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export function CbseAdmissionForm({
+  settings,
+  disclosure,
+  telHref = "",
+  whatsappUrl = "",
+}: CbseFormProps) {
+  const activeSession = settings.active_academic_session?.trim() || "2027-28";
+  const admissionsOpen = settings.admissions_open !== false;
+  const cutoffMonth = settings.admission_age_cutoff_month ?? 9;
+  const cutoffDay = settings.admission_age_cutoff_day ?? 1;
+  const sessionStartYear = Number.parseInt(activeSession.slice(0, 4), 10) || 2027;
+  const cutoffLabel = `${cutoffDay} ${MONTH_NAMES[Math.max(0, Math.min(11, cutoffMonth - 1))]} ${sessionStartYear}`;
+
+  // Section A
+  const [applyingClass, setApplyingClass] = useState<AllowedClass | "">("");
+  const [studentName, setStudentName] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [gender, setGender] = useState<"Male" | "Female" | "Other" | "">("");
+  const [socialCategory, setSocialCategory] = useState("");
+  const [nationality, setNationality] = useState("Indian");
+  const [motherTongue, setMotherTongue] = useState("");
+  const [bloodGroup, setBloodGroup] = useState("");
+  const [requiresSupport, setRequiresSupport] = useState(false);
+  const [supportNotes, setSupportNotes] = useState("");
+
+  // Section B
+  const [fatherName, setFatherName] = useState("");
+  const [fatherOccupation, setFatherOccupation] = useState("");
+  const [motherName, setMotherName] = useState("");
+  const [motherOccupation, setMotherOccupation] = useState("");
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianRelationship, setGuardianRelationship] = useState("");
+  const [primaryMobile, setPrimaryMobile] = useState("");
+  const [alternateMobile, setAlternateMobile] = useState("");
+  const [email, setEmail] = useState("");
+  const [addressLine, setAddressLine] = useState("");
+  const [city, setCity] = useState("Khordha");
+  const [stateName, setStateName] = useState("Odisha");
+  const [pinCode, setPinCode] = useState("");
+
+  // Section C
+  const [previousSchool, setPreviousSchool] = useState("");
+  const [previousBoard, setPreviousBoard] = useState("CBSE");
+  const [lastClassAttended, setLastClassAttended] = useState("");
+  const [yearOfPassing, setYearOfPassing] = useState("");
+  const [tcStatus, setTcStatus] = useState<TcStatus | "">("");
+  const [previousBoardRegNo, setPreviousBoardRegNo] = useState("");
+  const [rule73Reason, setRule73Reason] = useState("");
+  const [rule65PostCutoff, setRule65PostCutoff] = useState(false);
+
+  // Section E
+  const [cbseDeclaration, setCbseDeclaration] = useState(false);
+  const [dpdpConsent, setDpdpConsent] = useState(false);
+  const [parentAdultConfirmed, setParentAdultConfirmed] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLaunchingPlane, setIsLaunchingPlane] = useState(false);
+  const [buttonShake, setButtonShake] = useState(false);
+  const [referenceNo, setReferenceNo] = useState("");
+  const [copiedRef, setCopiedRef] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+
+  const idempotencyKeyRef = useRef<string>("");
+  const turnstileContainerRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetIdRef = useRef<string | undefined>(undefined);
+  const confirmationRef = useRef<HTMLDivElement>(null);
+
+  const classRef = useRef<HTMLSelectElement>(null);
+  const studentNameRef = useRef<HTMLInputElement>(null);
+  const dobRef = useRef<HTMLInputElement>(null);
+  const genderRef = useRef<HTMLSelectElement>(null);
+  const fatherRef = useRef<HTMLInputElement>(null);
+  const mobileRef = useRef<HTMLInputElement>(null);
+  const addressRef = useRef<HTMLInputElement>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
+  const prevSchoolRef = useRef<HTMLInputElement>(null);
+  const rule73Ref = useRef<HTMLTextAreaElement>(null);
+  const cbseDeclRef = useRef<HTMLInputElement>(null);
+  const dpdpRef = useRef<HTMLInputElement>(null);
+  const adultRef = useRef<HTMLInputElement>(null);
+
+  const computedAge = useMemo(
+    () =>
+      dateOfBirth
+        ? computeAgeOnCutoffDate(
+            dateOfBirth,
+            sessionStartYear,
+            cutoffMonth,
+            cutoffDay
+          )
+        : null,
+    [dateOfBirth, sessionStartYear, cutoffMonth, cutoffDay]
+  );
+
+  const ageNormYears = applyingClass
+    ? CLASS_AGE_ADVISORY_YEARS[applyingClass]
+    : null;
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || typeof window === "undefined" || !admissionsOpen)
+      return;
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (
+        cancelled ||
+        !turnstileContainerRef.current ||
+        !window.turnstile ||
+        turnstileWidgetIdRef.current
+      ) {
+        return;
+      }
+      turnstileWidgetIdRef.current = window.turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: TURNSTILE_SITE_KEY,
+          theme: "light",
+          callback: (token: string) => {
+            setTurnstileToken(token);
+            setServerError("");
+          },
+          "expired-callback": () => setTurnstileToken(""),
+          "error-callback": () => setTurnstileToken(""),
+        }
+      );
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>(
+        'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+      );
+      if (existingScript) {
+        existingScript.addEventListener("load", renderWidget);
+      } else {
+        const script = document.createElement("script");
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.addEventListener("load", renderWidget);
+        document.head.appendChild(script);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = undefined;
+      }
+    };
+  }, [admissionsOpen, referenceNo]);
+
+  useEffect(() => {
+    if (!referenceNo || !confirmationRef.current) return;
+    confirmationRef.current.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [referenceNo]);
+
+  const triggerShake = () => {
+    setButtonShake(false);
+    window.requestAnimationFrame(() => {
+      setButtonShake(true);
+      window.setTimeout(() => setButtonShake(false), 380);
+    });
+  };
+
+  const clearErr = (key: string) => {
+    if (errors[key]) {
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
+  const validateAll = (): FieldErrors => {
+    const next: FieldErrors = {};
+    if (!applyingClass) {
+      next.applyingClass = "Select class from Pre-Nursery to Class X.";
+    }
+    if (studentName.trim().length < 2) {
+      next.studentName = "Enter student's full name.";
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
+      next.dateOfBirth = "Enter student's Date of Birth.";
+    }
+    if (!gender) {
+      next.gender = "Select gender.";
+    }
+
+    const hasFather = fatherName.trim().length >= 2;
+    const hasMother = motherName.trim().length >= 2;
+    const hasGuardian =
+      guardianName.trim().length >= 2 &&
+      guardianRelationship.trim().length >= 2;
+
+    if (!hasFather && !hasMother && !hasGuardian) {
+      next.parentOrGuardian =
+        "Provide Father's name, Mother's name, or a Lawful Guardian with relationship.";
+    }
+
+    const cleanedMobile = primaryMobile.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(cleanedMobile)) {
+      next.primaryMobile = "Enter a valid 10-digit Indian mobile number.";
+    }
+    if (
+      alternateMobile.trim() &&
+      !/^[6-9]\d{9}$/.test(alternateMobile.replace(/\D/g, ""))
+    ) {
+      next.alternateMobile = "Alternate mobile must be 10 digits.";
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = "Enter a valid email address or leave blank.";
+    }
+    if (addressLine.trim().length < 5) {
+      next.addressLine = "Enter complete residential address.";
+    }
+    if (!/^[1-9]\d{5}$/.test(pinCode.trim())) {
+      next.pinCode = "Enter a valid 6-digit PIN code.";
+    }
+
+    if (
+      applyingClass &&
+      CLASSES_REQUIRING_PREV_ACADEMICS.has(applyingClass)
+    ) {
+      if (previousSchool.trim().length < 2) {
+        next.previousSchool =
+          "Previous school name is required for Classes II–X.";
+      }
+      if (!lastClassAttended.trim()) {
+        next.lastClassAttended = "Last class attended is required.";
+      }
+      if (!tcStatus) {
+        next.tcStatus = "Select Transfer Certificate (TC) status.";
+      }
+    }
+
+    if (applyingClass === "Class X" && rule73Reason.trim().length < 5) {
+      next.rule73Reason =
+        "Specify transfer/relocation reason for Class X Principal eligibility review (CBSE Rule 7.3).";
+    }
+
+    if (!cbseDeclaration) {
+      next.cbseDeclaration = "Confirm the truthfulness declaration.";
+    }
+    if (!dpdpConsent) {
+      next.dpdpConsent = "Confirm DPDP Act parental/guardian consent.";
+    }
+    if (!parentAdultConfirmed) {
+      next.parentAdultConfirmed =
+        "Confirm you are an adult (18+) parent or lawful guardian.";
+    }
+    return next;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setServerError("");
+
+    const next = validateAll();
+    setErrors(next);
+    if (Object.keys(next).length > 0) {
+      triggerShake();
+      if (next.applyingClass) classRef.current?.focus();
+      else if (next.studentName) studentNameRef.current?.focus();
+      else if (next.dateOfBirth) dobRef.current?.focus();
+      else if (next.gender) genderRef.current?.focus();
+      else if (next.parentOrGuardian) fatherRef.current?.focus();
+      else if (next.primaryMobile) mobileRef.current?.focus();
+      else if (next.addressLine) addressRef.current?.focus();
+      else if (next.pinCode) pinRef.current?.focus();
+      else if (next.previousSchool) prevSchoolRef.current?.focus();
+      else if (next.rule73Reason) rule73Ref.current?.focus();
+      else if (next.cbseDeclaration) cbseDeclRef.current?.focus();
+      else if (next.dpdpConsent) dpdpRef.current?.focus();
+      else if (next.parentAdultConfirmed) adultRef.current?.focus();
+      return;
+    }
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      triggerShake();
+      setServerError(
+        "Please complete the human verification check before submitting."
+      );
+      return;
+    }
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `adm-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    setIsLaunchingPlane(true);
+    window.setTimeout(() => setIsLaunchingPlane(false), 450);
+    setIsSubmitting(true);
+
+    try {
+      const searchParams =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search)
+          : null;
+
+      const res = await fetch("/api/admissions/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          academic_session: activeSession,
+          applying_class: applyingClass,
+          student_name: studentName.trim(),
+          date_of_birth: dateOfBirth,
+          gender,
+          social_category: socialCategory,
+          nationality: nationality.trim() || "Indian",
+          mother_tongue: motherTongue.trim(),
+          blood_group: bloodGroup.trim(),
+          requires_accessibility_support: requiresSupport,
+          accessibility_support_notes: requiresSupport
+            ? supportNotes.trim()
+            : "",
+          father_name: fatherName.trim(),
+          father_occupation: fatherOccupation.trim(),
+          mother_name: motherName.trim(),
+          mother_occupation: motherOccupation.trim(),
+          guardian_name: guardianName.trim(),
+          guardian_relationship: guardianRelationship.trim(),
+          primary_mobile: primaryMobile.replace(/\D/g, ""),
+          alternate_mobile: alternateMobile.replace(/\D/g, ""),
+          email: email.trim(),
+          address_line: addressLine.trim(),
+          city: city.trim() || "Khordha",
+          state: stateName.trim() || "Odisha",
+          pin_code: pinCode.trim(),
+          previous_school: previousSchool.trim(),
+          previous_board: previousBoard.trim(),
+          last_class_attended: lastClassAttended.trim(),
+          year_of_passing: yearOfPassing.trim(),
+          tc_status: tcStatus,
+          previous_board_reg_no: previousBoardRegNo.trim(),
+          rule_7_3_transfer_reason: rule73Reason.trim(),
+          rule_6_5_post_cutoff: rule65PostCutoff,
+          cbse_declaration: cbseDeclaration,
+          dpdp_consent: dpdpConsent,
+          parent_adult_confirmed: parentAdultConfirmed,
+          website_url: honeypot,
+          turnstile_token: turnstileToken,
+          idempotency_key: idempotencyKeyRef.current,
+          utm_source: searchParams?.get("utm_source") || "",
+          utm_medium: searchParams?.get("utm_medium") || "",
+          utm_campaign: searchParams?.get("utm_campaign") || "",
+        }),
+      });
+
+      const data = (await res.json().catch(() => null)) as {
+        referenceNo?: string;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.referenceNo) {
+        triggerShake();
+        setServerError(
+          data?.error ||
+            "Unable to submit admission application right now. Please try again."
+        );
+        if (TURNSTILE_SITE_KEY && turnstileWidgetIdRef.current && window.turnstile) {
+          setTurnstileToken("");
+          window.turnstile.reset(turnstileWidgetIdRef.current);
+        }
+        return;
+      }
+
+      setReferenceNo(data.referenceNo);
+      idempotencyKeyRef.current = "";
+    } catch {
+      triggerShake();
+      setServerError(
+        "Network error while submitting your application. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+      setIsLaunchingPlane(false);
+    }
+  };
+
+  const handleReset = () => {
+    setApplyingClass("");
+    setStudentName("");
+    setDateOfBirth("");
+    setGender("");
+    setSocialCategory("");
+    setNationality("Indian");
+    setMotherTongue("");
+    setBloodGroup("");
+    setRequiresSupport(false);
+    setSupportNotes("");
+    setFatherName("");
+    setFatherOccupation("");
+    setMotherName("");
+    setMotherOccupation("");
+    setGuardianName("");
+    setGuardianRelationship("");
+    setPrimaryMobile("");
+    setAlternateMobile("");
+    setEmail("");
+    setAddressLine("");
+    setCity("Khordha");
+    setStateName("Odisha");
+    setPinCode("");
+    setPreviousSchool("");
+    setPreviousBoard("CBSE");
+    setLastClassAttended("");
+    setYearOfPassing("");
+    setTcStatus("");
+    setPreviousBoardRegNo("");
+    setRule73Reason("");
+    setRule65PostCutoff(false);
+    setCbseDeclaration(false);
+    setDpdpConsent(false);
+    setParentAdultConfirmed(false);
+    setHoneypot("");
+    setErrors({});
+    setServerError("");
+    setReferenceNo("");
+    setCopiedRef(false);
+    idempotencyKeyRef.current = "";
+    if (TURNSTILE_SITE_KEY && turnstileWidgetIdRef.current && window.turnstile) {
+      setTurnstileToken("");
+      window.turnstile.reset(turnstileWidgetIdRef.current);
+    }
+  };
+
+  const handleCopyRef = async () => {
+    if (!referenceNo || typeof navigator === "undefined" || !navigator.clipboard)
+      return;
+    try {
+      await navigator.clipboard.writeText(referenceNo);
+      setCopiedRef(true);
+      window.setTimeout(() => setCopiedRef(false), 2000);
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const showSectionC =
+    applyingClass !== "" && CLASSES_SHOWING_PREV_ACADEMICS.has(applyingClass);
+  const requireSectionC =
+    applyingClass !== "" && CLASSES_REQUIRING_PREV_ACADEMICS.has(applyingClass);
+  const isClassNineOrTen =
+    applyingClass === "Class IX" || applyingClass === "Class X";
+  const isClassTen = applyingClass === "Class X";
+
+  const schoolName = displaySetting(settings.school_name, "Sigma Public School");
+  const affiliationNo = displaySetting(
+    disclosure.affiliation_no,
+    "To be updated by School Office"
+  );
+  const schoolCode = displaySetting(
+    disclosure.school_code,
+    "To be updated by School Office"
+  );
+
+  // Admissions Closed Banner (when toggled off in school_settings)
+  if (!admissionsOpen) {
+    return (
+      <div className="rounded-2xl border-2 border-[#B3AA96] bg-[#FAF8F4] p-6 text-center space-y-4">
+        <AlertTriangle
+          className="mx-auto h-8 w-8 text-amber-700"
+          aria-hidden="true"
+        />
+        <h3 className="font-heading text-xl font-bold text-[#102B52]">
+          Online Admissions Currently Closed (Session {activeSession})
+        </h3>
+        <p className="mx-auto max-w-xl text-sm text-[#2B384A]">
+          {settings.admissions_closed_message ||
+            "Online admissions for the current session are closed. Please contact the School Office in Khordha."}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          {telHref && (
+            <a
+              href={telHref}
+              className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+            >
+              <Phone className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+              <span>Call School Office</span>
+            </a>
+          )}
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-600"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>WhatsApp Office</span>
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Confirmation View + Filled A4 Print Sheet
+  if (referenceNo) {
+    const whatsappText = encodeURIComponent(
+      `Hello Sigma Public School Office, I have submitted the Admission Application Form (Ref: ${referenceNo}) for ${studentName.trim()} (${applyingClass}, Session ${activeSession}).`
+    );
+    const whatsappHref = whatsappUrl ? `${whatsappUrl}?text=${whatsappText}` : "";
+
+    return (
+      <div ref={confirmationRef} className="scroll-mt-28 space-y-6">
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print animate-fade-up rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-5 sm:p-8"
+        >
+          <div className="flex items-start gap-3">
+            <CheckCircle2
+              className="animate-success-pop mt-0.5 h-7 w-7 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1 space-y-3">
+              <h3 className="font-heading text-xl font-bold text-emerald-950">
+                Admission Application Recorded
+              </h3>
+              <p className="text-sm text-emerald-900">
+                Your application for <strong>{studentName.trim()}</strong> (
+                <strong>{applyingClass}</strong>, Session {activeSession}) has been
+                submitted to Sigma Public School, Khordha.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rounded-xl border border-emerald-300 bg-[#FAF8F4] px-4 py-2 font-mono text-base font-bold text-[#102B52] break-all">
+                  {referenceNo}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyRef}
+                  className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] cursor-pointer"
+                >
+                  {copiedRef ? (
+                    <>
+                      <Check className="h-4 w-4 text-emerald-700 animate-success-pop" />
+                      <span className="text-emerald-800">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      <span>Copy Reference</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
+                >
+                  <Printer className="h-4 w-4 text-[#D9A441]" />
+                  <span>Print Filled Form (A4)</span>
+                </button>
+              </div>
+
+              {isClassTen && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+                  <strong>CBSE Rule 7.3 — Manual Principal Review:</strong> Your
+                  Class X application is marked{" "}
+                  <strong>Pending Principal Eligibility Review</strong>. Please bring
+                  Class IX pass/registration documents &amp; transfer proof to the
+                  Khordha School Office.
+                </div>
+              )}
+
+              {email.trim() && (
+                <div className="flex items-center gap-2 rounded-xl border border-[#D9A441]/60 bg-[#FAF8F4] px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#102B52]">
+                  <MailCheck className="h-4 w-4 shrink-0 text-[#1D4F91]" />
+                  <span>
+                    Confirmation email queued for{" "}
+                    <span className="underline decoration-[#D9A441]">
+                      {email.trim()}
+                    </span>
+                    .
+                  </span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                {telHref && (
+                  <a
+                    href={telHref}
+                    className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-4 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0]"
+                  >
+                    <Phone className="h-4 w-4 text-[#1D4F91]" />
+                    <span>Call School Office</span>
+                  </a>
+                )}
+                {whatsappHref && (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>WhatsApp Office</span>
+                  </a>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleReset}
+                  className="min-h-11"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  <span>Submit Another Application</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Printable Filled A4 Summary Sheet */}
+        <div className="rounded-xl border-2 border-[#102B52] bg-white p-5 sm:p-6 text-[#1E2A3A] space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#102B52] pb-4">
+            <div className="flex items-center gap-3">
+              <Image
+                src={settings.logo_url || "/school-assets/logo.jpg"}
+                alt={`${schoolName} Crest`}
+                width={56}
+                height={56}
+                className="h-14 w-14 rounded-lg border border-[#B3AA96] object-contain"
+              />
+              <div>
+                <h4 className="font-heading text-lg font-bold text-[#102B52]">
+                  {schoolName.toUpperCase()}
+                </h4>
+                <p className="text-xs text-[#2B384A]">
+                  {settings.address_line} • Tel: {settings.phone}
+                </p>
+                <p className="text-[11px] font-semibold text-[#1D4F91]">
+                  Affiliation No: {affiliationNo} • School Code: {schoolCode}
+                </p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-[10px] font-bold uppercase text-[#4A586E]">
+                Application Reference
+              </div>
+              <div className="font-mono text-sm font-bold text-[#102B52]">
+                {referenceNo}
+              </div>
+              <div className="mt-1 inline-block border border-dashed border-[#102B52] px-3 py-4 text-[10px] text-[#4A586E]">
+                Passport Photo (3.5×4.5 cm)
+              </div>
+            </div>
+          </div>
+
+          <div className="text-center font-heading text-xs font-bold uppercase tracking-wider text-[#102B52]">
+            Sigma Public School Admission Application Form — CBSE and applicable Odisha requirements aligned (Session {activeSession})
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs border border-[#CBD5E1] p-3 rounded-lg">
+            <div><strong>Class Seeking Admission:</strong> {applyingClass}</div>
+            <div><strong>Student Name:</strong> {studentName.toUpperCase()}</div>
+            <div><strong>Date of Birth:</strong> {dateOfBirth}</div>
+            <div><strong>Gender / Nationality:</strong> {gender} / {nationality}</div>
+            <div><strong>Father&apos;s Name:</strong> {fatherName || "—"}</div>
+            <div><strong>Mother&apos;s Name:</strong> {motherName || "—"}</div>
+            {guardianName && (
+              <div className="sm:col-span-2">
+                <strong>Lawful Guardian:</strong> {guardianName} ({guardianRelationship})
+              </div>
+            )}
+            <div><strong>Primary Mobile:</strong> +91 {primaryMobile}</div>
+            <div><strong>Email:</strong> {email || "—"}</div>
+            <div className="sm:col-span-2">
+              <strong>Address:</strong> {addressLine}, {city}, {stateName} — {pinCode}
+            </div>
+            {showSectionC && (
+              <>
+                <div><strong>Previous School:</strong> {previousSchool || "—"}</div>
+                <div><strong>TC Status:</strong> {tcStatus || "—"}</div>
+              </>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 pt-6 text-xs">
+            <div className="border-t border-[#475569] pt-2">
+              <strong>Parent / Lawful Guardian Signature &amp; Date</strong>
+            </div>
+            <div className="border border-[#94A3B8] p-2.5 rounded">
+              <p className="font-bold text-[10px] uppercase text-[#102B52]">
+                For Office Use Only
+              </p>
+              <p className="mt-1 text-[11px]">
+                Docs Verified By: ______________ Class Allotted: _______
+              </p>
+              <p className="mt-3 text-[11px]">
+                Principal Signature &amp; School Seal: ____________________
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="space-y-6 text-[#1E2A3A]"
+      aria-label="Sigma Public School Admission Application Form"
+    >
+      {/* Hidden Spam Honeypot */}
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="adm_website_url">Leave empty</label>
+        <input
+          id="adm_website_url"
+          name="website_url"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
+
+      {/* Official Letterhead Block */}
+      <div className="cbse-print-section rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-[#B3AA96] pb-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <Image
+              src={settings.logo_url || "/school-assets/logo.jpg"}
+              alt={`${schoolName} Logo`}
+              width={64}
+              height={64}
+              className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-xl border border-[#B3AA96] bg-white object-contain"
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4F91]">
+                Est. {settings.established_year || 1994} • Pre-Nursery to Class X
+              </p>
+              <h3 className="font-heading text-lg sm:text-xl font-bold text-[#102B52] break-words">
+                {schoolName.toUpperCase()}
+              </h3>
+              <p className="text-xs text-[#2B384A] break-words">
+                {settings.address_line}
+              </p>
+              <p className="mt-0.5 text-xs text-[#2B384A]">
+                Affiliation No: <strong>{affiliationNo}</strong> • School Code:{" "}
+                <strong>{schoolCode}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div className="hidden sm:flex shrink-0 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#9E947E] bg-[#EFECE4] px-3 py-3 text-center w-[120px] h-[145px]">
+            <span className="text-[10px] font-bold uppercase text-[#102B52] leading-tight">
+              Passport Size Photo
+            </span>
+            <span className="mt-1 text-[10px] text-[#4A586E]">3.5 cm × 4.5 cm</span>
+            <span className="mt-1 text-[9px] text-[#4A586E]">
+              (For Office Printout)
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-3 rounded-xl bg-[#102B52] px-4 py-2.5 text-center text-white">
+          <p className="font-heading text-xs sm:text-sm font-bold tracking-wide">
+            Sigma Public School Admission Application Form — CBSE and applicable Odisha requirements aligned
+          </p>
+          <p className="text-[11px] text-[#E8C57B] font-semibold">
+            Academic Session: {activeSession}
+          </p>
+        </div>
+
+        {/* Corrected RTE Act, 2009 Section 13 Notice */}
+        <div className="mt-3 rounded-xl border border-[#D9A441]/70 bg-[#EFECE4] px-3.5 py-2.5 text-xs leading-relaxed text-[#1E2A3A]">
+          <strong className="text-[#102B52]">RTE Act, 2009 (Section 13) Notice:</strong>{" "}
+          In accordance with Section 13 of the Right of Children to Free and Compulsory Education (RTE) Act, 2009, no school or person shall, while admitting a child, collect any <strong>capitation fee</strong> or subject the child or their parents/guardian to any <strong>screening procedure</strong>.{" "}
+          <span className="text-[#2B384A]">
+            (This website does not collect online fees; admission formalities are completed at the School Office.)
+          </span>
+        </div>
+      </div>
+
+      {/* SECTION A */}
+      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+        <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+          Section A — Admission &amp; Student Particulars
+        </div>
+        <div className="p-4 sm:p-6 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <label
+                htmlFor="adm_session"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Academic Session
+              </label>
+              <input
+                id="adm_session"
+                type="text"
+                readOnly
+                value={activeSession}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#B3AA96] bg-[#EFECE4] px-3 py-2 text-base sm:text-sm font-semibold text-[#102B52]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_class"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Class Seeking Admission <span className="text-red-600">*</span>
+              </label>
+              <select
+                ref={classRef}
+                id="adm_class"
+                value={applyingClass}
+                onChange={(e) => {
+                  setApplyingClass(e.target.value as AllowedClass | "");
+                  clearErr("applyingClass");
+                }}
+                aria-invalid={Boolean(errors.applyingClass)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm font-medium text-[#1E2A3A]"
+              >
+                <option value="">Select Class (Pre-Nursery – Class X)</option>
+                {ALLOWED_CLASSES.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+              {errors.applyingClass && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.applyingClass}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_gender"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Gender <span className="text-red-600">*</span>
+              </label>
+              <select
+                ref={genderRef}
+                id="adm_gender"
+                value={gender}
+                onChange={(e) => {
+                  setGender(
+                    e.target.value as "Male" | "Female" | "Other" | ""
+                  );
+                  clearErr("gender");
+                }}
+                aria-invalid={Boolean(errors.gender)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+              {errors.gender && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.gender}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="adm_student_name"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Student&apos;s Full Name (as per Birth Certificate / TC){" "}
+                <span className="text-red-600">*</span>
+              </label>
+              <input
+                ref={studentNameRef}
+                id="adm_student_name"
+                type="text"
+                autoComplete="name"
+                maxLength={120}
+                value={studentName}
+                onChange={(e) => {
+                  setStudentName(e.target.value);
+                  clearErr("studentName");
+                }}
+                aria-invalid={Boolean(errors.studentName)}
+                placeholder="IN BLOCK LETTERS"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm uppercase"
+              />
+              {errors.studentName && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.studentName}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_dob"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Date of Birth <span className="text-red-600">*</span>
+              </label>
+              <input
+                ref={dobRef}
+                id="adm_dob"
+                type="date"
+                value={dateOfBirth}
+                onChange={(e) => {
+                  setDateOfBirth(e.target.value);
+                  clearErr("dateOfBirth");
+                }}
+                aria-invalid={Boolean(errors.dateOfBirth)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {computedAge && (
+                <p className="mt-1 text-[11px] font-semibold text-[#1D4F91]">
+                  Age as of {cutoffLabel}:{" "}
+                  <strong>
+                    {computedAge.years} yrs {computedAge.months} mos
+                  </strong>
+                  {ageNormYears !== null &&
+                    ` (Indicative norm for ${applyingClass}: ${ageNormYears}+ yrs; School Office verifies applicable Odisha/CBSE age criteria)`}
+                </p>
+              )}
+              {errors.dateOfBirth && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.dateOfBirth}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label
+                htmlFor="adm_category"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Category (Optional)
+              </label>
+              <select
+                id="adm_category"
+                value={socialCategory}
+                onChange={(e) => setSocialCategory(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="">Prefer not to say</option>
+                <option value="General">General</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="OBC">OBC</option>
+                <option value="EWS">EWS</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_nationality"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Nationality
+              </label>
+              <input
+                id="adm_nationality"
+                type="text"
+                maxLength={60}
+                value={nationality}
+                onChange={(e) => setNationality(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_tongue"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Mother Tongue (Optional)
+              </label>
+              <input
+                id="adm_tongue"
+                type="text"
+                maxLength={60}
+                value={motherTongue}
+                onChange={(e) => setMotherTongue(e.target.value)}
+                placeholder="e.g., Odia, Hindi"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_blood"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Blood Group (Optional)
+              </label>
+              <select
+                id="adm_blood"
+                value={bloodGroup}
+                onChange={(e) => setBloodGroup(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="">Not specified</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Private Accessibility / Learning Support (Strictly Optional & Private) */}
+          <div className="rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-3.5 space-y-2">
+            <label className="flex min-h-11 items-start gap-3 text-xs font-semibold text-[#102B52] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={requiresSupport}
+                onChange={(e) => setRequiresSupport(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-[#9E947E] text-[#102B52]"
+              />
+              <span>
+                Child requires classroom accessibility or learning-support
+                accommodations (Optional — kept strictly private for Principal &amp;
+                Counsellor review)
+              </span>
+            </label>
+            {requiresSupport && (
+              <textarea
+                rows={2}
+                maxLength={400}
+                value={supportNotes}
+                onChange={(e) => setSupportNotes(e.target.value)}
+                placeholder="Briefly describe required classroom or accessibility support..."
+                aria-label="Accessibility support notes"
+                className="min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base sm:text-sm"
+              />
+            )}
+          </div>
+
+          {/* CBSE Rule 6.5 & Rule 7.3 Advisories */}
+          {isClassNineOrTen && (
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-2 text-xs text-amber-950">
+              <p className="font-bold">
+                CBSE Examination Bye-Laws — Rule 6.5 (Class IX &amp; X Admission Cutoff)
+              </p>
+              <p>
+                Admissions to Class IX and above are generally permitted only up to{" "}
+                <strong>31st August</strong> of the academic session, subject to
+                fulfilling the mandatory <strong>75% attendance</strong> norm. Post-31st
+                August admissions require prior approval from the CBSE Competent
+                Authority.
+              </p>
+              <label className="flex min-h-11 items-center gap-2.5 font-semibold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rule65PostCutoff}
+                  onChange={(e) => setRule65PostCutoff(e.target.checked)}
+                  className="h-4 w-4 rounded border-amber-700"
+                />
+                <span>
+                  This application is submitted after 31st August (requires CBSE
+                  exception approval)
+                </span>
+              </label>
+            </div>
+          )}
+
+          {isClassTen && (
+            <div className="rounded-xl border-2 border-amber-500 bg-amber-50 p-4 space-y-3 text-xs text-amber-950">
+              <p className="font-bold text-sm">
+                CBSE Rule 7.3 Advisory — Direct Admission to Class X (Manual Principal Review Required)
+              </p>
+              <p>
+                Under CBSE norms, Class IX &amp; X form a two-year integrated course. Direct admission to Class X is considered only in genuine parent-transfer / family-relocation cases after passing Class IX from a recognized/affiliated board, subject to <strong>manual Principal-level eligibility review</strong> and CBSE Regional Office approval.
+              </p>
+              <div>
+                <label
+                  htmlFor="adm_rule73"
+                  className="block font-bold text-[#102B52]"
+                >
+                  Transfer / Relocation Reason (Required for Class X Review){" "}
+                  <span className="text-red-600">*</span>
+                </label>
+                <textarea
+                  ref={rule73Ref}
+                  id="adm_rule73"
+                  rows={2}
+                  maxLength={500}
+                  value={rule73Reason}
+                  onChange={(e) => {
+                    setRule73Reason(e.target.value);
+                    clearErr("rule73Reason");
+                  }}
+                  placeholder="e.g., Parent transferred to Khordha; student passed Class IX from a CBSE-affiliated school..."
+                  className="mt-1 min-h-11 w-full rounded-xl border border-amber-400 bg-white px-3 py-2 text-base sm:text-sm"
+                />
+                {errors.rule73Reason && (
+                  <p className="mt-1 font-medium text-red-700">
+                    {errors.rule73Reason}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label
+                  htmlFor="adm_reg_no"
+                  className="block font-bold text-[#102B52]"
+                >
+                  Class IX CBSE / Board Registration No. (Optional)
+                </label>
+                <input
+                  id="adm_reg_no"
+                  type="text"
+                  maxLength={60}
+                  value={previousBoardRegNo}
+                  onChange={(e) => setPreviousBoardRegNo(e.target.value)}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-amber-400 bg-white px-3 py-2 text-base sm:text-sm"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* SECTION B */}
+      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+        <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+          Section B — Parent / Lawful Guardian Particulars
+        </div>
+        <div className="p-4 sm:p-6 space-y-4">
+          <p className="text-xs text-[#2B384A]">
+            Provide at least one parent&apos;s name (Father or Mother) or a Lawful
+            Guardian with relationship.
+          </p>
+          {errors.parentOrGuardian && (
+            <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+              {errors.parentOrGuardian}
+            </p>
+          )}
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="adm_father"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Father&apos;s Full Name
+              </label>
+              <input
+                ref={fatherRef}
+                id="adm_father"
+                type="text"
+                maxLength={120}
+                value={fatherName}
+                onChange={(e) => {
+                  setFatherName(e.target.value);
+                  clearErr("parentOrGuardian");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="adm_father_occ"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Father&apos;s Occupation (Optional)
+              </label>
+              <input
+                id="adm_father_occ"
+                type="text"
+                maxLength={120}
+                value={fatherOccupation}
+                onChange={(e) => setFatherOccupation(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_mother"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Mother&apos;s Full Name
+              </label>
+              <input
+                id="adm_mother"
+                type="text"
+                maxLength={120}
+                value={motherName}
+                onChange={(e) => {
+                  setMotherName(e.target.value);
+                  clearErr("parentOrGuardian");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="adm_mother_occ"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Mother&apos;s Occupation (Optional)
+              </label>
+              <input
+                id="adm_mother_occ"
+                type="text"
+                maxLength={120}
+                value={motherOccupation}
+                onChange={(e) => setMotherOccupation(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_guardian"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Lawful Guardian Name (if applicable)
+              </label>
+              <input
+                id="adm_guardian"
+                type="text"
+                maxLength={120}
+                value={guardianName}
+                onChange={(e) => {
+                  setGuardianName(e.target.value);
+                  clearErr("parentOrGuardian");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="adm_guardian_rel"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Guardian Relationship
+              </label>
+              <input
+                id="adm_guardian_rel"
+                type="text"
+                maxLength={80}
+                value={guardianRelationship}
+                onChange={(e) => {
+                  setGuardianRelationship(e.target.value);
+                  clearErr("parentOrGuardian");
+                }}
+                placeholder="e.g., Maternal Uncle, Grandparent"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label
+                htmlFor="adm_mobile"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Primary Mobile (10-digit) <span className="text-red-600">*</span>
+              </label>
+              <input
+                ref={mobileRef}
+                id="adm_mobile"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                maxLength={10}
+                value={primaryMobile}
+                onChange={(e) => {
+                  setPrimaryMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
+                  clearErr("primaryMobile");
+                }}
+                placeholder="9439XXXXXX"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.primaryMobile && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.primaryMobile}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_alt_mobile"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Alternate / WhatsApp (Optional)
+              </label>
+              <input
+                id="adm_alt_mobile"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={alternateMobile}
+                onChange={(e) => {
+                  setAlternateMobile(
+                    e.target.value.replace(/\D/g, "").slice(0, 10)
+                  );
+                  clearErr("alternateMobile");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.alternateMobile && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.alternateMobile}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_email"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Parent Email (Optional)
+              </label>
+              <input
+                id="adm_email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                maxLength={160}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearErr("email");
+                }}
+                placeholder="parent@example.com"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.email && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-12">
+            <div className="sm:col-span-6">
+              <label
+                htmlFor="adm_address"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Residential Address <span className="text-red-600">*</span>
+              </label>
+              <input
+                ref={addressRef}
+                id="adm_address"
+                type="text"
+                maxLength={300}
+                value={addressLine}
+                onChange={(e) => {
+                  setAddressLine(e.target.value);
+                  clearErr("addressLine");
+                }}
+                placeholder="House / Plot No., Street / Locality"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.addressLine && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.addressLine}
+                </p>
+              )}
+            </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="adm_city"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                City / Town
+              </label>
+              <input
+                id="adm_city"
+                type="text"
+                maxLength={80}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="adm_state"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                State
+              </label>
+              <input
+                id="adm_state"
+                type="text"
+                maxLength={80}
+                value={stateName}
+                onChange={(e) => setStateName(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="adm_pin"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                PIN Code <span className="text-red-600">*</span>
+              </label>
+              <input
+                ref={pinRef}
+                id="adm_pin"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                value={pinCode}
+                onChange={(e) => {
+                  setPinCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                  clearErr("pinCode");
+                }}
+                placeholder="752055"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.pinCode && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.pinCode}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION C */}
+      {showSectionC && (
+        <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+          <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+            Section C — Previous Academic Record{" "}
+            {requireSectionC ? "(Required for Classes II–X)" : "(If Applicable)"}
+          </div>
+          <div className="p-4 sm:p-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <label
+                htmlFor="adm_prev_school"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Previous School Name{" "}
+                {requireSectionC && <span className="text-red-600">*</span>}
+              </label>
+              <input
+                ref={prevSchoolRef}
+                id="adm_prev_school"
+                type="text"
+                maxLength={200}
+                value={previousSchool}
+                onChange={(e) => {
+                  setPreviousSchool(e.target.value);
+                  clearErr("previousSchool");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.previousSchool && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.previousSchool}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_prev_board"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Previous Board
+              </label>
+              <select
+                id="adm_prev_board"
+                value={previousBoard}
+                onChange={(e) => setPreviousBoard(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE">ICSE</option>
+                <option value="BSE Odisha">BSE Odisha (State Board)</option>
+                <option value="Other">Other Recognized Board</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_last_class"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Last Class Attended{" "}
+                {requireSectionC && <span className="text-red-600">*</span>}
+              </label>
+              <input
+                id="adm_last_class"
+                type="text"
+                maxLength={40}
+                value={lastClassAttended}
+                onChange={(e) => {
+                  setLastClassAttended(e.target.value);
+                  clearErr("lastClassAttended");
+                }}
+                placeholder="e.g., Class IV"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+              {errors.lastClassAttended && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.lastClassAttended}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_pass_year"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Year of Passing
+              </label>
+              <input
+                id="adm_pass_year"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
+                value={yearOfPassing}
+                onChange={(e) => setYearOfPassing(e.target.value)}
+                placeholder="e.g., 2027"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="adm_tc"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Transfer Certificate (TC) Status{" "}
+                {requireSectionC && <span className="text-red-600">*</span>}
+              </label>
+              <select
+                id="adm_tc"
+                value={tcStatus}
+                onChange={(e) => {
+                  setTcStatus(e.target.value as TcStatus | "");
+                  clearErr("tcStatus");
+                }}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              >
+                <option value="">Select TC Status</option>
+                {TC_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              {errors.tcStatus && (
+                <p className="mt-1 text-xs font-medium text-red-700">
+                  {errors.tcStatus}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* SECTION D */}
+      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+        <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+          Section D — Document Checklist (In-Person Verification at School Office)
+        </div>
+        <div className="p-4 sm:p-6">
+          <p className="text-xs text-[#2B384A] mb-3">
+            No online file uploads or Aadhaar numbers are collected on this form. Please
+            bring the following originals/copies when visiting the School Office:
+          </p>
+          <ul className="grid gap-2.5 sm:grid-cols-2 text-xs text-[#1E2A3A]">
+            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
+              <span>Municipal / Gram Panchayat Birth Certificate (Pre-Nursery–Class I)</span>
+            </li>
+            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
+              <span>Original Transfer Certificate (TC) &amp; Report Card (Classes II–X)</span>
+            </li>
+            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
+              <span>3 Passport Photos of Student + 1 each of Parent / Guardian</span>
+            </li>
+            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
+              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
+              <span>
+                Proof of Residence (e.g., Utility Bill / Voter ID / optional Aadhaar —
+                verified in person only)
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      {/* SECTION E */}
+      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+        <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+          Section E — Declarations, DPDP Verifiable Parental Consent &amp; Submit
+        </div>
+        <div className="p-4 sm:p-6 space-y-3.5">
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-3.5 text-xs sm:text-sm text-[#1E2A3A] cursor-pointer">
+            <input
+              ref={cbseDeclRef}
+              type="checkbox"
+              checked={cbseDeclaration}
+              onChange={(e) => {
+                setCbseDeclaration(e.target.checked);
+                clearErr("cbseDeclaration");
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#9E947E] text-[#102B52]"
+            />
+            <span>
+              <strong>Truthfulness Declaration:</strong> I declare that the
+              student&apos;s Name and Date of Birth above match the Birth Certificate /
+              Transfer Certificate (essential for CBSE Class IX/X registration).{" "}
+              <span className="text-red-600">*</span>
+            </span>
+          </label>
+          {errors.cbseDeclaration && (
+            <p className="text-xs font-medium text-red-700">
+              {errors.cbseDeclaration}
+            </p>
+          )}
+
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-3.5 text-xs sm:text-sm text-[#1E2A3A] cursor-pointer">
+            <input
+              ref={dpdpRef}
+              type="checkbox"
+              checked={dpdpConsent}
+              onChange={(e) => {
+                setDpdpConsent(e.target.checked);
+                clearErr("dpdpConsent");
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#9E947E] text-[#102B52]"
+            />
+            <span>
+              <strong>DPDP Act, 2023 Parental Consent:</strong> I consent to Sigma Public
+              School, Khordha processing my child&apos;s and my details strictly for
+              admission evaluation and office communication, as described in the{" "}
+              <Link
+                href="/privacy-policy"
+                className="font-semibold text-[#1D4F91] underline"
+              >
+                Privacy Policy
+              </Link>
+              . <span className="text-red-600">*</span>
+            </span>
+          </label>
+          {errors.dpdpConsent && (
+            <p className="text-xs font-medium text-red-700">{errors.dpdpConsent}</p>
+          )}
+
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#1D4F91]/30 bg-[#E4DDD0] p-3.5 text-xs sm:text-sm text-[#102B52] cursor-pointer">
+            <input
+              ref={adultRef}
+              type="checkbox"
+              checked={parentAdultConfirmed}
+              onChange={(e) => {
+                setParentAdultConfirmed(e.target.checked);
+                clearErr("parentAdultConfirmed");
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#9E947E] text-[#102B52]"
+            />
+            <span>
+              <ShieldCheck className="mr-1 inline h-4 w-4 text-[#1D4F91]" />
+              <strong>Verifiable Adult Parent / Guardian Confirmation (DPDP Rules 2025):</strong>{" "}
+              I confirm that I am an adult (18+ years) parent or lawful guardian of this
+              child, and I understand my adult identity will be verified in person at the
+              School Office prior to final enrolment.{" "}
+              <span className="text-red-600">*</span>
+            </span>
+          </label>
+          {errors.parentAdultConfirmed && (
+            <p className="text-xs font-medium text-red-700">
+              {errors.parentAdultConfirmed}
+            </p>
+          )}
+
+          {TURNSTILE_SITE_KEY && (
+            <div className="no-print w-full overflow-x-auto pt-1">
+              <div
+                ref={turnstileContainerRef}
+                data-size="flexible"
+                className="min-h-[65px]"
+              />
+            </div>
+          )}
+
+          {serverError && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="no-print animate-tab-enter rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            >
+              {serverError}
+            </div>
+          )}
+
+          <div className="no-print flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2 overflow-x-clip">
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className={`group min-h-[48px] w-full sm:w-auto ${
+                buttonShake ? "animate-button-shake" : ""
+              }`}
+            >
+              {isSubmitting ? (
+                <span className="inline-flex items-center gap-2">
+                  {isLaunchingPlane ? (
+                    <Send className="h-4 w-4 text-[#D9A441] animate-plane-launch" />
+                  ) : (
+                    <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" />
+                  )}
+                  <span>Submitting Application…</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-2">
+                  <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span>
+                    {serverError ? "Try Again" : "Submit Admission Application"}
+                  </span>
+                </span>
+              )}
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => window.print()}
+              className="min-h-[48px] w-full sm:w-auto"
+            >
+              <Printer className="h-4 w-4" />
+              <span>Print Blank Form (A4)</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              disabled={isSubmitting}
+              onClick={handleReset}
+              className="min-h-[48px] w-full sm:w-auto"
+            >
+              <RotateCcw className="h-4 w-4" />
+              <span>Reset</span>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Print-Only Signature & Office Use Block */}
+      <div className="print-only-block border-t-2 border-[#102B52] pt-4 text-xs">
+        <div className="grid grid-cols-2 gap-6">
+          <div className="pt-8 border-b border-[#475569] pb-1">
+            <strong>Parent / Lawful Guardian Signature &amp; Date</strong>
+          </div>
+          <div className="rounded border border-[#64748B] p-3">
+            <p className="font-bold uppercase text-[#102B52]">For Office Use Only</p>
+            <p className="mt-1">Application Ref No: _____________________</p>
+            <p className="mt-1">Documents Verified By: ___________________</p>
+            <p className="mt-1">Class Allotted: __________ Admission No: ________</p>
+            <p className="mt-3">Principal&apos;s Signature &amp; School Seal: __________</p>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

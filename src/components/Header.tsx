@@ -213,7 +213,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           </nav>
 
           <Link
-            href="/admissions"
+            href="/admissions#admission-form"
             className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
           >
             <span>Admissions</span>
@@ -293,10 +293,10 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               <span>Mandatory Public Disclosure</span>
             </Link>
             <Link
-              href="/admissions"
+              href="/admissions#admission-form"
               className="sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
             >
-              Submit Admission Enquiry
+              Apply / Admission Form
             </Link>
             {(!isPlaceholderValue(settings.phone) &&
               normalizeTelHref(settings.phone) !== "") ||

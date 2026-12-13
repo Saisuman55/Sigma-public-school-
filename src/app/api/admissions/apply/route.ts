@@ -1,0 +1,195 @@
+import { after, NextResponse, type NextRequest } from "next/server";
+import { buildAdmissionOutboxJobPayloads } from "@/lib/admission-email";
+import { getSchoolSettings } from "@/lib/data";
+import { processEmailOutboxBatch } from "@/lib/email-outbox";
+import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
+import { createServiceRoleClient } from "@/lib/supabase/admin";
+import { verifyTurnstileToken } from "@/lib/turnstile";
+import {
+  admissionApplicationSchema,
+  MAX_ADMISSION_BODY_BYTES,
+} from "@/lib/validation/admission-application";
+import {
+  isTrustedSameOriginRequest,
+  readBoundedJsonBody,
+} from "@/lib/validation/enquiry";
+
+export async function POST(request: NextRequest) {
+  if (!isTrustedSameOriginRequest(request)) {
+    return NextResponse.json(
+      { error: "Cross-origin admission application is not permitted." },
+      { status: 403 }
+    );
+  }
+
+  const settings = await getSchoolSettings();
+  if (settings.admissions_open === false) {
+    return NextResponse.json(
+      {
+        error:
+          settings.admissions_closed_message ||
+          "Online admissions for the current session are closed. Please contact the School Office.",
+      },
+      { status: 403 }
+    );
+  }
+
+  const bodyResult = await readBoundedJsonBody(request, MAX_ADMISSION_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return NextResponse.json(
+      { error: bodyResult.error },
+      { status: bodyResult.status }
+    );
+  }
+
+  const parsed = admissionApplicationSchema.safeParse(bodyResult.data);
+  if (!parsed.success) {
+    const firstIssue = parsed.error.issues[0];
+    return NextResponse.json(
+      { error: firstIssue?.message || "Invalid admission application." },
+      { status: 400 }
+    );
+  }
+
+  const data = parsed.data;
+
+  // Honeypot check
+  if (data.website_url.trim() !== "") {
+    return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
+  }
+
+  // Distributed rate limiting (no silent fallback)
+  const rateCheck = await checkEnquiryRateLimit(request);
+  if (rateCheck.unavailable) {
+    return NextResponse.json(
+      {
+        error:
+          "Admission submission rate-limiting is temporarily unavailable. Please try again shortly or visit the School Office.",
+      },
+      { status: 503 }
+    );
+  }
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      { error: "Too many submissions from this network. Please try again in a few minutes." },
+      { status: 429 }
+    );
+  }
+
+  // Server-side Turnstile verification
+  const clientIp = extractTrustedClientIp(request);
+  const turnstileResult = await verifyTurnstileToken({
+    token: data.turnstile_token,
+    remoteIp: clientIp,
+  });
+  if (!turnstileResult.ok) {
+    return NextResponse.json(
+      { error: turnstileResult.error || "Human verification failed." },
+      { status: 400 }
+    );
+  }
+
+  const supabaseAdmin = createServiceRoleClient();
+  if (!supabaseAdmin) {
+    return NextResponse.json(
+      {
+        error:
+          "Admission database is not configured yet. Please contact the School Office directly.",
+      },
+      { status: 503 }
+    );
+  }
+
+  const outboxJobs = await buildAdmissionOutboxJobPayloads(data);
+
+  const { data: rpcRows, error } = await supabaseAdmin.rpc(
+    "create_admission_application_with_outbox",
+    {
+      p_application: {
+        idempotency_key: data.idempotency_key || null,
+        academic_session:
+          data.academic_session || settings.active_academic_session || "2027-28",
+        applying_class: data.applying_class,
+        student_name: data.student_name,
+        date_of_birth: data.date_of_birth,
+        gender: data.gender,
+        social_category: data.social_category,
+        nationality: data.nationality,
+        mother_tongue: data.mother_tongue,
+        blood_group: data.blood_group,
+        requires_accessibility_support: data.requires_accessibility_support,
+        accessibility_support_notes: data.accessibility_support_notes,
+        father_name: data.father_name,
+        father_occupation: data.father_occupation,
+        mother_name: data.mother_name,
+        mother_occupation: data.mother_occupation,
+        guardian_name: data.guardian_name,
+        guardian_relationship: data.guardian_relationship,
+        primary_mobile: data.primary_mobile,
+        alternate_mobile: data.alternate_mobile,
+        email: data.email,
+        address_line: data.address_line,
+        city: data.city,
+        state: data.state,
+        pin_code: data.pin_code,
+        previous_school: data.previous_school,
+        previous_board: data.previous_board,
+        last_class_attended: data.last_class_attended,
+        year_of_passing: data.year_of_passing,
+        tc_status: data.tc_status,
+        previous_board_reg_no: data.previous_board_reg_no,
+        rule_7_3_transfer_reason: data.rule_7_3_transfer_reason,
+        rule_6_5_post_cutoff: data.rule_6_5_post_cutoff,
+        cbse_declaration: data.cbse_declaration,
+        dpdp_consent: data.dpdp_consent,
+        dpdp_consent_version: "DPDP-2023-R2025-v1",
+        dpdp_consent_at: new Date().toISOString(),
+        parent_adult_confirmed: data.parent_adult_confirmed,
+        parent_adult_verification_method:
+          "SELF_ATTESTED_ADULT_DECLARATION_AND_OFFICE_ID",
+        utm_source: data.utm_source,
+        utm_medium: data.utm_medium,
+        utm_campaign: data.utm_campaign,
+      },
+      p_outbox_jobs: outboxJobs,
+    }
+  );
+
+  if (error) {
+    console.error("[admissions/apply] rpc_failed", { code: error.code });
+    return NextResponse.json(
+      { error: "Failed to save admission application. Please try again." },
+      { status: 500 }
+    );
+  }
+
+  const row = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+  const referenceNo = (row as { reference_no?: string } | null)?.reference_no;
+
+  if (!referenceNo) {
+    return NextResponse.json(
+      { error: "Unexpected response saving admission application." },
+      { status: 500 }
+    );
+  }
+
+  if (outboxJobs.length > 0) {
+    after(async () => {
+      try {
+        await processEmailOutboxBatch("admission-apply-after", 5);
+      } catch (err) {
+        console.error("[admissions/apply] after_outbox_failed", {
+          message: err instanceof Error ? err.message : "unknown",
+        });
+      }
+    });
+  }
+
+  return NextResponse.json(
+    {
+      referenceNo,
+      createdAt: new Date().toISOString(),
+    },
+    { status: 201 }
+  );
+}

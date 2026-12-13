@@ -515,19 +515,32 @@ dialog::backdrop {
   }
 }
 
-/* Print-friendly styles for Mandatory Public Disclosure */
+.print-only-block {
+  display: none;
+}
+
+/* Print-friendly styles for Mandatory Public Disclosure & CBSE Admission Form */
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
   header,
   footer,
   .no-print {
     display: none !important;
   }
 
+  .print-only-block {
+    display: block !important;
+  }
+
   html,
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
-    font-size: 11pt !important;
+    font-size: 10.5pt !important;
   }
 
   main {
@@ -535,12 +548,13 @@ dialog::backdrop {
     margin: 0 !important;
   }
 
-  section {
+  section,
+  .cbse-print-section {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none !important;
     background: #FFFFFF !important;
-    border-color: #CBD5E1 !important;
+    border-color: #94A3B8 !important;
   }
 
   a[href^="http"]::after {

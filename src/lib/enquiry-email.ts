@@ -15,7 +15,7 @@ export interface EnquiryNotificationPayload {
   message: string;
 }
 
-function escapeHtml(input: string): string {
+export function escapeHtml(input: string): string {
   return input
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

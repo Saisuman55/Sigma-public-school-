@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
+  ClipboardList,
   ExternalLink,
   FileCheck2,
   Inbox,
@@ -20,6 +21,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/admissions", label: "CBSE Applications", icon: ClipboardList },
   { href: "/admin/enquiries", label: "Admission Enquiries", icon: Inbox },
   { href: "/admin/notices", label: "Notices, Events & Gallery", icon: Bell },
   { href: "/admin/disclosure", label: "Public Disclosure", icon: FileCheck2 },

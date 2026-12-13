@@ -44,6 +44,13 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   external_erp_parent_url: "",
   external_erp_student_url: "",
   external_erp_staff_url: "",
+  active_academic_session: "2027-28",
+  admissions_open: true,
+  admissions_closed_message:
+    "Online admissions for the current academic session are closed. Please contact the School Office in Khordha.",
+  admission_age_cutoff_month: 9,
+  admission_age_cutoff_day: 1,
+  admission_age_advisory_only: true,
 };
 
 export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {
