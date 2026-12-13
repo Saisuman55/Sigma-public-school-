@@ -21,12 +21,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: check.error }, { status: 401 });
   }
 
+  const ownerCol = check.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = check.admissionSessionId ?? check.paymentOrderId;
+
   const { data: docs, error } = await supabaseAdmin
     .from("admission_application_documents")
     .select(
       "id, requirement_key, document_type, storage_bucket, storage_path, original_file_name, mime_type, file_size_bytes, copy_review_status, created_at"
     )
-    .eq("payment_order_id", check.paymentOrderId)
+    .eq(ownerCol, ownerId)
     .eq("is_active", true)
     .order("created_at", { ascending: true });
 
@@ -90,6 +95,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const ownerCol = check.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = check.admissionSessionId ?? check.paymentOrderId;
+
   const [settings, { data: reqRow }, { data: existingDocs }] = await Promise.all([
     getSchoolSettings(),
     supabaseAdmin
@@ -100,7 +110,7 @@ export async function POST(request: NextRequest) {
     supabaseAdmin
       .from("admission_application_documents")
       .select("id, file_size_bytes, requirement_key")
-      .eq("payment_order_id", check.paymentOrderId)
+      .eq(ownerCol, ownerId)
       .eq("is_active", true),
   ]);
 
@@ -132,7 +142,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: magic.error }, { status: 400 });
   }
 
-  const safePath = `${check.academicSession}/${check.paymentOrderId}/${requirementKey}-${randomUUID()}.${magic.ext}`;
+  const safePath = `${check.academicSession}/${ownerId}/${requirementKey}-${randomUUID()}.${magic.ext}`;
 
   const { error: uploadErr } = await supabaseAdmin.storage
     .from("private-admissions")
@@ -156,7 +166,9 @@ export async function POST(request: NextRequest) {
   const { data: inserted, error: insertErr } = await supabaseAdmin
     .from("admission_application_documents")
     .insert({
-      payment_order_id: check.paymentOrderId,
+      ...(check.admissionSessionId
+        ? { admission_session_id: check.admissionSessionId }
+        : { payment_order_id: check.paymentOrderId }),
       requirement_key: requirementKey,
       document_type: reqRow?.document_type || documentType,
       storage_bucket: "private-admissions",

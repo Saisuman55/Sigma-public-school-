@@ -59,11 +59,11 @@ flowchart LR
 
 | Pillar | What's Engineered |
 | :--- | :--- |
-| **Online Admission Form & UPI Payment** | Dedicated `/admissions/apply` workflow: ₹100 Admission Form Purchase via **Dynamic UPI QR (`qrcode.react`) & UPI Gateway**, server-side verification, permanent **Form-Purchase Entitlement** (never charges twice), **Email OTP cross-device resume**, `HttpOnly` session cookies, Sections A–E, and **Private Section D document uploads** (`private-admissions` bucket with magic-byte validation). |
+| **Online Admission Application** | Dedicated `/admissions/apply` workflow with **Email OTP parent verification**, `HttpOnly` session cookies, Sections A–E, **Private Section D document uploads** (`private-admissions` bucket with magic-byte validation), and legacy verified-form recovery leading to physical original verification at the School Office. |
 | **Admissions Enquiry & Fee Structure** | Separate `/admissions` quick enquiry flow (`POST /api/enquiries`), **Academic Year 2027–28 Fee Structure** (`NURSERY`–`Class IX`), **DPDP Act 2023** verifiable parental consent, `sessionStorage` draft persistence, **Upstash Redis** rate limiting, **Cloudflare Turnstile**, and atomic PostgreSQL + `email_outbox` persistence. |
 | **Bilingual & Parent UX** | English / **ଓଡ଼ିଆ (Odia)** admissions guide, interactive **DOB → Class Eligibility Checker**, searchable parent FAQ, notice deep-linking (`#notice-<id>`) with **Urgent Only** filter & WhatsApp share, responsive across `360px`–`1920px`, and **WCAG 2.2 AA** (`@axe-core/playwright`). |
 | **Consent-Gated Photo Pipeline** | Uploads land in `private-staging` (EXIF-stripped via `sharp`), require **verified parental consent + senior admin approval** to publish to `school-media`, tombstone immediately on withdrawal, and render with smooth lightbox crossfades. |
-| **Admission & Payment Admin Portal** | Zero-trust **AAL2 TOTP MFA** CMS: `/admin/admissions/*` (7-tab review, incomplete-form follow-up, short-lived signed document downloads, physical verification & decision tracking) and `/admin/payments/*` (live/sandbox isolation, 5-point reconciliation, webhooks, gateway health & refund tracking). |
+| **Admission Management Admin Portal** | Zero-trust **AAL2 TOTP MFA** CMS: `/admin/admissions/*` (application review, incomplete/legacy form follow-up, short-lived signed document downloads, physical verification & independent admission decision tracking). |
 | **CBSE Appendix-IX Ready** | Dedicated `/mandatory-public-disclosure` page (CBSE Circular 01/2026 Revised Appendix-IX + 2027–28 Fee Structure) with `@media print` support covering Sections A–E, staff breakdown, and official documents. |
 
 ---
@@ -76,14 +76,12 @@ flowchart LR
   EnquiryAPI -->|"Rate Limit"| Redis["Upstash Redis"]
   EnquiryAPI -->|"Atomic RPC"| DB[("Supabase PostgreSQL\nEnquiries, Forms & Outbox")]
 
-  Parent -->|"₹100 Form Purchase"| PayAPI["UPI QR / Gateway Order"]
-  PayAPI -->|"Server Verification"| Entitlement["Permanent Form Entitlement\n+ Email OTP Resume"]
-  Entitlement -->|"HttpOnly Session"| FormApp["Online Admission Form\n+ private-admissions Storage"]
+  Parent -->|"Email OTP Session"| FormApp["Online Admission Form\n+ private-admissions Storage"]
 
   Cron["Cron /api/cron/email-outbox"] -->|"SKIP LOCKED Claim"| DB
   Cron -->|"SMTP / Resend"| Mail["Parent & Admin Emails"]
 
-  Admin["Admin (AAL2 TOTP MFA)"] -->|"Review & Verify"| CMS["Admissions, Payments\n& Consent-Gated Gallery"]
+  Admin["Admin (AAL2 TOTP MFA)"] -->|"Review & Verify"| CMS["Admissions, Verification\n& Consent-Gated Gallery"]
 ```
 
 ---
@@ -133,9 +131,7 @@ flowchart LR
 | `/gallery` | Consent-verified campus photo gallery with category filters & lightbox |
 | `/news` | Published notices, circulars, and events with search & filters |
 | `/admissions` | Bilingual admissions guide, 2027–28 Fee Structure, searchable FAQ, and Admission Enquiry form |
-| `/admissions/apply` | ₹100 Online Admission Form purchase, Email OTP resume, Sections A–E & private document uploads |
-| `/admissions/payment/[reference]` | Dynamic UPI QR & UPI app payment screen with live status polling & receipt |
-| `/admissions/payment/return` | Payment gateway return & status verification page |
+| `/admissions/apply` | Email OTP verified Online Admission Application (Sections A–E & private document uploads) |
 | `/contact` | School office hours, helpdesk, and campus location |
 | `/mandatory-public-disclosure` | CBSE Circular 01/2026 Revised Appendix-IX & 2027–28 Fee Structure |
 | `/privacy-policy` | DPDP Act, 2023 privacy notice |
@@ -150,16 +146,14 @@ flowchart LR
 | :--- | :--- |
 | `/admin/login`, `/admin/mfa` | Administrator sign-in and TOTP MFA enrollment/verification (`aal2`) |
 | `/admin`, `/admin/enquiries` | Command-center KPI dashboard & admission enquiry search, notes, delete & CSV export |
-| `/admin/admissions` | Admission applications dashboard (`purchased`, `submitted`, `documents`, `verification`, `clarification`, `decisions`, `[id]` 7-tab review) |
-| `/admin/payments` | Payment monitoring dashboard (`transactions`, `transactions/[id]`, `pending`, `successful`, `under-review`, `failed`, `reconciliation`, `webhooks`, `gateway`, `reports`, `settings`) |
+| `/admin/admissions` | Admission applications dashboard (`purchased`, `submitted`, `documents`, `verification`, `clarification`, `decisions`, `[id]` review) |
 | `/admin/notices` | Create/edit/publish notices & consent-gated gallery approval/withdrawal |
 | `/admin/disclosure`, `/admin/settings` | Appendix-IX disclosure, school settings, media previews & instant cache revalidation |
 | `/admin/team` | Admin user & role management, email outbox monitor/retry & security audit logs |
 | `POST /api/enquiries` | Public admission enquiry submission |
-| `/api/admissions/*` | Admission form purchase, Email OTP resume, draft save, document upload & final submission |
-| `/api/payments/*` | UPI order creation, status polling, signed webhook verification & return handling |
+| `/api/admissions/*` | Email OTP session, draft save, document upload & final application submission |
 | `GET /api/cron/email-outbox` | Authenticated (`CRON_SECRET`) email outbox batch processor |
-| `/api/admin/*` | Authenticated (`requireAdminApi` + `aal2`) admin APIs for enquiries, admissions, payments, gallery, media, users, outbox & revalidation |
+| `/api/admin/*` | Authenticated (`requireAdminApi` + `aal2`) admin APIs for enquiries, admissions, gallery, media, users, outbox & revalidation |
 
 </details>
 

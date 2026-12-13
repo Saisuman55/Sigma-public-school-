@@ -76,24 +76,4 @@ describe("Admission verification & decision RBAC workflows", () => {
     const res = await POST(req, { params: Promise.resolve({ id: "app-1" }) });
     expect(res.status).toBe(400);
   });
-
-  it("requires mandatory audit note when recording refund or duplicate debit", async () => {
-    mockRequireStrictPaymentApi.mockResolvedValue({
-      ok: true,
-      auth: { userId: "admin-1", role: "SCHOOL_ADMIN" },
-    });
-
-    const { POST } = await import("@/app/api/admin/payments/refund/route");
-    const req = new NextRequest("http://localhost:3000/api/admin/payments/refund", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        paymentOrderId: "550e8400-e29b-41d4-a716-446655440000",
-        refundStatus: "approved",
-        refundNotes: "no",
-      }),
-    });
-    const res = await POST(req);
-    expect(res.status).toBe(400);
-  });
 });

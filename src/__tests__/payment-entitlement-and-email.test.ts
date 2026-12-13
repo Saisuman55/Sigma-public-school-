@@ -150,7 +150,10 @@ describe("Payment confirmation email, OTP verification & permanent entitlement",
           origin: "http://localhost:3000",
           host: "localhost:3000",
         },
-        body: JSON.stringify({ email: "unknown@example.com" }),
+        body: JSON.stringify({
+          email: "unknown@example.com",
+          purpose: "CHECK_EXISTING_PURCHASE",
+        }),
       }
     );
     const res = await POST(req);

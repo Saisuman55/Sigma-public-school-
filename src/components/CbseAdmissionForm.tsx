@@ -30,7 +30,6 @@ import type {
 import { Button } from "@/components/ui/button";
 import {
   DEFAULT_DOCUMENT_REQUIREMENTS,
-  MANDATORY_FORM_PURCHASE_DISCLAIMER,
   PHYSICAL_VERIFICATION_PENDING_NOTICE,
   SECTION_D_DOCUMENT_INTRO,
 } from "@/lib/admissions/document-security";
@@ -791,14 +790,13 @@ export function CbseAdmissionForm({
       `SIGMA PUBLIC SCHOOL, KHORDHA, ODISHA`,
       `DOCUMENT CHECKLIST & ORIGINAL VERIFICATION SLIP`,
       `Application Reference: ${referenceNo}`,
-      `Form Purchase Reference: ${purchaseReceipt?.paymentReference || "N/A"}`,
       `Academic Session: ${activeSession} | Class: ${applyingClass}`,
       `Student Name: ${studentName.toUpperCase()}`,
       `Status: Submitted — Physical Verification Pending`,
       ``,
       ...rows,
       ``,
-      MANDATORY_FORM_PURCHASE_DISCLAIMER,
+      PHYSICAL_VERIFICATION_PENDING_NOTICE,
     ].join("\n");
     triggerTextDownload(`${referenceNo || "sigma"}-document-checklist.txt`, text);
   };
@@ -808,7 +806,6 @@ export function CbseAdmissionForm({
       `SIGMA PUBLIC SCHOOL, KHORDHA, ODISHA`,
       `ONLINE ADMISSION FORM SUBMITTED — ORIGINAL DOCUMENTS VERIFICATION PENDING`,
       `Application Reference: ${referenceNo}`,
-      `Form Purchase Reference: ${purchaseReceipt?.paymentReference || "N/A"}`,
       `Academic Session: ${activeSession}`,
       `Class Seeking Admission: ${applyingClass}`,
       `Student Name: ${studentName.toUpperCase()}`,
@@ -822,8 +819,6 @@ export function CbseAdmissionForm({
       `Admission Decision Status: Not Decided (Pending School Office Verification & Review)`,
       ``,
       PHYSICAL_VERIFICATION_PENDING_NOTICE,
-      ``,
-      MANDATORY_FORM_PURCHASE_DISCLAIMER,
     ].join("\n");
     triggerTextDownload(`${referenceNo || "sigma"}-submitted-application.txt`, text);
   };
@@ -929,8 +924,8 @@ export function CbseAdmissionForm({
                 <strong>{PHYSICAL_VERIFICATION_PENDING_NOTICE}</strong>
               </p>
 
-              <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-                {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+              <p className="rounded-xl border border-[#D9A441]/60 bg-[#FAF8F4] p-3 text-xs text-[#2B384A]">
+                Complete the online admission application form and submit the required document copies. The School Office will contact you regarding the next steps. Please bring the corresponding original documents to the school for physical verification.
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -1145,7 +1140,7 @@ export function CbseAdmissionForm({
           </div>
 
           <p className="text-[11px] text-[#4A586E] border border-[#CBD5E1] rounded p-2">
-            {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+            {PHYSICAL_VERIFICATION_PENDING_NOTICE}
           </p>
 
           <div className="grid grid-cols-2 gap-4 pt-6 text-xs">
@@ -1243,7 +1238,7 @@ export function CbseAdmissionForm({
           <strong className="text-[#102B52]">RTE Act, 2009 (Section 13) Notice:</strong>{" "}
           In accordance with Section 13 of the Right of Children to Free and Compulsory Education (RTE) Act, 2009, no school or person shall, while admitting a child, collect any <strong>capitation fee</strong> or subject the child or their parents/guardian to any <strong>screening procedure</strong>.{" "}
           <span className="text-[#2B384A]">
-            The ₹100 Admission Form Fee is solely for purchasing the Admission Form and is not an admission-selection or screening mechanism.
+            For any fee or admission-office enquiries, please contact the School Office directly.
           </span>
         </div>
       </div>
@@ -2178,7 +2173,7 @@ export function CbseAdmissionForm({
                         </label>
                       ) : (
                         <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">
-                          Document upload unlocks automatically once your ₹100 Admission Form purchase is verified.
+                          Verify your email above to unlock secure document uploads for this application.
                         </p>
                       )}
                     </div>

@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { AdminAdmissionsClient } from "@/components/AdminAdmissionsClient";
 import { verifyAdminSession } from "@/lib/auth/admin-guard";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
-import { getGatewayConfig } from "@/lib/payments/upi-gateway";
 import type { AdmissionApplication } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -68,7 +67,6 @@ export default async function AdminAdmissionsPage() {
   const orders = ordersData ?? [];
   const drafts = draftsData ?? [];
   const docs = docsData ?? [];
-  const cfg = getGatewayConfig();
 
   const paidOrders = orders.filter((o) => o.payment_status === "paid");
   const liveFormFeePaise = paidOrders
@@ -101,7 +99,7 @@ export default async function AdminAdmissionsPage() {
     ).length,
     liveFormFeePaise,
     sandboxFormFeePaise,
-    activeEnv: cfg.environment,
+    activeEnv: "sandbox",
   };
 
   return (

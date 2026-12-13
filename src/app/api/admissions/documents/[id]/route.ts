@@ -26,11 +26,16 @@ export async function DELETE(
     return NextResponse.json({ error: check.error }, { status: 401 });
   }
 
+  const ownerCol = check.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = check.admissionSessionId ?? check.paymentOrderId;
+
   const { data: doc } = await supabaseAdmin
     .from("admission_application_documents")
-    .select("id, application_id, payment_order_id")
+    .select("id, application_id, payment_order_id, admission_session_id")
     .eq("id", id)
-    .eq("payment_order_id", check.paymentOrderId)
+    .eq(ownerCol, ownerId)
     .maybeSingle();
 
   if (!doc) {

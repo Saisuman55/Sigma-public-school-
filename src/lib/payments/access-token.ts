@@ -123,6 +123,82 @@ export function readFormAccessToken(
   return bodyToken?.trim() || "";
 }
 
+export async function issueIndependentAdmissionSession(
+  supabaseAdmin: SupabaseClient,
+  params: {
+    academicSession: string;
+    applyingClass: string;
+    parentEmail: string;
+    ttlMinutes?: number;
+  }
+): Promise<{ sessionId: string; rawToken: string; expiresAt: string } | null> {
+  const ttlMinutes = params.ttlMinutes ?? 60 * 24 * 30;
+  const rawToken = `sps_sess_${randomBytes(32).toString("hex")}`;
+  const tokenHash = hashAccessToken(rawToken);
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000).toISOString();
+  const emailNorm = params.parentEmail.trim().toLowerCase();
+
+  // Reuse existing active unsubmitted session for this email + academic session
+  const { data: existing } = await supabaseAdmin
+    .from("admission_sessions")
+    .select("id")
+    .eq("parent_email_normalized", emailNorm)
+    .eq("academic_session", params.academicSession)
+    .is("revoked_at", null)
+    .is("admission_application_id", null)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  let sessionId = existing?.id ?? null;
+
+  if (sessionId) {
+    const { error: updateErr } = await supabaseAdmin
+      .from("admission_sessions")
+      .update({
+        session_token_hash: tokenHash,
+        expires_at: expiresAt,
+      })
+      .eq("id", sessionId);
+    if (updateErr) {
+      console.error("[admission-session] update_failed", { code: updateErr.code });
+      return null;
+    }
+  } else {
+    const { data: created, error: insertErr } = await supabaseAdmin
+      .from("admission_sessions")
+      .insert({
+        academic_session: params.academicSession,
+        applying_class: params.applyingClass,
+        parent_email: params.parentEmail.trim(),
+        parent_email_normalized: emailNorm,
+        session_token_hash: tokenHash,
+        form_status: "session_active",
+        expires_at: expiresAt,
+      })
+      .select("id")
+      .single();
+    if (insertErr || !created) {
+      console.error("[admission-session] insert_failed", { code: insertErr?.code });
+      return null;
+    }
+    sessionId = created.id;
+  }
+
+  // Ensure draft shell exists
+  await supabaseAdmin.from("admission_form_drafts").upsert(
+    {
+      admission_session_id: sessionId,
+      academic_session: params.academicSession,
+      applying_class: params.applyingClass,
+      form_status: "draft",
+    },
+    { onConflict: "admission_session_id", ignoreDuplicates: true }
+  );
+
+  return { sessionId, rawToken, expiresAt };
+}
+
 export async function issueApplicationAccessToken(
   supabaseAdmin: SupabaseClient,
   params: {
@@ -172,17 +248,68 @@ export async function verifyApplicationAccessToken(
   | {
       ok: true;
       tokenId: string;
-      paymentOrderId: string;
+      admissionSessionId: string | null;
+      paymentOrderId: string | null;
       academicSession: string;
       applyingClass: string;
+      parentEmail?: string;
     }
   | { ok: false; error: string }
 > {
   if (!params.rawToken || params.rawToken.length < 32) {
-    return { ok: false, error: "Missing or invalid payment access token." };
+    return { ok: false, error: "Missing or invalid admission session token." };
   }
 
   const tokenHash = hashAccessToken(params.rawToken);
+
+  if (params.rawToken.startsWith("sps_sess_")) {
+    const { data: sessRow, error: sessErr } = await supabaseAdmin
+      .from("admission_sessions")
+      .select(
+        "id, academic_session, applying_class, parent_email, legacy_payment_order_id, admission_application_id, expires_at, revoked_at"
+      )
+      .eq("session_token_hash", tokenHash)
+      .maybeSingle();
+
+    if (sessErr || !sessRow) {
+      return { ok: false, error: "Invalid admission session." };
+    }
+    if (sessRow.revoked_at) {
+      return { ok: false, error: "This admission session was revoked." };
+    }
+    if (sessRow.admission_application_id) {
+      return {
+        ok: false,
+        error: "An application has already been submitted for this session.",
+      };
+    }
+    if (new Date(sessRow.expires_at).getTime() <= Date.now()) {
+      return {
+        ok: false,
+        error: "Your admission session expired. Please verify your email again to resume.",
+      };
+    }
+    if (
+      params.academicSession &&
+      sessRow.academic_session !== params.academicSession
+    ) {
+      return {
+        ok: false,
+        error: "Session academic year does not match the submitted application.",
+      };
+    }
+
+    return {
+      ok: true,
+      tokenId: sessRow.id,
+      admissionSessionId: sessRow.id,
+      paymentOrderId: sessRow.legacy_payment_order_id ?? null,
+      academicSession: sessRow.academic_session,
+      applyingClass: sessRow.applying_class,
+      parentEmail: sessRow.parent_email,
+    };
+  }
+
   const { data: tokenRow, error } = await supabaseAdmin
     .from("admission_access_tokens")
     .select(
@@ -237,6 +364,7 @@ export async function verifyApplicationAccessToken(
   return {
     ok: true,
     tokenId: tokenRow.id,
+    admissionSessionId: null,
     paymentOrderId: tokenRow.payment_order_id,
     academicSession: tokenRow.academic_session,
     applyingClass: tokenRow.applying_class,
@@ -247,10 +375,26 @@ export async function consumeApplicationAccessToken(
   supabaseAdmin: SupabaseClient,
   params: {
     tokenId: string;
-    paymentOrderId: string;
+    admissionSessionId?: string | null;
+    paymentOrderId?: string | null;
     applicationId: string;
   }
 ): Promise<boolean> {
+  if (params.admissionSessionId) {
+    const { data, error } = await supabaseAdmin
+      .from("admission_sessions")
+      .update({
+        admission_application_id: params.applicationId,
+        form_status: "submitted",
+      })
+      .eq("id", params.admissionSessionId)
+      .is("admission_application_id", null)
+      .select("id")
+      .maybeSingle();
+
+    return !error && Boolean(data);
+  }
+
   const nowIso = new Date().toISOString();
   const { data, error } = await supabaseAdmin
     .from("admission_access_tokens")
@@ -267,10 +411,12 @@ export async function consumeApplicationAccessToken(
     return false;
   }
 
-  await supabaseAdmin
-    .from("admission_payment_orders")
-    .update({ admission_application_id: params.applicationId })
-    .eq("id", params.paymentOrderId);
+  if (params.paymentOrderId) {
+    await supabaseAdmin
+      .from("admission_payment_orders")
+      .update({ admission_application_id: params.applicationId })
+      .eq("id", params.paymentOrderId);
+  }
 
   return true;
 }

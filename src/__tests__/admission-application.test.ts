@@ -207,6 +207,15 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
   });
 
   it("persists via create_admission_application_with_outbox RPC and returns atomic referenceNo", async () => {
+    mockVerifyAccessToken.mockResolvedValue({
+      ok: true,
+      tokenId: "sess-1",
+      admissionSessionId: "sess-1",
+      paymentOrderId: null,
+      academicSession: "2027-28",
+      applyingClass: "Pre-Nursery",
+      parentEmail: "parent@example.com",
+    });
     const { POST } = await import("@/app/api/admissions/apply/route");
     const req = new NextRequest("http://localhost:3000/api/admissions/apply", {
       method: "POST",
@@ -227,13 +236,11 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
     );
   });
 
-  it("returns 402 when admission_fee_paise > 0 and payment_access_token is missing", async () => {
-    mockGetSchoolSettings.mockResolvedValue({
-      admissions_open: true,
-      active_academic_session: "2027-28",
-      admission_fee_paise: 10000,
+  it("returns 401 when admission session token is missing", async () => {
+    mockVerifyAccessToken.mockResolvedValue({
+      ok: false,
+      error: "Missing or invalid admission session token.",
     });
-    process.env.UPI_GATEWAY_MODE = "mock";
     const { POST } = await import("@/app/api/admissions/apply/route");
     const req = new NextRequest("http://localhost:3000/api/admissions/apply", {
       method: "POST",
@@ -245,7 +252,7 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
       body: JSON.stringify(VALID_PRE_NURSERY),
     });
     const res = await POST(req);
-    expect(res.status).toBe(402);
+    expect(res.status).toBe(401);
     expect(mockRpc).not.toHaveBeenCalled();
   });
 

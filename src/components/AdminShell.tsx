@@ -4,15 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Activity,
   AlertCircle,
   Bell,
-  CheckCircle2,
   ClipboardList,
-  Clock,
-  CreditCard,
   ExternalLink,
-  FileBarChart2,
   FileCheck2,
   FileSearch,
   FolderCheck,
@@ -22,13 +17,9 @@ import {
   LogOut,
   Menu,
   Receipt,
-  Scale,
   Settings,
   Shield,
-  Sliders,
   UserCheck,
-  Webhook,
-  XCircle,
 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -44,27 +35,12 @@ const ADMIN_LINKS = [
 
 const ADMISSION_LINKS = [
   { href: "/admin/admissions", label: "Admission Dashboard", icon: ClipboardList },
-  { href: "/admin/admissions/purchased", label: "Admission Form Purchases", icon: Receipt },
+  { href: "/admin/admissions/purchased", label: "Incomplete / Draft Forms", icon: Receipt },
   { href: "/admin/admissions/submitted", label: "Submitted Applications", icon: FileCheck2 },
   { href: "/admin/admissions/documents", label: "Uploaded Documents", icon: FileSearch },
   { href: "/admin/admissions/verification", label: "Original Verification", icon: FolderCheck },
   { href: "/admin/admissions/clarification", label: "Awaiting Clarification", icon: AlertCircle },
   { href: "/admin/admissions/decisions", label: "Admission Decisions", icon: UserCheck },
-  { href: "/admin/payments/transactions", label: "Form Fee Transactions", icon: CreditCard },
-];
-
-const PAYMENT_LINKS = [
-  { href: "/admin/payments", label: "Payment Dashboard", icon: CreditCard },
-  { href: "/admin/payments/transactions", label: "All Transactions", icon: ClipboardList },
-  { href: "/admin/payments/pending", label: "Pending Payments", icon: Clock },
-  { href: "/admin/payments/successful", label: "Successful Payments", icon: CheckCircle2 },
-  { href: "/admin/payments/under-review", label: "Under Review", icon: AlertCircle },
-  { href: "/admin/payments/failed", label: "Failed / Expired", icon: XCircle },
-  { href: "/admin/payments/reconciliation", label: "Manual Reconciliation", icon: Scale },
-  { href: "/admin/payments/webhooks", label: "Webhook Monitoring", icon: Webhook },
-  { href: "/admin/payments/gateway", label: "Gateway Health", icon: Activity },
-  { href: "/admin/payments/reports", label: "Payment Reports", icon: FileBarChart2 },
-  { href: "/admin/payments/settings", label: "Payment Settings", icon: Sliders },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -126,37 +102,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {ADMISSION_LINKS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`sps-btn flex min-h-[42px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium ${
-                active
-                  ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
-                  : isMobileDrawer
-                    ? "text-[#1E2A3A] hover:bg-[#D4CCB9]"
-                    : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-
-        <div className="pt-4 pb-1 px-3">
-          <p
-            className={`text-[10px] font-bold uppercase tracking-wider ${
-              isMobileDrawer ? "text-[#4A586E]" : "text-[#E8C57B]"
-            }`}
-          >
-            Payment Management
-          </p>
-        </div>
-
-        {PAYMENT_LINKS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
           return (

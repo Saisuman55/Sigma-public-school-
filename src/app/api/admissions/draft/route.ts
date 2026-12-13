@@ -21,14 +21,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: check.error }, { status: 401 });
   }
 
+  const ownerCol = check.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = check.admissionSessionId ?? check.paymentOrderId;
+
   const { data: draft } = await supabaseAdmin
     .from("admission_form_drafts")
     .select("draft_payload, form_status, updated_at")
-    .eq("payment_order_id", check.paymentOrderId)
+    .eq(ownerCol, ownerId)
     .maybeSingle();
 
   return NextResponse.json({
-    formStatus: draft?.form_status ?? "form_purchased",
+    formStatus: draft?.form_status ?? "draft",
     draftPayload: draft?.draft_payload ?? {},
     updatedAt: draft?.updated_at ?? null,
   });
@@ -55,10 +60,15 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Invalid draft payload." }, { status: 400 });
   }
 
+  const ownerCol = check.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = check.admissionSessionId ?? check.paymentOrderId;
+
   const { data: existing } = await supabaseAdmin
     .from("admission_form_drafts")
     .select("form_status")
-    .eq("payment_order_id", check.paymentOrderId)
+    .eq(ownerCol, ownerId)
     .maybeSingle();
 
   if (existing?.form_status === "submitted") {
@@ -71,14 +81,16 @@ export async function PUT(request: NextRequest) {
   const nowIso = new Date().toISOString();
   const { error } = await supabaseAdmin.from("admission_form_drafts").upsert(
     {
-      payment_order_id: check.paymentOrderId,
+      ...(check.admissionSessionId
+        ? { admission_session_id: check.admissionSessionId }
+        : { payment_order_id: check.paymentOrderId }),
       academic_session: check.academicSession,
       applying_class: check.applyingClass,
       draft_payload: bodyResult.data,
       form_status: "draft",
       updated_at: nowIso,
     },
-    { onConflict: "payment_order_id" }
+    { onConflict: ownerCol }
   );
 
   if (error) {

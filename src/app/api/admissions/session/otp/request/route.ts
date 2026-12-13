@@ -20,9 +20,9 @@ const otpRequestSchema = z
     email: z.string().trim().email("Enter a valid email address.").max(254),
     academic_session: z.string().trim().min(4).max(20).optional(),
     purpose: z
-      .enum(["CHECK_EXISTING_PURCHASE", "RESUME_FORM_ACCESS"])
+      .enum(["START_APPLICATION", "CHECK_EXISTING_PURCHASE", "RESUME_FORM_ACCESS"])
       .optional()
-      .default("CHECK_EXISTING_PURCHASE"),
+      .default("START_APPLICATION"),
     turnstile_token: z.string().max(4096).optional().default(""),
   })
   .strict();
@@ -83,19 +83,21 @@ export async function POST(request: NextRequest) {
   const genericResponse = NextResponse.json({
     ok: true,
     message:
-      "If a verified Admission Form purchase exists for this email address, a 6-digit verification code has been sent.",
+      "A 6-digit verification code has been sent to your email address.",
   });
 
-  const { data: orders } = await supabaseAdmin
-    .from("admission_payment_orders")
-    .select("id, payment_status")
-    .eq("parent_email_normalized", emailNorm)
-    .eq("academic_session", session)
-    .in("payment_status", ["paid", "pending", "under_review", "manual_verification_required"])
-    .limit(1);
+  if (parsed.data.purpose === "CHECK_EXISTING_PURCHASE") {
+    const { data: orders } = await supabaseAdmin
+      .from("admission_payment_orders")
+      .select("id, payment_status")
+      .eq("parent_email_normalized", emailNorm)
+      .eq("academic_session", session)
+      .in("payment_status", ["paid", "pending", "under_review", "manual_verification_required"])
+      .limit(1);
 
-  if (!orders || orders.length === 0) {
-    return genericResponse;
+    if (!orders || orders.length === 0) {
+      return genericResponse;
+    }
   }
 
   const otp = generateNumericOtp();

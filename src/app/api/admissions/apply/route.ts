@@ -106,44 +106,43 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const feePaise = settings.admission_fee_paise ?? 10000;
-  let verifiedToken: {
-    tokenId: string;
-    paymentOrderId: string;
-  } | null = null;
+  const rawAccessToken = readFormAccessToken(request, data.payment_access_token);
+  const tokenCheck = await verifyApplicationAccessToken(supabaseAdmin, {
+    rawToken: rawAccessToken,
+    academicSession:
+      data.academic_session || settings.active_academic_session || "2027-28",
+    applyingClass: data.applying_class,
+  });
+  if (!tokenCheck.ok) {
+    return NextResponse.json(
+      { error: tokenCheck.error },
+      { status: 401 }
+    );
+  }
+  const verifiedToken = {
+    tokenId: tokenCheck.tokenId,
+    admissionSessionId: tokenCheck.admissionSessionId,
+    paymentOrderId: tokenCheck.paymentOrderId,
+    parentEmail: tokenCheck.parentEmail || "",
+  };
+  const ownerCol = verifiedToken.admissionSessionId
+    ? "admission_session_id"
+    : "payment_order_id";
+  const ownerId = verifiedToken.admissionSessionId ?? verifiedToken.paymentOrderId;
 
-  if (feePaise > 0) {
-    const rawAccessToken = readFormAccessToken(request, data.payment_access_token);
-    const tokenCheck = await verifyApplicationAccessToken(supabaseAdmin, {
-      rawToken: rawAccessToken,
-      academicSession:
-        data.academic_session || settings.active_academic_session || "2027-28",
-      applyingClass: data.applying_class,
-    });
-    if (!tokenCheck.ok) {
-      return NextResponse.json(
-        { error: tokenCheck.error },
-        { status: 402 }
-      );
-    }
-    verifiedToken = {
-      tokenId: tokenCheck.tokenId,
-      paymentOrderId: tokenCheck.paymentOrderId,
-    };
-
-    // Enforce required digital document uploads for the selected class
-    if (typeof supabaseAdmin.from === "function") {
-      const [{ data: requirements }, { data: uploadedDocs }] = await Promise.all([
-        supabaseAdmin
-          .from("admission_document_requirements")
-          .select("requirement_key, label, applicable_classes, is_required, allow_manual_review_alternative")
-          .eq("is_active", true),
-        supabaseAdmin
-          .from("admission_application_documents")
-          .select("requirement_key")
-          .eq("payment_order_id", tokenCheck.paymentOrderId)
-          .eq("is_active", true),
-      ]);
+  // Enforce required digital document uploads for the selected class
+  if (typeof supabaseAdmin.from === "function" && ownerId) {
+    const [{ data: requirements }, { data: uploadedDocs }] = await Promise.all([
+      supabaseAdmin
+        .from("admission_document_requirements")
+        .select("requirement_key, label, applicable_classes, is_required, allow_manual_review_alternative")
+        .eq("is_active", true),
+      supabaseAdmin
+        .from("admission_application_documents")
+        .select("requirement_key")
+        .eq(ownerCol, ownerId)
+        .eq("is_active", true),
+    ]);
 
       if (requirements && requirements.length > 0) {
         const uploadedSet = new Set(
@@ -181,26 +180,27 @@ export async function POST(request: NextRequest) {
         }
       }
     }
-  }
 
-  let fallbackParentEmail = "";
+  let fallbackParentEmail = verifiedToken.parentEmail;
   let paymentReference = "";
   let uploadedDocuments: { label: string; fileName: string }[] = [];
 
-  if (verifiedToken && typeof supabaseAdmin.from === "function") {
+  if (verifiedToken && typeof supabaseAdmin.from === "function" && ownerId) {
     const [{ data: orderRow }, { data: activeDocs }] = await Promise.all([
-      supabaseAdmin
-        .from("admission_payment_orders")
-        .select("parent_email, payment_reference")
-        .eq("id", verifiedToken.paymentOrderId)
-        .maybeSingle(),
+      verifiedToken.paymentOrderId
+        ? supabaseAdmin
+            .from("admission_payment_orders")
+            .select("parent_email, payment_reference")
+            .eq("id", verifiedToken.paymentOrderId)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
       supabaseAdmin
         .from("admission_application_documents")
         .select("document_type, original_file_name")
-        .eq("payment_order_id", verifiedToken.paymentOrderId)
+        .eq(ownerCol, ownerId)
         .eq("is_active", true),
     ]);
-    fallbackParentEmail = orderRow?.parent_email ?? "";
+    if (orderRow?.parent_email) fallbackParentEmail = orderRow.parent_email;
     paymentReference = orderRow?.payment_reference ?? "";
     uploadedDocuments = (activeDocs ?? []).map(
       (d: { document_type: string; original_file_name: string }) => ({
@@ -221,7 +221,8 @@ export async function POST(request: NextRequest) {
     {
       p_application: {
         idempotency_key: data.idempotency_key || null,
-        payment_order_id: verifiedToken?.paymentOrderId ?? null,
+        payment_order_id: verifiedToken.paymentOrderId ?? null,
+        admission_session_id: verifiedToken.admissionSessionId ?? null,
         academic_session:
           data.academic_session || settings.active_academic_session || "2027-28",
         applying_class: data.applying_class,
@@ -294,10 +295,11 @@ export async function POST(request: NextRequest) {
   if (verifiedToken) {
     await consumeApplicationAccessToken(supabaseAdmin, {
       tokenId: verifiedToken.tokenId,
+      admissionSessionId: verifiedToken.admissionSessionId,
       paymentOrderId: verifiedToken.paymentOrderId,
       applicationId,
     });
-    if (typeof supabaseAdmin.from === "function") {
+    if (verifiedToken.paymentOrderId && typeof supabaseAdmin.from === "function") {
       await supabaseAdmin
         .from("admission_form_entitlements")
         .update({

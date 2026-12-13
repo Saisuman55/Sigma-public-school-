@@ -4,17 +4,18 @@ import { useEffect, useState } from "react";
 import {
   CheckCircle2,
   KeyRound,
-  Mail,
   Loader2,
+  Mail,
 } from "lucide-react";
 import { CbseAdmissionForm } from "@/components/CbseAdmissionForm";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_DOCUMENT_REQUIREMENTS } from "@/lib/admissions/document-security";
-import type {
-  AdmissionDocumentRequirement,
-  AllowedClass,
-  DisclosureInfo,
-  SchoolSettings,
+import {
+  ALLOWED_CLASSES,
+  type AdmissionDocumentRequirement,
+  type AllowedClass,
+  type DisclosureInfo,
+  type SchoolSettings,
 } from "@/lib/types";
 
 export interface UploadedDocumentItem {
@@ -70,7 +71,8 @@ export function AdmissionFeeGate({
   const [initialDraft, setInitialDraft] = useState<Record<string, unknown>>({});
   const [initialDocs, setInitialDocs] = useState<UploadedDocumentItem[]>([]);
 
-  // Recovery is retained only for parents who purchased the earlier online form.
+  // Independent parent session & legacy verified form recovery via Email OTP
+  const [selectedClass, setSelectedClass] = useState<AllowedClass | "">("");
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -100,9 +102,9 @@ export function AdmissionFeeGate({
         documents?: UploadedDocumentItem[];
       } | null;
 
-      if (data?.unlocked && data.paymentReference && data.applyingClass) {
+      if (data?.unlocked && data.applyingClass) {
         setUnlockedReceipt({
-          paymentReference: data.paymentReference,
+          paymentReference: data.paymentReference ?? "",
           parentEmail: data.parentEmail || "",
           academicSession: data.academicSession || activeSession,
           applyingClass: data.applyingClass,
@@ -114,7 +116,7 @@ export function AdmissionFeeGate({
         setInitialDocs(data.documents ?? []);
       }
     } catch {
-      setOtpError("Unable to check an existing form session. You can still complete a new online application.");
+      setOtpError("Unable to check an existing form session. You can verify your email below to begin.");
     } finally {
       setCheckingSession(false);
     }
@@ -139,7 +141,7 @@ export function AdmissionFeeGate({
         body: JSON.stringify({
           email: otpEmail.trim(),
           academic_session: activeSession,
-          purpose: "CHECK_EXISTING_PURCHASE",
+          purpose: "START_APPLICATION",
         }),
       });
       const data = (await response.json().catch(() => null)) as {
@@ -153,7 +155,7 @@ export function AdmissionFeeGate({
         setOtpSent(true);
         setOtpMessage(
           data?.message ||
-            "If an earlier verified form purchase exists for this email, a 6-digit verification code will be sent."
+            "A 6-digit verification code has been sent to your email address."
         );
       }
     } catch {
@@ -177,6 +179,8 @@ export function AdmissionFeeGate({
           email: otpEmail.trim(),
           otp: otpCode.trim(),
           academic_session: activeSession,
+          ...(selectedClass ? { applying_class: selectedClass } : {}),
+          purpose: "START_APPLICATION",
         }),
       });
       const data = (await response.json().catch(() => null)) as
@@ -213,75 +217,101 @@ export function AdmissionFeeGate({
   return (
     <div className="space-y-6">
       {unlockedReceipt ? (
-        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
-          <div className="flex items-center gap-2 font-bold">
-            <CheckCircle2 className="h-5 w-5 text-emerald-700" />
-            Your existing verified admission-form access has been restored.
+        <>
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
+            <div className="flex items-center gap-2 font-bold">
+              <CheckCircle2 className="h-5 w-5 text-emerald-700" />
+              {unlockedReceipt.paymentReference
+                ? "Your existing verified admission-form access has been restored."
+                : "Email verified — your Online Admission Application is ready."}
+            </div>
+            <p className="mt-1 text-xs">
+              Complete the online admission application form and submit the required document copies. The School Office will contact you regarding the next steps. Please bring the corresponding original documents to the school for physical verification.
+            </p>
           </div>
-          <p className="mt-1 text-xs">
-            Your earlier form access and saved documents remain available. Continue below.
-          </p>
-        </div>
+
+          <CbseAdmissionForm
+            settings={settings}
+            disclosure={disclosure}
+            telHref={telHref}
+            whatsappUrl={whatsappUrl}
+            lockedClass={unlockedReceipt.applyingClass}
+            purchaseReceipt={unlockedReceipt}
+            initialDraft={initialDraft}
+            initialDocs={initialDocs}
+            documentRequirements={documentRequirements}
+          />
+        </>
       ) : (
-        <div className="rounded-2xl border border-[#D9A441] bg-[#FAF8F4] p-4 sm:p-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
-            Sigma Public School • Khordha, Odisha
-          </p>
-          <h2 className="mt-1 font-heading text-lg font-bold text-[#102B52]">
-            Online admission application
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-[#2B384A]">
-            Online payments have been removed. You can complete and submit the admission application without making an online payment. Please bring the applicable document copies and corresponding originals to the School Office for physical verification.
-          </p>
-        </div>
-      )}
-
-      <CbseAdmissionForm
-        settings={settings}
-        disclosure={disclosure}
-        telHref={telHref}
-        whatsappUrl={whatsappUrl}
-        lockedClass={unlockedReceipt?.applyingClass}
-        purchaseReceipt={unlockedReceipt}
-        initialDraft={initialDraft}
-        initialDocs={initialDocs}
-        documentRequirements={documentRequirements}
-      />
-
-      {!unlockedReceipt && (
-        <section className="rounded-2xl border border-[#B3AA96] bg-white p-5 sm:p-6 space-y-3">
-          <div className="flex items-center gap-2 text-[#102B52]">
-            <KeyRound className="h-5 w-5 text-[#1D4F91]" />
-            <h3 className="font-heading text-base font-bold">
-              Already purchased the earlier online form?
-            </h3>
+        <section className="rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-5 sm:p-7 space-y-5 shadow-xs">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
+              Sigma Public School • Khordha, Odisha • Session {activeSession}
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-bold text-[#102B52]">
+              Start or Resume Admission Application
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[#2B384A]">
+              Complete the online admission application form and submit the required document copies. The School Office will contact you regarding the next steps. Please bring the corresponding original documents to the school for physical verification.
+            </p>
           </div>
-          <p className="text-sm text-[#475569]">
-            Existing verified purchases have not been deleted. Verify the email used for that purchase to restore its saved form and document access.
-          </p>
-          <form onSubmit={handleRequestOtp} className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="email"
-              required
-              value={otpEmail}
-              onChange={(event) => setOtpEmail(event.target.value)}
-              placeholder="Email used for the earlier purchase"
-              aria-label="Email used for the earlier admission form purchase"
-              className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base sm:text-sm text-[#102B52]"
-            />
+
+          <form onSubmit={handleRequestOtp} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="admission_start_class"
+                  className="block text-xs font-bold text-[#102B52] mb-1.5"
+                >
+                  Class Applying For <span className="text-red-600">*</span>
+                </label>
+                <select
+                  id="admission_start_class"
+                  required
+                  value={selectedClass}
+                  onChange={(event) => setSelectedClass(event.target.value as AllowedClass | "")}
+                  className="min-h-11 w-full rounded-xl border border-[#9E947E] bg-white px-3 py-2 text-base sm:text-sm text-[#102B52]"
+                >
+                  <option value="">Select Class (Pre-Nursery – Class X)</option>
+                  {ALLOWED_CLASSES.map((cls) => (
+                    <option key={cls} value={cls}>
+                      {cls}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admission_start_email"
+                  className="block text-xs font-bold text-[#102B52] mb-1.5"
+                >
+                  Parent / Guardian Email Address <span className="text-red-600">*</span>
+                </label>
+                <input
+                  id="admission_start_email"
+                  type="email"
+                  required
+                  value={otpEmail}
+                  onChange={(event) => setOtpEmail(event.target.value)}
+                  placeholder="Enter parent email address"
+                  className="min-h-11 w-full rounded-xl border border-[#9E947E] bg-white px-3 py-2 text-base sm:text-sm text-[#102B52]"
+                />
+              </div>
+            </div>
+
             <Button
               type="submit"
-              variant="outline"
               disabled={otpBusy || !otpEmail.trim()}
-              className="min-h-11"
+              className="min-h-11 w-full sm:w-auto"
             >
               <Mail className="h-4 w-4" />
-              {otpBusy ? "Sending…" : "Send Verification Code"}
+              <span>{otpBusy ? "Sending Code…" : "Send 6-Digit Verification Code"}</span>
             </Button>
           </form>
 
           {otpSent && (
-            <form onSubmit={handleVerifyOtp} className="flex flex-col sm:flex-row gap-2">
+            <form onSubmit={handleVerifyOtp} className="flex flex-col sm:flex-row gap-2 border-t border-[#DBD5C9] pt-4">
               <input
                 type="text"
                 inputMode="numeric"
@@ -298,31 +328,21 @@ export function AdmissionFeeGate({
                 disabled={otpBusy || otpCode.length !== 6}
                 className="min-h-11"
               >
-                Verify &amp; Restore Form
+                <KeyRound className="h-4 w-4" />
+                <span>Verify &amp; Open Admission Form</span>
               </Button>
             </form>
           )}
 
-          {otpMessage && <p className="text-xs text-[#102B52]">{otpMessage}</p>}
+          {otpMessage && <p className="text-xs font-medium text-[#102B52]">{otpMessage}</p>}
           {otpError && (
             <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs font-semibold text-red-800">
               {otpError}
             </p>
           )}
-
-          {existingPurchase?.state === "pending" && (
-            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-              An earlier payment is still awaiting verification. No new online payment can be made. Please contact the School Office and quote reference {existingPurchase.paymentReference}.
-            </p>
-          )}
           {existingPurchase?.state === "submitted" && (
             <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
-              Your earlier application is already submitted. Application reference: {existingPurchase.applicationReference || "Recorded"}.
-            </p>
-          )}
-          {existingPurchase?.state === "none" && (
-            <p className="text-xs text-[#64748B]">
-              No earlier verified purchase was found for this email and academic session.
+              Your application is already submitted. Application reference: {existingPurchase.applicationReference || "Recorded"}.
             </p>
           )}
         </section>

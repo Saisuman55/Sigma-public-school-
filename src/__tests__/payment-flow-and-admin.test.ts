@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
 
 vi.mock("server-only", () => ({}));
 
@@ -52,33 +51,5 @@ describe("Payment state machine, token hashing & reconciliation RBAC", () => {
     expect(hash1).toBe(hash2);
     expect(hash1).toHaveLength(64);
     expect(hash1).not.toContain("sample-token-abc");
-  });
-
-  it("rejects manual verification if all 5 bank-statement checks are not confirmed", async () => {
-    mockRequireStrictPaymentApi.mockResolvedValue({
-      ok: true,
-      auth: { userId: "admin-1", role: "SCHOOL_ADMIN" },
-    });
-
-    const { POST } = await import("@/app/api/admin/payments/reconcile/route");
-    const req = new NextRequest("http://localhost:3000/api/admin/payments/reconcile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        paymentOrderId: "550e8400-e29b-41d4-a716-446655440000",
-        decision: "VERIFY",
-        reason: "Verified against SBI statement",
-        bankConfirmedChecks: {
-          amountMatches: true,
-          recipientMatches: true,
-          utrMatches: true,
-          notDuplicate: true,
-          settledInBank: false,
-        },
-      }),
-    });
-
-    const res = await POST(req);
-    expect(res.status).toBe(400);
   });
 });

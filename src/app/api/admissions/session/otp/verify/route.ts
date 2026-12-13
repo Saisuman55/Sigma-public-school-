@@ -3,8 +3,10 @@ import { z } from "zod";
 import { getSchoolSettings } from "@/lib/data";
 import {
   issueApplicationAccessToken,
+  issueIndependentAdmissionSession,
   setFormAccessCookie,
 } from "@/lib/payments/access-token";
+import { ALLOWED_CLASSES } from "@/lib/types";
 import {
   normalizeParentEmail,
   verifyEmailOtpHash,
@@ -22,6 +24,11 @@ const otpVerifySchema = z
     email: z.string().trim().email("Enter a valid email address.").max(254),
     otp: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit verification code."),
     academic_session: z.string().trim().min(4).max(20).optional(),
+    applying_class: z.enum(ALLOWED_CLASSES).optional(),
+    purpose: z
+      .enum(["START_APPLICATION", "CHECK_EXISTING_PURCHASE", "RESUME_FORM_ACCESS"])
+      .optional()
+      .default("START_APPLICATION"),
   })
   .strict();
 
@@ -125,13 +132,39 @@ export async function POST(request: NextRequest) {
         o.payment_status === "under_review" ||
         o.payment_status === "manual_verification_required"
     );
-    if (pendingOrder) {
+    if (pendingOrder && parsed.data.purpose === "CHECK_EXISTING_PURCHASE") {
       return NextResponse.json({
         state: "pending",
         paymentReference: pendingOrder.payment_reference,
       });
     }
-    return NextResponse.json({ state: "none" });
+    if (parsed.data.purpose === "CHECK_EXISTING_PURCHASE" && !parsed.data.applying_class) {
+      return NextResponse.json({ state: "none" });
+    }
+
+    // Issue or resume independent no-payment admission session
+    const chosenClass = parsed.data.applying_class || "Nursery";
+    const sess = await issueIndependentAdmissionSession(supabaseAdmin, {
+      academicSession: session,
+      applyingClass: chosenClass,
+      parentEmail: parsed.data.email,
+    });
+    if (!sess) {
+      return NextResponse.json(
+        { error: "Unable to start admission session." },
+        { status: 500 }
+      );
+    }
+
+    const res = NextResponse.json({
+      state: "active",
+      admissionSessionId: sess.sessionId,
+      academicSession: session,
+      applyingClass: chosenClass,
+      draftStatus: "draft",
+    });
+    setFormAccessCookie(res, sess.rawToken, sess.expiresAt);
+    return res;
   }
 
   // If application is already submitted, never allow another submission or charge

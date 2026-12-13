@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
-  ClipboardList,
-  CreditCard,
   Download,
   FileSearch,
   FolderCheck,
@@ -32,20 +30,18 @@ type TabKey =
   | "parent"
   | "documents"
   | "verification"
-  | "payment"
   | "review"
   | "audit";
 
 export function AdminAdmissionDetailClient({
   application,
   documents,
-  paymentOrder,
   auditLogs,
   canDecide,
 }: {
   application: AdmissionApplication;
   documents: AdmissionApplicationDocument[];
-  paymentOrder: AdmissionPaymentOrder | null;
+  paymentOrder?: AdmissionPaymentOrder | null;
   auditLogs: AdmissionVerificationAuditLog[];
   canDecide: boolean;
 }) {
@@ -84,7 +80,6 @@ export function AdminAdmissionDetailClient({
     { key: "parent", label: "Parent / Guardian", icon: Users },
     { key: "documents", label: `Uploaded Documents (${documents.length})`, icon: FileSearch },
     { key: "verification", label: "Original Verification", icon: FolderCheck },
-    { key: "payment", label: "Payment / Form Purchase", icon: CreditCard },
     { key: "review", label: "School Review", icon: ShieldCheck },
     { key: "audit", label: `Audit History (${auditLogs.length})`, icon: History },
   ];
@@ -466,37 +461,7 @@ export function AdminAdmissionDetailClient({
         </section>
       )}
 
-      {/* Tab 5: Payment / Form Purchase */}
-      {activeTab === "payment" && (
-        <section className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 space-y-3">
-          <h2 className="text-lg font-bold text-[#102B52]">
-            Admission Form Purchase Record
-          </h2>
-          {paymentOrder ? (
-            <dl className="grid gap-3 sm:grid-cols-2 text-sm">
-              <div><dt className="text-xs text-[#64748B]">Payment Reference</dt><dd className="font-mono font-bold text-[#102B52]">{paymentOrder.payment_reference}</dd></div>
-              <div><dt className="text-xs text-[#64748B]">Amount</dt><dd className="font-bold text-[#102B52]">₹{(paymentOrder.amount_paise / 100).toFixed(2)} INR</dd></div>
-              <div><dt className="text-xs text-[#64748B]">Status / Verification</dt><dd className="font-semibold text-[#102B52]">{paymentOrder.payment_status} ({paymentOrder.verification_type})</dd></div>
-              <div><dt className="text-xs text-[#64748B]">Environment</dt><dd className="uppercase text-[#102B52]">{paymentOrder.payment_environment}</dd></div>
-              <div className="sm:col-span-2 pt-2">
-                <Link
-                  href={`/admin/payments/transactions/${paymentOrder.id}`}
-                  className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 text-xs font-semibold text-white"
-                >
-                  <ClipboardList className="h-4 w-4 text-[#D9A441]" />
-                  Open Full Payment Transaction &amp; Refund Audit
-                </Link>
-              </div>
-            </dl>
-          ) : (
-            <p className="text-sm text-[#64748B]">
-              No linked form-purchase payment order (submitted while form fee was ₹0).
-            </p>
-          )}
-        </section>
-      )}
-
-      {/* Tab 6: School Review & Independent Admission Decision */}
+      {/* Tab 5: School Review & Independent Admission Decision */}
       {activeTab === "review" && (
         <section className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6">
           <h2 className="text-lg font-bold text-[#102B52] mb-4">

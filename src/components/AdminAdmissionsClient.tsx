@@ -211,10 +211,8 @@ export function AdminAdmissionsClient({
         <div className="no-print space-y-3">
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             {[
-              { label: "Forms Purchased", val: dashboardStats.totalPurchased, href: "/admin/admissions/purchased" },
-              { label: "Paid Purchases", val: dashboardStats.paidPurchased, href: "/admin/admissions/purchased" },
-              { label: "Forms Started", val: dashboardStats.formsStarted, href: "/admin/admissions/purchased" },
-              { label: "Forms Submitted", val: dashboardStats.formsSubmitted, href: "/admin/admissions/submitted" },
+              { label: "Total Applications", val: applications.length, href: "/admin/admissions/submitted" },
+              { label: "Submitted Applications", val: dashboardStats.formsSubmitted, href: "/admin/admissions/submitted" },
               { label: "Incomplete Forms", val: dashboardStats.incompleteForms, href: "/admin/admissions/purchased" },
               { label: "Docs Awaiting Review", val: dashboardStats.docsAwaitingReview, href: "/admin/admissions/documents" },
               { label: "Original Verif. Pending", val: dashboardStats.origVerificationPending, href: "/admin/admissions/verification" },

@@ -24,6 +24,52 @@ export async function GET(request: NextRequest) {
     return res;
   }
 
+  if (check.admissionSessionId) {
+    const [{ data: sess }, { data: draft }, { data: docs }] = await Promise.all([
+      supabaseAdmin
+        .from("admission_sessions")
+        .select(
+          "id, parent_email, academic_session, applying_class, form_status, admission_application_id"
+        )
+        .eq("id", check.admissionSessionId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("admission_form_drafts")
+        .select("draft_payload, form_status, updated_at")
+        .eq("admission_session_id", check.admissionSessionId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("admission_application_documents")
+        .select(
+          "id, requirement_key, document_type, original_file_name, mime_type, file_size_bytes, copy_review_status, created_at"
+        )
+        .eq("admission_session_id", check.admissionSessionId)
+        .eq("is_active", true)
+        .order("created_at", { ascending: true }),
+    ]);
+
+    if (!sess || sess.admission_application_id) {
+      const res = NextResponse.json({
+        unlocked: false,
+        applicationSubmitted: Boolean(sess?.admission_application_id),
+      });
+      clearFormAccessCookie(res);
+      return res;
+    }
+
+    return NextResponse.json({
+      unlocked: true,
+      admissionSessionId: sess.id,
+      parentEmail: sess.parent_email || "",
+      academicSession: sess.academic_session,
+      applyingClass: sess.applying_class,
+      formStatus: draft?.form_status ?? "draft",
+      draftPayload: (draft?.draft_payload as Record<string, unknown>) ?? {},
+      draftUpdatedAt: draft?.updated_at ?? null,
+      documents: docs ?? [],
+    });
+  }
+
   const [{ data: order }, { data: draft }, { data: docs }] = await Promise.all([
     supabaseAdmin
       .from("admission_payment_orders")

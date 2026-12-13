@@ -164,10 +164,10 @@ export function AdminPurchasedFormsClient({
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-[#102B52]">
             <Receipt className="h-6 w-6 text-[#D9A441]" />
-            Admission Form Purchases
+            Incomplete &amp; Legacy Admission Forms
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Track parents who paid ₹100 but have not yet completed their admission form, and trigger follow-up recovery emails.
+            Track incomplete or legacy admission form sessions and trigger follow-up recovery emails.
           </p>
         </div>
 
@@ -189,7 +189,7 @@ export function AdminPurchasedFormsClient({
               ["incomplete", `Paid — Incomplete Form (${counts.incomplete})`],
               ["submitted", `Paid — Submitted (${counts.submitted})`],
               ["pending", `Pending / Review (${counts.pending})`],
-              ["all", `All Purchases (${counts.all})`],
+              ["all", `All Records (${counts.all})`],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -291,12 +291,6 @@ export function AdminPurchasedFormsClient({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex flex-wrap justify-end gap-1.5">
-                      <Link
-                        href={`/admin/payments/transactions/${r.id}`}
-                        className="sps-btn inline-flex min-h-9 items-center rounded-lg border border-[#DBD5C9] bg-white px-2.5 font-semibold text-[#102B52]"
-                      >
-                        Payment
-                      </Link>
                       {r.admission_application_id ? (
                         <Link
                           href={`/admin/admissions/${r.admission_application_id}`}
