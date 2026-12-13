@@ -183,7 +183,38 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const outboxJobs = await buildAdmissionOutboxJobPayloads(data);
+  let fallbackParentEmail = "";
+  let paymentReference = "";
+  let uploadedDocuments: { label: string; fileName: string }[] = [];
+
+  if (verifiedToken && typeof supabaseAdmin.from === "function") {
+    const [{ data: orderRow }, { data: activeDocs }] = await Promise.all([
+      supabaseAdmin
+        .from("admission_payment_orders")
+        .select("parent_email, payment_reference")
+        .eq("id", verifiedToken.paymentOrderId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("admission_application_documents")
+        .select("document_type, original_file_name")
+        .eq("payment_order_id", verifiedToken.paymentOrderId)
+        .eq("is_active", true),
+    ]);
+    fallbackParentEmail = orderRow?.parent_email ?? "";
+    paymentReference = orderRow?.payment_reference ?? "";
+    uploadedDocuments = (activeDocs ?? []).map(
+      (d: { document_type: string; original_file_name: string }) => ({
+        label: d.document_type,
+        fileName: d.original_file_name || "Uploaded copy",
+      })
+    );
+  }
+
+  const outboxJobs = await buildAdmissionOutboxJobPayloads(data, {
+    fallbackParentEmail,
+    paymentReference,
+    uploadedDocuments,
+  });
 
   const { data: rpcRows, error } = await supabaseAdmin.rpc(
     "create_admission_application_with_outbox",

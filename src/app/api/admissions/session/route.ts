@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     supabaseAdmin
       .from("admission_payment_orders")
       .select(
-        "id, payment_reference, academic_session, applying_class, amount_paise, currency, payment_status, verification_type, paid_at, verified_at, admission_application_id"
+        "id, payment_reference, parent_email, academic_session, applying_class, amount_paise, currency, payment_status, verification_type, paid_at, verified_at, admission_application_id"
       )
       .eq("id", check.paymentOrderId)
       .maybeSingle(),
@@ -60,6 +60,7 @@ export async function GET(request: NextRequest) {
     unlocked: true,
     paymentOrderId: order.id,
     paymentReference: order.payment_reference,
+    parentEmail: order.parent_email || "",
     academicSession: order.academic_session,
     applyingClass: order.applying_class,
     amountPaise: order.amount_paise,

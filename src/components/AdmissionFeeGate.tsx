@@ -41,6 +41,7 @@ export interface UploadedDocumentItem {
 
 export interface UnlockedPurchaseReceipt {
   paymentReference: string;
+  parentEmail?: string;
   academicSession: string;
   applyingClass: AllowedClass;
   amountPaise: number;
@@ -115,6 +116,7 @@ export function AdmissionFeeGate({
       const json = (await res.json().catch(() => null)) as {
         unlocked?: boolean;
         paymentReference?: string;
+        parentEmail?: string;
         academicSession?: string;
         applyingClass?: AllowedClass;
         amountPaise?: number;
@@ -127,6 +129,7 @@ export function AdmissionFeeGate({
       if (json?.unlocked && json.paymentReference && json.applyingClass) {
         setUnlockedReceipt({
           paymentReference: json.paymentReference,
+          parentEmail: json.parentEmail || "",
           academicSession: json.academicSession || activeSession,
           applyingClass: json.applyingClass,
           amountPaise: json.amountPaise ?? feePaise,

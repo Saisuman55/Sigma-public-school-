@@ -178,7 +178,9 @@ export function CbseAdmissionForm({
   );
   const [primaryMobile, setPrimaryMobile] = useState(() => dStr("primary_mobile"));
   const [alternateMobile, setAlternateMobile] = useState(() => dStr("alternate_mobile"));
-  const [email, setEmail] = useState(() => dStr("email"));
+  const [email, setEmail] = useState(() =>
+    dStr("email", purchaseReceipt?.parentEmail || "")
+  );
   const [addressLine, setAddressLine] = useState(() => dStr("address_line"));
   const [city, setCity] = useState(() => dStr("city", "Khordha"));
   const [stateName, setStateName] = useState(() => dStr("state", "Odisha"));
