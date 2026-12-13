@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { deliverEmail, escapeHtml } from "@/lib/enquiry-email";
 import {
   PAYMENT_VIEW_ROLES,
   requireStrictPaymentApi,
 } from "@/lib/payments/admin-auth";
+import { getCanonicalSiteUrl } from "@/lib/site-url";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import type { PhysicalVerificationStatus } from "@/lib/types";
 
@@ -156,5 +158,118 @@ export async function POST(
     notes: auditNotes,
   });
 
-  return NextResponse.json({ ok: true });
+  let emailSent = false;
+  if (
+    parsed.data.mode === "COPY_REVIEW" &&
+    parsed.data.copyReviewStatus === "replacement_requested"
+  ) {
+    const { data: appRow } = await supabaseAdmin
+      .from("admission_applications")
+      .select(
+        "reference_no, student_name, applying_class, academic_session, email, admission_session_id"
+      )
+      .eq("id", applicationId)
+      .maybeSingle();
+
+    let recipientEmail = (appRow?.email || "").trim();
+    if (!recipientEmail && appRow?.admission_session_id) {
+      const { data: sessRow } = await supabaseAdmin
+        .from("admission_sessions")
+        .select("parent_email")
+        .eq("id", appRow.admission_session_id)
+        .maybeSingle();
+      recipientEmail = (sessRow?.parent_email || "").trim();
+    }
+
+    if (recipientEmail && appRow) {
+      const reasonText =
+        parsed.data.copyReviewNotes.trim() ||
+        "Please provide a clearer, legible scan or photograph of this document.";
+      const docLabel = String(doc.document_type || "Document").replaceAll("_", " ");
+      const siteUrl = getCanonicalSiteUrl().replace(/\/+$/, "");
+      const applyUrl = `${siteUrl}/admissions/apply`;
+
+      const subject = `Action Required: Document Replacement Requested (${appRow.reference_no}) | Sigma Public School, Khordha`;
+      const textBody = [
+        `Dear Parent/Guardian,`,
+        ``,
+        `During our document review for your child's admission application at Sigma Public School, Khordha, the School Office has requested a replacement copy for the following document:`,
+        ``,
+        `- Application Reference: ${appRow.reference_no}`,
+        `- Student Name: ${appRow.student_name}`,
+        `- Class & Session: ${appRow.applying_class} (${appRow.academic_session})`,
+        `- Document Requiring Replacement: ${docLabel}`,
+        `- School Office Message: ${reasonText}`,
+        ``,
+        `Please open ${applyUrl} (or visit the Khordha School Office with the clear copy and original document) to update your submission.`,
+        ``,
+        `Regards,`,
+        `Admissions Office`,
+        `Sigma Public School, Khordha`,
+      ].join("\n");
+
+      const htmlBody = `
+        <div style="font-family: Arial, Helvetica, sans-serif; max-width: 620px; margin: 0 auto; background: #FAF8F4; border: 1px solid #D5CDBE; border-radius: 12px; overflow: hidden; color: #1E2A3A;">
+          <div style="background: #102B52; padding: 20px 24px; color: #FFFFFF; border-bottom: 4px solid #D9A441;">
+            <p style="margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D08A; font-weight: 700;">
+              Sigma Public School • Khordha, Odisha
+            </p>
+            <h1 style="margin: 6px 0 0; font-size: 18px; color: #FFFFFF;">
+              Document Replacement Requested
+            </h1>
+          </div>
+          <div style="padding: 22px 24px; font-size: 14px; line-height: 1.6;">
+            <p style="margin: 0 0 12px;">Dear Parent/Guardian,</p>
+            <p style="margin: 0 0 14px;">
+              While reviewing the uploaded documents for your admission application, the School Office has requested a replacement copy for the document below:
+            </p>
+            <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #DBD5C9; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+              <tr>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-weight: 700; color: #102B52; width: 42%;">Application Reference</td>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-family: monospace; font-weight: 700; color: #1D4F91;">${escapeHtml(appRow.reference_no)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-weight: 700; color: #102B52;">Student Name</td>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(appRow.student_name)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-weight: 700; color: #102B52;">Class &amp; Session</td>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(appRow.applying_class)} (${escapeHtml(appRow.academic_session)})</td>
+              </tr>
+              <tr>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-weight: 700; color: #102B52;">Document</td>
+                <td style="padding: 9px 12px; border-bottom: 1px solid #EFECE4; font-weight: 700;">${escapeHtml(docLabel)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 9px 12px; font-weight: 700; color: #92400E;">Office Message</td>
+                <td style="padding: 9px 12px; background: #FEF3C7; color: #78350F; font-weight: 600;">${escapeHtml(reasonText)}</td>
+              </tr>
+            </table>
+            <p style="margin: 0 0 16px;">
+              Please visit the Khordha School Office with a clear copy and the original document, or check your application portal for updates:
+            </p>
+            <p style="margin: 0 0 18px;">
+              <a href="${escapeHtml(applyUrl)}" style="display: inline-block; background: #102B52; color: #FFFFFF; text-decoration: none; font-weight: 700; padding: 11px 18px; border-radius: 8px; border: 1px solid #D9A441;">
+                Open Admission Portal
+              </a>
+            </p>
+            <p style="margin: 0; font-size: 13px; color: #4A586E;">
+              Regards,<br />
+              <strong>Admissions Office, Sigma Public School, Khordha</strong>
+            </p>
+          </div>
+        </div>
+      `;
+
+      const delivery = await deliverEmail({
+        to: recipientEmail,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+      emailSent = delivery.sent;
+    }
+  }
+
+  return NextResponse.json({ ok: true, emailSent });
 }

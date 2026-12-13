@@ -10,6 +10,8 @@ import {
   FileSearch,
   FolderCheck,
   History,
+  Loader2,
+  Mail,
   ShieldCheck,
   User,
   Users,
@@ -55,6 +57,13 @@ export function AdminAdmissionDetailClient({
 
   // Per-document independent states
   const [copyNotes, setCopyNotes] = useState<Record<string, string>>({});
+  const [localCopyStatuses, setLocalCopyStatuses] = useState<
+    Record<string, CopyReviewStatus>
+  >({});
+  const [justAcceptedId, setJustAcceptedId] = useState<string | null>(null);
+  const [copyActionMode, setCopyActionMode] = useState<
+    Record<string, CopyReviewStatus | null>
+  >({});
   const [origNotes, setOrigNotes] = useState<Record<string, string>>({});
   const [discrepancyReasons, setDiscrepancyReasons] = useState<
     Record<string, string>
@@ -109,10 +118,13 @@ export function AdminAdmissionDetailClient({
 
   const handleCopyReview = async (
     docId: string,
-    status: Exclude<CopyReviewStatus, "upload_pending" | "uploaded">
+    status: Exclude<CopyReviewStatus, "upload_pending" | "uploaded">,
+    fallbackExistingNote = ""
   ) => {
     setBusyId(docId);
+    setCopyActionMode((prev) => ({ ...prev, [docId]: status }));
     setFeedback(null);
+    const noteText = (copyNotes[docId] ?? fallbackExistingNote).trim();
     try {
       const res = await fetch(
         `/api/admin/admissions/${encodeURIComponent(application.id)}/verify-document`,
@@ -123,19 +135,37 @@ export function AdminAdmissionDetailClient({
             documentId: docId,
             mode: "COPY_REVIEW",
             copyReviewStatus: status,
-            copyReviewNotes: copyNotes[docId] || "",
+            copyReviewNotes: noteText,
           }),
         }
       );
-      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      const json = (await res.json().catch(() => null)) as {
+        error?: string;
+        emailSent?: boolean;
+      } | null;
       if (!res.ok) {
         setFeedback({ type: "err", text: json?.error || "Update failed." });
       } else {
-        setFeedback({ type: "ok", text: `Uploaded copy marked ${status}.` });
+        setLocalCopyStatuses((prev) => ({ ...prev, [docId]: status }));
+        if (status === "accepted") {
+          setJustAcceptedId(docId);
+          window.setTimeout(() => {
+            setJustAcceptedId((cur) => (cur === docId ? null : cur));
+          }, 1800);
+          setFeedback({ type: "ok", text: "Document copy accepted." });
+        } else {
+          setFeedback({
+            type: "ok",
+            text: json?.emailSent
+              ? "Replacement requested and formatted email sent to parent."
+              : "Replacement requested (no parent email on file or SMTP not configured).",
+          });
+        }
         router.refresh();
       }
     } finally {
       setBusyId(null);
+      setCopyActionMode((prev) => ({ ...prev, [docId]: null }));
     }
   };
 
@@ -314,7 +344,16 @@ export function AdminAdmissionDetailClient({
               No digital documents uploaded for this application.
             </div>
           ) : (
-            documents.map((doc) => (
+            documents.map((doc) => {
+              const effectiveCopyStatus =
+                localCopyStatuses[doc.id] ?? doc.copy_review_status ?? "uploaded";
+              const isAccepted = effectiveCopyStatus === "accepted";
+              const isReplacementRequested =
+                effectiveCopyStatus === "replacement_requested";
+              const isBusy = busyId === doc.id;
+              const activeMode = copyActionMode[doc.id];
+
+              return (
               <div
                 key={doc.id}
                 className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-5 space-y-3"
@@ -329,15 +368,15 @@ export function AdminAdmissionDetailClient({
                     </div>
                     <div className="mt-0.5 text-xs text-[#475569]">
                       Copy Review Status:{" "}
-                      <strong className="uppercase">{doc.copy_review_status || "uploaded"}</strong>{" "}
+                      <strong className="uppercase">{effectiveCopyStatus}</strong>{" "}
                       • Size: {doc.file_size_bytes ? `${(doc.file_size_bytes / 1024).toFixed(0)} KB` : "-"}
                     </div>
                   </div>
                   <button
                     type="button"
-                    disabled={busyId === doc.id}
+                    disabled={isBusy}
                     onClick={() => void handleDownloadSignedDoc(doc.id)}
-                    className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DBD5C9] bg-white px-3.5 text-xs font-semibold text-[#102B52] hover:bg-[#EFECE4]"
+                    className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DBD5C9] bg-white px-3.5 text-xs font-semibold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5 text-[#1D4F91]" />
                     View Secure Copy
@@ -351,30 +390,64 @@ export function AdminAdmissionDetailClient({
                     onChange={(e) =>
                       setCopyNotes((prev) => ({ ...prev, [doc.id]: e.target.value }))
                     }
-                    placeholder="Copy review notes (e.g. legible / blurred scan)..."
+                    placeholder="Copy review notes / replacement message for parent..."
                     className="min-h-11 rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
                   />
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      disabled={busyId === doc.id}
-                      onClick={() => void handleCopyReview(doc.id, "accepted")}
-                      className="sps-btn min-h-11 rounded-xl bg-emerald-700 px-3.5 text-xs font-semibold text-white hover:bg-emerald-600"
+                      disabled={isBusy}
+                      onClick={() =>
+                        void handleCopyReview(doc.id, "accepted", doc.copy_review_notes || "")
+                      }
+                      className={`sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all cursor-pointer ${
+                        isAccepted
+                          ? "border border-emerald-600 bg-emerald-50 text-emerald-800"
+                          : "bg-emerald-700 text-white hover:bg-emerald-600"
+                      }`}
                     >
-                      Accept Copy
+                      {isBusy && activeMode === "accepted" ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : isAccepted ? (
+                        <CheckCircle2
+                          className={`h-4 w-4 text-emerald-700 ${
+                            justAcceptedId === doc.id ? "animate-success-pop" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      <span>{isAccepted ? "Accepted" : "Accept Copy"}</span>
                     </button>
                     <button
                       type="button"
-                      disabled={busyId === doc.id}
-                      onClick={() => void handleCopyReview(doc.id, "replacement_requested")}
-                      className="sps-btn min-h-11 rounded-xl border border-amber-400 bg-amber-50 px-3.5 text-xs font-semibold text-amber-950 hover:bg-amber-100"
+                      disabled={isBusy}
+                      onClick={() =>
+                        void handleCopyReview(
+                          doc.id,
+                          "replacement_requested",
+                          doc.copy_review_notes || ""
+                        )
+                      }
+                      className={`sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-all cursor-pointer ${
+                        isReplacementRequested
+                          ? "border-amber-600 bg-amber-100 text-amber-950"
+                          : "border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100"
+                      }`}
                     >
-                      Request Replacement
+                      {isBusy && activeMode === "replacement_requested" ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Mail className="h-3.5 w-3.5 text-amber-800" aria-hidden="true" />
+                      )}
+                      <span>
+                        {isReplacementRequested ? "Replacement Requested" : "Request Replacement"}
+                      </span>
                     </button>
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </section>
       )}
