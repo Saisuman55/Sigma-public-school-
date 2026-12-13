@@ -1,5 +1,12 @@
 import "server-only";
 import type { PaymentEnvironment } from "@/lib/types";
+import {
+  checkYoupiHealth,
+  createYoupiPaymentSession,
+  getYoupiConfig,
+  getYoupiPaymentStatus,
+  isYoupiConfigured,
+} from "@/lib/payments/youpi-pg";
 
 export interface GatewayOrderData {
   order_id: string;
@@ -100,7 +107,41 @@ export async function createGatewayOrder(params: {
     return { ok: false, error: "Invalid payable amount.", status: 400 };
   }
 
-  // Fallback to Direct UPI / UTR manual bank verification when external Laravel gateway is not connected
+  // Prefer YouPI-PG (Node.js open-source gateway) when YOUPI_API_URL is configured
+  const youpiCfg = getYoupiConfig();
+  if (cfg.mode !== "mock" && isYoupiConfigured(youpiCfg)) {
+    const youpiRes = await createYoupiPaymentSession({
+      orderId: params.clientOrderId,
+      amountPaise: params.amountPaise,
+      returnUrl: params.redirectUrl,
+      description: params.note,
+      idempotencyKey: params.clientOrderId,
+    });
+    if (!youpiRes.ok) {
+      return youpiRes;
+    }
+    const statusLower = youpiRes.data.status.toLowerCase();
+    return {
+      ok: true,
+      data: {
+        order_id: youpiRes.data.paymentId,
+        client_order_id: youpiRes.data.orderId || params.clientOrderId,
+        amount: Number(youpiRes.data.amount || amountInr),
+        currency: youpiRes.data.currency || "INR",
+        status: statusLower === "success" ? "paid" : "pending",
+        verified_by: null,
+        environment: youpiCfg.environment,
+        test: youpiCfg.environment === "sandbox",
+        utr: null,
+        submitted_utr: null,
+        payment_url: youpiRes.data.checkoutUrl,
+        paid_at: null,
+        expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      },
+    };
+  }
+
+  // Fallback to Direct UPI / UTR manual bank verification when external gateway is not connected
   if (cfg.mode !== "mock" && !cfg.baseUrl) {
     return {
       ok: true,
@@ -206,6 +247,45 @@ export async function getGatewayOrderStatus(
   orderNo: string
 ): Promise<{ ok: true; data: GatewayOrderData } | { ok: false; error: string; status: number }> {
   const cfg = getGatewayConfig();
+  const youpiCfg = getYoupiConfig();
+  if (cfg.mode !== "mock" && isYoupiConfigured(youpiCfg)) {
+    const youpiRes = await getYoupiPaymentStatus(orderNo);
+    if (!youpiRes.ok) {
+      return youpiRes;
+    }
+    const d = youpiRes.data;
+    const rawStatus = d.status.toUpperCase();
+    const mappedStatus =
+      rawStatus === "SUCCESS" || rawStatus === "RECONCILED"
+        ? "paid"
+        : rawStatus === "FAILED" || rawStatus === "CANCELLED"
+          ? "failed"
+          : rawStatus === "EXPIRED"
+            ? "expired"
+            : "pending";
+    const isReconciled =
+      d.settlementState === "RECONCILED" || (d.verificationLevel ?? 0) >= 2;
+
+    return {
+      ok: true,
+      data: {
+        order_id: d.paymentId,
+        client_order_id: d.orderId,
+        amount: Number(d.amount || 100),
+        currency: d.currency || "INR",
+        status: mappedStatus,
+        verified_by: isReconciled ? "youpi_pg" : null,
+        environment: youpiCfg.environment,
+        test: youpiCfg.environment === "sandbox",
+        utr: d.utr ?? null,
+        submitted_utr: d.utr ?? null,
+        payment_url: "",
+        paid_at: d.completedAt ?? null,
+        expires_at: null,
+      },
+    };
+  }
+
   const ready = assertGatewayReady(cfg);
   if (!ready.ok) {
     return { ok: false, error: ready.error, status: 503 };
@@ -284,6 +364,9 @@ export async function checkGatewayHealth(): Promise<{
   errorSummary: string;
 }> {
   const cfg = getGatewayConfig();
+  if (cfg.mode !== "mock" && isYoupiConfigured()) {
+    return checkYoupiHealth();
+  }
   if (cfg.mode === "mock") {
     return {
       healthStatus: "SANDBOX_ONLY",
