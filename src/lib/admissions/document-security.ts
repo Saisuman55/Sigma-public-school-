@@ -1,7 +1,7 @@
 import type { AdmissionDocumentRequirement } from "@/lib/types";
 
 export const MANDATORY_FORM_PURCHASE_DISCLAIMER =
-  "Payment of ₹100 is for purchasing the Sigma Public School Admission Form only. Purchase and submission of the form do not guarantee admission. Parents must submit the completed form with applicable document copies online and present the corresponding original documents at the school for physical verification. Final admission decisions are made separately by the school.";
+  "Submitting this online admission form does not guarantee admission. Parents must submit the completed form with applicable document copies online and present the corresponding original documents at the school for physical verification. Final admission decisions are made separately by the school.";
 
 export const PHYSICAL_VERIFICATION_PENDING_NOTICE =
   "Your online admission form has been submitted successfully. Please visit Sigma Public School, Khordha, with the original documents corresponding to the copies uploaded with your application. The School Office will verify the originals.";

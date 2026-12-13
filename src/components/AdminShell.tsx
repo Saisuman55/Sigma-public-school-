@@ -26,7 +26,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/enquiries", label: "Admission Enquiries", icon: Inbox },
+  { href: "/admin/enquiries", label: "Enquiries Only", icon: Inbox },
   { href: "/admin/notices", label: "Notices, Events & Gallery", icon: Bell },
   { href: "/admin/disclosure", label: "Public Disclosure", icon: FileCheck2 },
   { href: "/admin/settings", label: "School Settings", icon: Settings },

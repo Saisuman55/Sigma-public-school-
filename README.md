@@ -132,6 +132,7 @@ flowchart LR
 | `/news` | Published notices, circulars, and events with search & filters |
 | `/admissions` | Bilingual admissions guide, 2027–28 Fee Structure, searchable FAQ, and Admission Enquiry form |
 | `/admissions/apply` | Email OTP verified Online Admission Application (Sections A–E & private document uploads) |
+| `/rte-admissions` | RTE Act, 2009 Section 12(1)(c) & official Odisha RTE Paradarshi portal information |
 | `/contact` | School office hours, helpdesk, and campus location |
 | `/mandatory-public-disclosure` | CBSE Circular 01/2026 Revised Appendix-IX & 2027–28 Fee Structure |
 | `/privacy-policy` | DPDP Act, 2023 privacy notice |
@@ -188,6 +189,7 @@ npm run dev
 
 Engineering, security, and QA reports are maintained in `docs/`:
 
+- [Admission Compliance Report](docs/ADMISSION_COMPLIANCE_REPORT.md)
 - [Deployment Guide](docs/DEPLOYMENT_GUIDE.md)
 - [Security Implementation](docs/SECURITY_IMPLEMENTATION.md)
 - [Supabase Security](docs/SUPABASE_SECURITY.md)

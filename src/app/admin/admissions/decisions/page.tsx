@@ -28,7 +28,7 @@ export default async function AdminAdmissionDecisionsPage() {
           School Admission Decisions
         </h1>
         <p className="mt-1 text-sm text-[#475569]">
-          Independent school-controlled admission decisions (separate from ₹100 form purchase and document verification).
+          Independent school-controlled admission decisions (separate from online application submission and original document verification).
         </p>
       </div>
 

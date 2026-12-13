@@ -120,7 +120,7 @@ export function FeeStructureTable({ id = "fee-structure" }: { id?: string }) {
       </div>
 
       <div className="border-t border-[#DBD5C9] bg-[#EFECE4] px-5 py-3 text-xs text-[#2B384A]">
-        <strong>Note:</strong> The ₹100 online Admission Form Fee is separate from the academic fee package above. For Class X fee schedule or applicable exemptions, please contact the School Office, Khordha.
+        <strong>Note:</strong> For Class X fee schedule, applicable exemptions, or any admission-office fee enquiries, please contact the School Office, Khordha directly.
       </div>
     </section>
   );

@@ -71,7 +71,7 @@ describe("Payment confirmation email, OTP verification & permanent entitlement",
     expect(email.textBody).toContain("SPS-ADM-PAY-AABBCCDDEEFF");
     expect(email.textBody).toContain("₹100");
     expect(email.textBody).toContain("parent@example.com");
-    expect(email.textBody).toContain("do not guarantee admission");
+    expect(email.textBody).toContain("does not guarantee admission");
     expect(email.textBody).toContain("https://sigmaschoolkhordha.com/admissions/apply");
     expect(email.textBody).not.toContain("token=");
   });

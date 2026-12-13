@@ -63,6 +63,12 @@ export default async function AdmissionsApplyPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Quick Admission Enquiry</span>
           </Link>
+          <Link
+            href="/rte-admissions"
+            className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#F4D08A]/60 bg-[#102B52]/60 px-4 py-2 text-sm font-semibold text-[#F4D08A] hover:bg-[#102B52]"
+          >
+            <span>RTE Section 12(1)(c) Info</span>
+          </Link>
         </div>
       </PageBanner>
 

@@ -51,11 +51,11 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   admission_age_cutoff_month: 9,
   admission_age_cutoff_day: 1,
   admission_age_advisory_only: true,
-  admission_fee_paise: 10000,
+  admission_fee_paise: 0,
   max_file_size_mb: 5,
   max_total_upload_mb: 25,
   form_fee_policy_notice:
-    "Refund, cancellation, and applicable exemption policies for the ₹100 Admission Form Fee are governed by Sigma Public School's approved policy (available at the School Office).",
+    "Online payment collection is disabled. Please contact the School Office, Khordha for any admission or fee-related enquiries.",
 };
 
 export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {

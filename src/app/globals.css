@@ -522,8 +522,18 @@ dialog::backdrop {
 /* Print-friendly styles for Mandatory Public Disclosure & CBSE Admission Form */
 @media print {
   @page {
-    size: A4;
-    margin: 12mm;
+    size: A4 portrait;
+    margin: 10mm 12mm 14mm 12mm;
+    @bottom-left {
+      content: "Sigma Public School, Khordha — Admission Application Form";
+      font-size: 8pt;
+      color: #475569;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 8pt;
+      color: #475569;
+    }
   }
 
   header,
@@ -540,7 +550,10 @@ dialog::backdrop {
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
-    font-size: 10.5pt !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   main {
@@ -548,18 +561,48 @@ dialog::backdrop {
     margin: 0 !important;
   }
 
-  section,
-  .cbse-print-section {
+  .cbse-print-section,
+  .cbse-print-row {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none !important;
     background: #FFFFFF !important;
-    border-color: #94A3B8 !important;
+    border-color: #64748B !important;
+  }
+
+  .cbse-print-block {
+    break-inside: auto;
+    page-break-inside: auto;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    border-color: #64748B !important;
+    margin-bottom: 8px !important;
+  }
+
+  .cbse-print-block > div:first-child {
+    break-after: avoid;
+    page-break-after: avoid;
+    background: #102B52 !important;
+    color: #FFFFFF !important;
+    padding: 4px 10px !important;
+    font-size: 9.5pt !important;
+  }
+
+  .cbse-print-block input,
+  .cbse-print-block select,
+  .cbse-print-block textarea {
+    min-height: 26px !important;
+    padding: 3px 6px !important;
+    font-size: 9pt !important;
+    background: #FFFFFF !important;
+    border: 1px solid #64748B !important;
+    border-radius: 4px !important;
+    color: #000000 !important;
   }
 
   a[href^="http"]::after {
     content: " (" attr(href) ")";
-    font-size: 9pt;
+    font-size: 8pt;
     color: #475569;
   }
 }
