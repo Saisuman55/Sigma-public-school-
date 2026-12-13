@@ -51,6 +51,7 @@ export const FALLBACK_SCHOOL_SETTINGS: SchoolSettings = {
   admission_age_cutoff_month: 9,
   admission_age_cutoff_day: 1,
   admission_age_advisory_only: true,
+  admission_fee_paise: 10000,
 };
 
 export const FALLBACK_DISCLOSURE_INFO: DisclosureInfo = {

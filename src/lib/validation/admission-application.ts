@@ -173,7 +173,8 @@ export const admissionApplicationSchema = z
         "Confirm that you are an adult (18+) parent or lawful guardian of the child.",
     }),
 
-    // Anti-bot & idempotency
+    // Anti-bot, payment token & idempotency
+    payment_access_token: z.string().trim().max(128).optional().default(""),
     website_url: z.string().optional().default(""),
     turnstile_token: z.string().max(4096).optional().default(""),
     idempotency_key: z
