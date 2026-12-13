@@ -41,11 +41,43 @@ export function FeeStructureTable({ id = "fee-structure" }: { id?: string }) {
         </span>
       </div>
 
-      <p className="no-print px-4 pt-3 text-[11px] font-medium text-[#2B384A]/80 sm:hidden">
-        Swipe horizontally to view full fee schedule -&gt;
-      </p>
+      {/* Mobile Card View (< sm): Zero horizontal scroll */}
+      <div className="grid gap-2.5 p-3 sm:hidden">
+        {FEE_STRUCTURE_2027_28.map((row, idx) => (
+          <div
+            key={row.standard}
+            className={`rounded-xl border border-[#B3AA96] p-3.5 ${
+              idx % 2 === 0 ? "bg-[#FAF8F4]" : "bg-[#EFECE4]"
+            }`}
+          >
+            <div className="flex items-center justify-between border-b border-[#DBD5C9] pb-2">
+              <span className="font-heading text-sm font-bold text-[#102B52]">
+                {row.standard}
+              </span>
+              <span className="text-xs font-bold text-[#1D4F91]">
+                5% Rebate: {row.annualRebate}
+              </span>
+            </div>
+            <dl className="mt-2 grid grid-cols-3 gap-2 text-[11px] tabular-nums">
+              <div>
+                <dt className="text-[#4A586E]">Annual</dt>
+                <dd className="font-bold text-[#102B52]">{row.annualPackage}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Half-Yearly</dt>
+                <dd className="font-semibold text-[#1E2A3A]">{row.halfYearly}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Quarterly</dt>
+                <dd className="font-semibold text-[#1E2A3A]">{row.quarterly}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
 
-      <div className="overflow-x-auto p-3 sm:p-5" tabIndex={0}>
+      {/* Desktop & Tablet Table (sm+) */}
+      <div className="hidden sm:block overflow-x-auto p-5" tabIndex={0}>
         <table className="w-full min-w-[640px] border-collapse overflow-hidden rounded-xl border border-[#B3AA96] text-left text-xs sm:text-sm tabular-nums">
           <thead>
             <tr className="bg-[#102B52] text-white">

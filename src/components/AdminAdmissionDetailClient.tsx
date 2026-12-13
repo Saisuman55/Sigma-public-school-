@@ -256,7 +256,7 @@ export function AdminAdmissionDetailClient({
       ) : null}
 
       {/* 7 Separate Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-[#DBD5C9] pb-2">
+      <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap gap-1.5 border-b border-[#DBD5C9] pb-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -265,7 +265,7 @@ export function AdminAdmissionDetailClient({
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`sps-btn inline-flex shrink-0 min-h-11 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 active
                   ? "bg-[#102B52] text-white"
                   : "bg-[#FAF8F4] text-[#475569] border border-[#DBD5C9] hover:text-[#102B52]"
