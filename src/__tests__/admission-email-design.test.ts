@@ -61,7 +61,7 @@ describe("Post-submission parent & admin admission confirmation emails", () => {
     expect(parentJob?.subject).toContain("Thank You – Admission Form Submitted");
     expect(parentJob?.html_body).toContain("Physical Verification Pending");
     expect(parentJob?.html_body).toContain("birth-cert.pdf");
-    expect(parentJob?.html_body).toContain("do not guarantee admission");
+    expect(parentJob?.html_body).toContain("does not by itself confirm admission");
     expect(parentJob?.html_body).not.toContain("does not process online fee payments");
   });
 });

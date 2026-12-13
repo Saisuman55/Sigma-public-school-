@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  MANDATORY_FORM_PURCHASE_DISCLAIMER,
-  PHYSICAL_VERIFICATION_PENDING_NOTICE,
-} from "./admissions/document-security";
+import { PHYSICAL_VERIFICATION_PENDING_NOTICE } from "./admissions/document-security";
 import type { OutboxJobPayload } from "./email-outbox";
 import {
   escapeHtml,
@@ -139,7 +136,7 @@ export async function buildAdmissionOutboxJobPayloads(
         : "",
       "",
       "Important Information:",
-      MANDATORY_FORM_PURCHASE_DISCLAIMER,
+      "Submission of this online application form does not by itself confirm admission. Please visit Sigma Public School, Khordha with the corresponding original documents for physical verification. Final admission decisions are made separately by the School Office.",
       "",
       "RTE Act, 2009 (Section 13) Notice: No school or person shall, while admitting a child, collect any capitation fee or subject the child or their parents/guardian to any screening procedure.",
       "",
@@ -205,7 +202,7 @@ export async function buildAdmissionOutboxJobPayloads(
           }
 
           <div style="margin-top: 16px; padding: 12px; background: #EFECE4; border-left: 4px solid #D9A441; font-size: 12px; color: #2B384A;">
-            <strong>Important Information:</strong> ${escapeHtml(MANDATORY_FORM_PURCHASE_DISCLAIMER)}
+            <strong>Important Information:</strong> Submission of this online application form does not by itself confirm admission. Please visit Sigma Public School, Khordha with the corresponding original documents for physical verification. Final admission decisions are made separately by the School Office.
           </div>
           <p style="margin: 10px 0 0; font-size: 11px; color: #4A586E;">
             <strong>RTE Act, 2009 (Section 13) Notice:</strong> No school or person shall, while admitting a child, collect any capitation fee or subject the child or their parents/guardian to any screening procedure.
