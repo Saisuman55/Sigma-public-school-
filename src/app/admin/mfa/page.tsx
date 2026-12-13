@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 export default function AdminMfaPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
   const [factorId, setFactorId] = useState<string | null>(null);
   const [qrCodeSvg, setQrCodeSvg] = useState<string>("");
@@ -102,6 +105,7 @@ export default function AdminMfaPage() {
     if (!supabase) {
       setError("Supabase is not configured.");
       setSubmitting(false);
+      setShake(true);
       return;
     }
 
@@ -113,14 +117,18 @@ export default function AdminMfaPage() {
     if (verifyErr) {
       setError(verifyErr.message);
       setSubmitting(false);
+      setShake(true);
       return;
     }
 
+    setSubmitting(false);
+    setVerified(true);
     router.replace("/admin/enquiries");
     router.refresh();
   };
 
   const handleSignOut = async () => {
+    setSigningOut(true);
     const supabase = createBrowserSupabaseClient();
     if (supabase) {
       await supabase.auth.signOut();
@@ -129,14 +137,14 @@ export default function AdminMfaPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col justify-center px-4 py-10">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-6 shadow-sm sm:p-8">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 text-[#102B52]">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
+    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col justify-center px-4 py-6 sm:py-10">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-5 shadow-sm sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5 text-[#102B52]">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="font-heading text-lg font-bold">
                 Two-Factor Verification (MFA)
               </h1>
@@ -148,10 +156,16 @@ export default function AdminMfaPage() {
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#B3AA96] px-2.5 py-1.5 text-xs font-semibold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer"
+            disabled={signingOut}
+            aria-busy={signingOut}
+            className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#B3AA96] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#EFECE4] disabled:opacity-60 cursor-pointer"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Sign out</span>
+            {signingOut ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
           </button>
         </div>
 
@@ -171,9 +185,9 @@ export default function AdminMfaPage() {
                 <img
                   src={qrCodeSvg}
                   alt="Authenticator QR Code"
-                  width={180}
-                  height={180}
-                  className="mx-auto mt-3 rounded-lg bg-white p-2"
+                  width={220}
+                  height={220}
+                  className="mx-auto mt-3 max-w-[220px] w-full h-auto rounded-lg bg-white p-2"
                 />
                 {secret && (
                   <p className="mt-2 break-all font-mono text-[11px] text-[#2B384A]">
@@ -212,13 +226,22 @@ export default function AdminMfaPage() {
 
             <button
               type="submit"
-              disabled={submitting || !factorId}
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer"
+              disabled={submitting || verified || !factorId}
+              aria-busy={submitting}
+              onAnimationEnd={() => setShake(false)}
+              className={`sps-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer ${
+                shake ? "animate-button-shake" : ""
+              }`}
             >
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   <span>Verifying…</span>
+                </>
+              ) : verified ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
+                  <span>Verified</span>
                 </>
               ) : (
                 <span>Verify &amp; Continue</span>

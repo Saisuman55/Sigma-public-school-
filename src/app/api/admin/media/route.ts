@@ -7,6 +7,8 @@ import {
   sanitizeAndReencodeImage,
 } from "@/lib/media-security";
 
+const MAX_MULTIPART_BYTES = MAX_PDF_BYTES + 512 * 1024;
+
 export async function POST(request: NextRequest) {
   const guard = await requireAdminApi([
     "SUPER_ADMIN",
@@ -18,6 +20,17 @@ export async function POST(request: NextRequest) {
 
   const { auth } = guard;
 
+  const contentLengthHeader = request.headers.get("content-length");
+  if (contentLengthHeader) {
+    const contentLength = Number(contentLengthHeader);
+    if (Number.isFinite(contentLength) && contentLength > MAX_MULTIPART_BYTES) {
+      return NextResponse.json(
+        { error: "Upload payload exceeds the maximum allowed request size." },
+        { status: 413 }
+      );
+    }
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("file");
@@ -28,6 +41,13 @@ export async function POST(request: NextRequest) {
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided." }, { status: 400 });
+    }
+
+    if (file.size > MAX_PDF_BYTES) {
+      return NextResponse.json(
+        { error: "File exceeds the 10 MB size limit." },
+        { status: 413 }
+      );
     }
 
     const safeFolder =
@@ -208,6 +228,29 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json(
       { error: "Invalid bucket or object path." },
       { status: 400 }
+    );
+  }
+
+  // Only senior admins can delete from public buckets
+  if (
+    (bucket === "school-media" || bucket === "public-disclosures") &&
+    auth.role !== "SUPER_ADMIN" &&
+    auth.role !== "SCHOOL_ADMIN"
+  ) {
+    return NextResponse.json(
+      { error: "Only senior administrators may delete public media." },
+      { status: 403 }
+    );
+  }
+
+  // Prevent generic deletion of published gallery objects outside the consent workflow
+  if (bucket === "school-media" && objectPath.startsWith("gallery/")) {
+    return NextResponse.json(
+      {
+        error:
+          "Published gallery images must be removed via the consent withdrawal or gallery delete workflow.",
+      },
+      { status: 403 }
     );
   }
 

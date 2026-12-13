@@ -247,7 +247,7 @@ describe("/api/admin/gallery consent & storage workflow", () => {
     expect(res.status).toBe(409);
   });
 
-  it("aborts consent withdrawal and returns 500 if school-media deletion fails", async () => {
+  it("rejects impossible calendar dates like 2026-02-30 on approval", async () => {
     mockRequireAdminApi.mockResolvedValue({
       ok: true,
       auth: {
@@ -256,17 +256,51 @@ describe("/api/admin/gallery consent & storage workflow", () => {
         supabase: mockSupabase,
       },
     });
-    mockDbSingle.mockResolvedValueOnce({
-      data: {
+
+    const req = new NextRequest("https://example.org/api/admin/gallery", {
+      method: "PATCH",
+      body: JSON.stringify({
+        action: "APPROVE_AND_PUBLISH",
         id: validId,
-        consent_status: "VERIFIED",
-        is_published: true,
-        storage_path: "gallery/pub.jpg",
-        image_url:
-          "https://example.supabase.co/storage/v1/object/public/school-media/gallery/pub.jpg",
-      },
-      error: null,
+        consentReference: "SPS-CONSENT-2026-11",
+        consentDate: "2026-02-30",
+      }),
     });
+
+    const res = await galleryPatch(req);
+    expect(res.status).toBe(400);
+  });
+
+  it("tombstones and unpublishes DB record FIRST even if school-media deletion fails", async () => {
+    mockRequireAdminApi.mockResolvedValue({
+      ok: true,
+      auth: {
+        userId: "admin-1",
+        role: "SCHOOL_ADMIN",
+        supabase: mockSupabase,
+      },
+    });
+    mockDbSingle
+      .mockResolvedValueOnce({
+        data: {
+          id: validId,
+          consent_status: "VERIFIED",
+          is_published: true,
+          storage_path: "gallery/pub.jpg",
+          image_url:
+            "https://example.supabase.co/storage/v1/object/public/school-media/gallery/pub.jpg",
+        },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: {
+          id: validId,
+          consent_status: "WITHDRAWN",
+          is_published: false,
+          storage_cleanup_pending: true,
+        },
+        error: null,
+      });
     mockStorageRemove.mockResolvedValueOnce({
       error: { message: "storage timeout" },
     });
@@ -281,7 +315,15 @@ describe("/api/admin/gallery consent & storage workflow", () => {
 
     const res = await galleryPatch(req);
     expect(res.status).toBe(500);
-    expect(mockDbUpdate).not.toHaveBeenCalled();
+    expect(mockDbUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        consent_status: "WITHDRAWN",
+        is_published: false,
+        storage_cleanup_pending: true,
+      })
+    );
+    const body = await res.json();
+    expect(body.storageCleanupPending).toBe(true);
   });
 
   it("removes public object and updates record to WITHDRAWN on consent withdrawal", async () => {

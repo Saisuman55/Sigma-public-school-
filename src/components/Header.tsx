@@ -116,9 +116,9 @@ export function Header({ settings }: { settings: SchoolSettings }) {
     >
       {/* Thin Royal Navy Top Utility Bar */}
       <div className="bg-[#102B52] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-1 sm:px-6 sm:py-1.5 lg:px-8">
-          <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-200 sm:text-xs">
-            <span>{settings.location_label}</span>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1 sm:px-6 sm:py-1.5 lg:px-8">
+          <p className="flex min-w-0 max-w-full flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-slate-200 sm:text-xs">
+            <span className="truncate">{settings.location_label}</span>
             <span className="hidden text-[#D9A441] sm:inline" aria-hidden="true">
               •
             </span>
@@ -133,17 +133,20 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             </span>
           </p>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
             {externalErpLinks.map((erp) => (
               <a
                 key={erp.label}
                 href={erp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-medium text-slate-100 transition-colors duration-150 hover:bg-white/10 sm:text-xs"
+                className="group sps-btn inline-flex min-h-11 items-center gap-1 rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-medium text-slate-100 hover:bg-white/10 sm:text-xs"
               >
                 <span>{erp.label}</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink
+                  className="h-3 w-3 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
               </a>
             ))}
 
@@ -152,9 +155,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors duration-150 hover:bg-emerald-600 sm:text-xs"
+                className="group sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-md bg-emerald-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-600 sm:text-xs"
               >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <MessageCircle
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                  aria-hidden="true"
+                />
                 <span>WhatsApp</span>
               </a>
             )}
@@ -163,8 +169,8 @@ export function Header({ settings }: { settings: SchoolSettings }) {
       </div>
 
       {/* Main Translucent Navbar */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex min-w-0 items-center gap-3.5 rounded-xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
+        <Link href="/" className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl sm:gap-3.5 lg:flex-initial">
           <SchoolLogo
             logoUrl={settings.logo_url}
             schoolName={settings.school_name}
@@ -173,11 +179,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-2xl font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl lg:text-[34px]"
+              className="block truncate font-heading text-lg font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl lg:text-[34px]"
             >
               {settings.school_name}
             </span>
-            <span className="mt-0.5 block truncate text-xs font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
+            <span className="mt-0.5 block truncate text-[11px] font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
               Affiliated to CBSE, New Delhi • Est. {settings.established_year}
             </span>
           </div>
@@ -206,16 +212,29 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             })}
           </nav>
 
-          <Link
-            href="/admissions"
-            className="group inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-4 py-2 text-sm font-bold text-[#102B52] shadow-sm transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#E5B354] hover:shadow-md active:scale-[0.98]"
-          >
-            <span>Admissions</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/admissions/apply"
+              className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-3.5 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
+            >
+              <FileCheck2
+                className="h-3.5 w-3.5 text-[#102B52] transition-transform duration-150 motion-safe:group-hover:scale-110"
+                aria-hidden="true"
+              />
+              <span>Admission Form</span>
+            </Link>
+
+            <Link
+              href="/admissions"
+              className="group sps-btn inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-3.5 py-2 text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
+            >
+              <span>Admission Enquiry</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -225,7 +244,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm transition-[background-color,transform] duration-150 hover:bg-[#1D4F91] active:scale-[0.96] cursor-pointer"
+            className="sps-btn-icon inline-flex size-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#102B52] text-[#F6D58E] shadow-sm hover:bg-[#1D4F91] cursor-pointer"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -263,7 +282,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium active:scale-[0.98] transition-[background-color,transform] duration-150",
+                    "flex min-h-[48px] items-center rounded-xl px-4 py-2.5 text-base font-medium active:scale-[0.98] motion-reduce:active:scale-100 transition-[background-color,transform] duration-150",
                     active
                       ? "border border-[#D9A441]/60 bg-[#C2CEE0] font-bold text-[#102B52]"
                       : "text-[#1E2A3A] hover:bg-[#D4CCB9]"
@@ -278,28 +297,53 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="mt-4 flex flex-col gap-2.5 border-t border-[#B3AA96] pt-4">
             <Link
               href="/mandatory-public-disclosure"
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] transition-colors duration-150 hover:bg-[#e5b354]"
+              className="group sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#B8862D] bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#102B52] hover:bg-[#e5b354]"
             >
-              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+              <FileCheck2
+                className="h-4 w-4 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-3"
+                aria-hidden="true"
+              />
               <span>Mandatory Public Disclosure</span>
             </Link>
             <Link
-              href="/admissions"
-              className="flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white transition-colors duration-150 hover:bg-[#1D4F91]"
+              href="/admissions/apply"
+              className="group sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#102B52] bg-[#1D4F91] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#102B52]"
             >
-              Submit Admission Enquiry
+              <FileCheck2
+                className="h-4 w-4 text-[#F4D08A]"
+                aria-hidden="true"
+              />
+              <span>Admission Form</span>
+            </Link>
+            <Link
+              href="/admissions"
+              className="sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+            >
+              Admission Enquiry
             </Link>
             {(!isPlaceholderValue(settings.phone) &&
               normalizeTelHref(settings.phone) !== "") ||
             whatsappUrl ? (
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div
+                className={cn(
+                  "grid gap-2 pt-1",
+                  !isPlaceholderValue(settings.phone) &&
+                    normalizeTelHref(settings.phone) !== "" &&
+                    whatsappUrl
+                    ? "grid-cols-2"
+                    : "grid-cols-1"
+                )}
+              >
                 {!isPlaceholderValue(settings.phone) &&
                   normalizeTelHref(settings.phone) !== "" && (
                     <a
                       href={normalizeTelHref(settings.phone)}
-                      className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
+                      className="group sps-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#C2CEE0]"
                     >
-                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Phone
+                        className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:-rotate-12"
+                        aria-hidden="true"
+                      />
                       <span>Call Office</span>
                     </a>
                   )}
@@ -308,9 +352,12 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-600"
+                    className="group sps-btn flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-600"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <MessageCircle
+                      className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                      aria-hidden="true"
+                    />
                     <span>WhatsApp</span>
                   </a>
                 )}

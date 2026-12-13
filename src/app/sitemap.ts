@@ -59,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/gallery",
     "/news",
     "/admissions",
+    "/admissions/apply",
     "/contact",
     "/privacy-policy",
     "/terms",

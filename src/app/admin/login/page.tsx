@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, Lock, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, Loader2, Lock, ShieldAlert } from "lucide-react";
 import {
   createBrowserSupabaseClient,
   isSupabaseConfigured,
@@ -16,12 +16,15 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(
     unauthorized
       ? "Your account is not listed in the school's admin_users allowlist."
       : ""
   );
   const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [shake, setShake] = useState(false);
 
   const configured = isSupabaseConfigured();
 
@@ -34,6 +37,7 @@ function LoginForm() {
       setError(
         "Supabase environment variables are not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local."
       );
+      setShake(true);
       return;
     }
 
@@ -46,16 +50,19 @@ function LoginForm() {
     if (authError) {
       setError(authError.message);
       setLoading(false);
+      setShake(true);
       return;
     }
 
+    setLoading(false);
+    setSuccess(true);
     router.push("/admin/enquiries");
     router.refresh();
   };
 
   return (
-    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col justify-center px-4 py-10">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-6 shadow-sm sm:p-8">
+    <div className="min-h-dvh bg-[#D5CDBE] flex flex-col justify-center px-4 py-6 sm:py-10">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-[#B3AA96] bg-[#E4DDD0] p-5 shadow-sm sm:p-8">
         <div className="flex items-center gap-2.5 text-[#102B52]">
           <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
             <Lock className="h-5 w-5" />
@@ -111,16 +118,31 @@ function LoginForm() {
             >
               Password
             </label>
-            <input
-              id="admin-password"
-              name="password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full min-h-[48px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2.5 text-base text-[#1E2A3A] sm:text-sm"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="admin-password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full min-h-[48px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] py-2.5 pl-3.5 pr-12 text-base text-[#1E2A3A] sm:text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="sps-btn-icon absolute right-0.5 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-[#102B52] hover:bg-[#D4CCB9] cursor-pointer"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -134,13 +156,22 @@ function LoginForm() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1D4F91] disabled:opacity-60"
+            disabled={loading || success}
+            aria-busy={loading}
+            onAnimationEnd={() => setShake(false)}
+            className={`sps-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-3 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer ${
+              shake ? "animate-button-shake" : ""
+            }`}
           >
             {loading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 <span>Signing In...</span>
+              </>
+            ) : success ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
+                <span>Signed In</span>
               </>
             ) : (
               <span>Sign In to CMS</span>
@@ -157,7 +188,7 @@ function LoginForm() {
         <div className="mt-6 border-t border-[#B3AA96] pt-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#102B52] hover:underline"
+            className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#102B52] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Public Website</span>

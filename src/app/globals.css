@@ -104,6 +104,15 @@
     .group:hover .sps-hover-zoom {
       transform: none !important;
     }
+
+    .sps-btn,
+    .sps-btn-primary,
+    .sps-btn-primary::after,
+    .sps-btn-icon {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+      transform: none !important;
+    }
   }
 }
 
@@ -397,6 +406,88 @@ dialog::backdrop {
   animation: sps-button-shake 0.36s ease-in-out;
 }
 
+/* Shared button micro-animation primitives */
+.sps-btn {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn:active {
+  transform: scale(0.96);
+}
+
+.sps-btn:disabled:active {
+  transform: scale(1);
+}
+
+.sps-btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 248, 225, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.sps-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+.sps-btn-primary:hover::after {
+  animation: sps-sheen-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sps-btn-primary:active {
+  transform: scale(0.96);
+}
+
+.sps-btn-primary:disabled:hover {
+  transform: none;
+}
+
+.sps-btn-primary:disabled:hover::after {
+  animation: none;
+}
+
+.sps-btn-primary:disabled:active {
+  transform: scale(1);
+}
+
+.sps-btn-icon {
+  transition-property: transform;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.sps-btn-icon:hover {
+  transform: scale(1.05);
+}
+
+.sps-btn-icon:active {
+  transform: scale(0.9);
+}
+
+.sps-btn-icon:disabled:hover,
+.sps-btn-icon:disabled:active {
+  transform: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .sps-hover-lift:hover {
     transform: translate3d(0, -2px, 0);
@@ -424,19 +515,32 @@ dialog::backdrop {
   }
 }
 
-/* Print-friendly styles for Mandatory Public Disclosure */
+.print-only-block {
+  display: none;
+}
+
+/* Print-friendly styles for Mandatory Public Disclosure & CBSE Admission Form */
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
   header,
   footer,
   .no-print {
     display: none !important;
   }
 
+  .print-only-block {
+    display: block !important;
+  }
+
   html,
   body {
     background: #FFFFFF !important;
     color: #000000 !important;
-    font-size: 11pt !important;
+    font-size: 10.5pt !important;
   }
 
   main {
@@ -444,12 +548,13 @@ dialog::backdrop {
     margin: 0 !important;
   }
 
-  section {
+  section,
+  .cbse-print-section {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none !important;
     background: #FFFFFF !important;
-    border-color: #CBD5E1 !important;
+    border-color: #94A3B8 !important;
   }
 
   a[href^="http"]::after {

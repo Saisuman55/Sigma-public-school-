@@ -92,7 +92,7 @@ export function Sheet({
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close navigation menu"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#B3AA96] text-[#102B52] transition-colors duration-150 hover:bg-[#D4CCB9] cursor-pointer"
+            className="sps-btn-icon inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#B3AA96] text-[#102B52] transition-[background-color,transform] duration-150 hover:bg-[#D4CCB9] cursor-pointer"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

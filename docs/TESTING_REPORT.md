@@ -1,30 +1,29 @@
-# Final Staging Closure & Privacy Remediation Report
+# Final Staging Closure & Independent Audit Remediation Report
 
 **Date:** 2026-12-09  
-**Branch:** `fix/outbox-consent-reconciliation` (`b664b83`)  
-**Preview Alias:** `https://sigma-public-sc-git-fcc40f-saisumansamantaray184-9572s-projects.vercel.app` (latest Preview deployment `https://sigma-public-school-d5mtpdles.vercel.app`)  
+**Branch:** `fix/outbox-consent-reconciliation` (`1a71439` + doc update)  
+**Preview Alias:** `https://sigma-public-sc-git-fcc40f-saisumansamantaray184-9572s-projects.vercel.app` (latest Preview deployment `https://sigma-public-school-c05279dtf.vercel.app`)  
 **Staging Supabase Ref:** `madipuyzaikxbhvtsgsn` (`ap-south-1`, PostgreSQL `17.12.0.002`)  
-**Release Decision:** **NOT READY FOR PRODUCTION — READY FOR STAGING CLOSURE SIGN-OFF (pending operator credential rotation, manual Turnstile submit test, and management decision on 25 static gallery files)**
+**Previous `main` / Production Note:** Per independent audit, `main` was previously updated to `38206d0` and deployed to `sigma-public-school.vercel.app` without Production Turnstile env vars (`TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `REQUIRE_TURNSTILE`). During this remediation pass, `main` was NOT modified; all fixes were applied and verified exclusively on `fix/outbox-consent-reconciliation` and staging Supabase `madipuyzaikxbhvtsgsn`.  
+**Release Decision:** **NOT READY FOR PRODUCTION — READY FOR STAGING SIGN-OFF (pending Production Turnstile widget/env configuration, operator credential rotation, manual Turnstile submit test, and management decision on 25 static gallery files)**
 
 ---
 
-## 1. Smoke Tests, Accessibility, RLS & Regression Results (`b664b83`)
+## 1. Independent Audit Remediation & Regression Results (`1a71439`)
 
 | Check | Status | Observed Evidence |
 | :--- | :--- | :--- |
-| Preview Route Smoke Tests (9 routes) | **VERIFIED** | `/`, `/admissions`, `/gallery`, `/mandatory-public-disclosure`, `/admin/login` returned `200`; `/admin/mfa`, `/admin/enquiries`, `/admin/notices`, `/admin/settings` returned `307` → `/admin/login`. `/` and `/gallery` contain zero `/school-assets/gallery/gal*` references. |
-| Authenticated `@axe-core/playwright` (all 4 admin routes) | **VERIFIED** | **0** WCAG 2.2 AA violations on `/admin/enquiries`, `/admin/disclosure`, `/admin/notices`, and `/admin/settings`. |
-| Real-JWT Supabase RLS Matrix (`madipuyzaikxbhvtsgsn`) | **VERIFIED** | 15/15 checks passed across `anon`, `AAL1`, `AAL2 CONTENT_EDITOR`, and `AAL2 SCHOOL_ADMIN`. |
-| Gallery Consent Lifecycle (Tests A–D) & Failure Handling (Test E) | **VERIFIED** | Tests A–D verified live on Preview + `madipuyzaikxbhvtsgsn`; Test E (`500` abort on storage delete failure) verified in `gallery-consent-workflow.test.ts`. |
-| CDN Cache TTL Propagation After Consent Withdrawal | **VERIFIED** | Measured on `school-media`: `t=0s` `?bust=` returned `400`, unbusted returned `200` (`cf-cache-status=HIT`, `cache-control: public, max-age=60, must-revalidate`); at `t=65s` unbusted returned `400` (`cf-cache-status=BYPASS`). |
-| Enquiry Validation, Oversized Body, Cross-Origin & Idempotency | **VERIFIED** | Preview rejected `{}` (`400`), >16KB body (`413`), cross-origin (`403`), and staging DB rejected duplicate `idempotency_key` (`23505`). |
-| Cron Auth & Dual Staging SMTP Delivery (`/api/cron/email-outbox`) | **VERIFIED** | `401` without/wrong secret; `200` (`sentCount: 2`: `ADMIN_NOTIFICATION` + `PARENT_CONFIRMATION`) via staging Gmail SMTP to `saisumansamantaray3@gmail.com`. |
-| Upstash Redis `429` & Invalid Turnstile Rejection | **VERIFIED** | Invalid `turnstile_token` rejected `400` on requests 0–4; Upstash Redis returned `429` on request 5. |
-| `/admissions` Turnstile Widget Render | **VERIFIED** (widget load) | `challenges.cloudflare.com/turnstile/v0/api.js` script loaded on `/admissions` with zero app/CSP console errors. |
-| Manual Human Turnstile Form Submission | **NOT TESTED** | Requires human completion of Managed Turnstile on Preview `/admissions` (we never bypass CAPTCHAs). |
+| Playwright E2E + Button/Route + Responsive + `axe-core` Suite (`e2e/*.spec.ts`) | **VERIFIED** | **29/29 passed** (`1.0m`) against live Preview (`c05279dtf`): 13 routes across 8 viewports (`320×640` to `1920×1080`), zero console/page errors, zero broken images, zero horizontal overflow, **0** critical/serious WCAG 2.2 AA violations, and authenticated AAL2 admin CRUD + Sign Out. |
+| Atomic Enquiry + Outbox RPC (`20261209000006_audit_remediation.sql`) | **VERIFIED** | Applied to `madipuyzaikxbhvtsgsn`. `create_admission_enquiry_with_outbox` atomically persists `admission_enquiries` + `email_outbox` rows in one transaction and reconciles missing jobs on idempotent retry; `route.ts` reports actual `queued_count` (`QUEUED` / `NOT_CONFIGURED`). |
+| Expired Final-Attempt Outbox Lease Recovery | **VERIFIED** | `claim_email_outbox_jobs` in `20261209000006` transitions expired `PROCESSING` rows with `attempts >= max_attempts` to `DEAD_LETTER`. |
+| Production Turnstile Fail-Closed Default (`src/lib/turnstile.ts`) | **VERIFIED** | Fails closed when `TURNSTILE_SECRET_KEY` is missing in `VERCEL_ENV === "production"` (even if `REQUIRE_TURNSTILE` is unset). |
+| Gallery Consent Withdrawal & Strict Date Validation (`src/app/api/admin/gallery/route.ts`) | **VERIFIED** | `WITHDRAW_CONSENT` tombstones/unpublishes the DB row FIRST (`storage_cleanup_pending` tracked) before storage deletion; strict calendar-date validator rejects impossible dates (`2026-02-30`). |
+| Media DELETE Role/Path Hardening & Multipart Bounds (`src/app/api/admin/media/route.ts`, `20261209000006`) | **VERIFIED** | Public bucket `DELETE` restricted to `SUPER_ADMIN`/`SCHOOL_ADMIN`; `school-media/gallery/*` blocked on generic media `DELETE`; storage RLS updated in `20261209000006`; `Content-Length` + `file.size` bounded (`413`). |
+| Notice Publish/Delete Feedback & Audit Metadata (`src/components/AdminNoticesClient.tsx`, `src/lib/auth/admin-guard.ts`) | **VERIFIED** | Sets `published_by` & `published_at`, verifies `.select("id")` affected rows, adds inline delete confirmation + accessible status/error feedback, and checks/logs `admin_audit_logs` insert errors. |
+| `npm run lint`, `npm run typecheck`, `npm test` (8 files, 44/44), `npm run build` | **VERIFIED** | Passed cleanly with 0 errors/warnings after all code and test updates. |
+| Preview Route Smoke Tests & Real-JWT RLS Matrix (`madipuyzaikxbhvtsgsn`) | **VERIFIED** | 15/15 real-JWT RLS checks (`anon`, `AAL1`, `AAL2 CONTENT_EDITOR`, `AAL2 SCHOOL_ADMIN`) + Gallery Consent Lifecycle + CDN Cache TTL (`65s` purge) verified on staging. |
+| Manual Human Turnstile Form Submission | **NOT TESTED** | Requires human completion of Managed Turnstile on `/admissions` (CAPTCHAs are never bypassed). |
 | Staging Credential Rotation (Upstash, Turnstile, Gmail App Password) | **BLOCKED — OPERATOR ACTION REQUIRED** | Requires operator dashboard rotation + Preview env var update. `~/.config/sigma-staging-bypass` (`0600`) and `~/.config/sigma-staging-cron` (`0600`) remain distinct. |
-| `npm run lint`, `npm run typecheck`, `npm test` (8 files, 42/42), `npm run build` | **VERIFIED** | Passed cleanly on `b664b83`. |
-| Production Isolation (`main`, Production Vercel, `ssjseephympahpwjdmjs`) | **VERIFIED** | `main` & `origin/main` unchanged at `a4d3303`; Production untouched. |
 
 ---
 

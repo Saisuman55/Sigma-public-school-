@@ -8,11 +8,11 @@ export interface ButtonProps
 }
 
 export const buttonVariants = {
-  base: "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60 cursor-pointer",
+  base: "sps-btn inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-out active:scale-[0.96] disabled:active:scale-100 disabled:pointer-events-none disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9A441] focus-visible:ring-offset-2",
   variant: {
     default:
-      "border-2 border-[#0B1F3D] bg-[#102B52] text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md",
-    gold: "border-2 border-[#B8862D] bg-[#D9A441] text-[#102B52] font-bold shadow-sm hover:bg-[#E5B454] hover:shadow-md",
+      "sps-btn-primary border-2 border-[#0B1F3D] bg-[#102B52] text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md",
+    gold: "sps-btn-primary border-2 border-[#B8862D] bg-[#D9A441] text-[#102B52] font-bold shadow-sm hover:bg-[#E5B454] hover:shadow-md",
     outline:
       "border-2 border-[#102B52]/70 bg-[#E4DDD0] text-[#102B52] font-bold shadow-xs hover:border-[#102B52] hover:bg-[#D4CCB9] hover:shadow-sm",
     ghost:

@@ -37,11 +37,19 @@ const patchGallerySchema = z.discriminatedUnion("action", [
         .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD format")
         .refine(
           (val) => {
-            const parsed = new Date(`${val}T00:00:00Z`);
-            if (Number.isNaN(parsed.getTime())) return false;
+            const [year, month, day] = val.split("-").map(Number);
+            const parsed = new Date(Date.UTC(year, month - 1, day));
+            if (
+              Number.isNaN(parsed.getTime()) ||
+              parsed.getUTCFullYear() !== year ||
+              parsed.getUTCMonth() + 1 !== month ||
+              parsed.getUTCDate() !== day
+            ) {
+              return false;
+            }
             return parsed.getTime() <= Date.now() + 86_400_000;
           },
-          { message: "Consent date cannot be in the future." }
+          { message: "Invalid calendar date or consent date is in the future." }
         ),
     })
     .strict(),
@@ -290,39 +298,15 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ item: updated });
   }
 
-  // WITHDRAW_CONSENT
+  // WITHDRAW_CONSENT: Immediately tombstone/unpublish the DB record FIRST so the
+  // public website hides the photo even if storage deletion fails, then delete storage.
   const publicPaths = extractSchoolMediaPaths(
     existing.storage_path as string | undefined,
     existing.image_url as string | undefined
   );
-  if (publicPaths.length > 0) {
-    const { error: rmPubErr } = await auth.supabase.storage
-      .from("school-media")
-      .remove(publicPaths);
-    if (rmPubErr) {
-      return NextResponse.json(
-        {
-          error: `Consent withdrawal aborted: failed to delete public image (${rmPubErr.message}).`,
-        },
-        { status: 500 }
-      );
-    }
-  }
-
   const stagedPath = String(existing.staged_path ?? "");
-  if (stagedPath && !stagedPath.includes("..")) {
-    const { error: rmStageErr } = await auth.supabase.storage
-      .from("private-staging")
-      .remove([stagedPath]);
-    if (rmStageErr) {
-      return NextResponse.json(
-        {
-          error: `Consent withdrawal aborted: failed to delete staged image (${rmStageErr.message}).`,
-        },
-        { status: 500 }
-      );
-    }
-  }
+  const hasStagedPath = Boolean(stagedPath && !stagedPath.includes(".."));
+  const hasStorageObjects = publicPaths.length > 0 || hasStagedPath;
 
   const nowIso = new Date().toISOString();
   const { data: withdrawn, error: withdrawErr } = await auth.supabase
@@ -335,6 +319,7 @@ export async function PATCH(request: NextRequest) {
       staged_path: "",
       withdrawn_by: auth.userId,
       withdrawn_at: nowIso,
+      storage_cleanup_pending: hasStorageObjects,
     })
     .eq("id", payload.id)
     .select()
@@ -345,6 +330,69 @@ export async function PATCH(request: NextRequest) {
       { error: withdrawErr?.message ?? "Failed to record consent withdrawal." },
       { status: 500 }
     );
+  }
+
+  if (publicPaths.length > 0) {
+    const { error: rmPubErr } = await auth.supabase.storage
+      .from("school-media")
+      .remove(publicPaths);
+    if (rmPubErr) {
+      await logAdminAudit({
+        actorAuthUserId: auth.userId,
+        actorRole: auth.role,
+        action: "WITHDRAW_GALLERY_CONSENT_STORAGE_FAILED",
+        resourceType: "gallery_items",
+        resourceId: payload.id,
+        metadata: {
+          bucket: "school-media",
+          paths: publicPaths,
+          error: rmPubErr.message,
+        },
+      });
+      return NextResponse.json(
+        {
+          error: `Record unpublished & consent withdrawn, but public storage deletion failed (${rmPubErr.message}). Retry cleanup.`,
+          item: withdrawn,
+          storageCleanupPending: true,
+        },
+        { status: 500 }
+      );
+    }
+  }
+
+  if (hasStagedPath) {
+    const { error: rmStageErr } = await auth.supabase.storage
+      .from("private-staging")
+      .remove([stagedPath]);
+    if (rmStageErr) {
+      await logAdminAudit({
+        actorAuthUserId: auth.userId,
+        actorRole: auth.role,
+        action: "WITHDRAW_GALLERY_CONSENT_STORAGE_FAILED",
+        resourceType: "gallery_items",
+        resourceId: payload.id,
+        metadata: {
+          bucket: "private-staging",
+          paths: [stagedPath],
+          error: rmStageErr.message,
+        },
+      });
+      return NextResponse.json(
+        {
+          error: `Record unpublished & consent withdrawn, but staged storage deletion failed (${rmStageErr.message}). Retry cleanup.`,
+          item: withdrawn,
+          storageCleanupPending: true,
+        },
+        { status: 500 }
+      );
+    }
+  }
+
+  if (hasStorageObjects) {
+    await auth.supabase
+      .from("gallery_items")
+      .update({ storage_cleanup_pending: false })
+      .eq("id", payload.id);
   }
 
   await logAdminAudit({
@@ -359,7 +407,9 @@ export async function PATCH(request: NextRequest) {
     },
   });
 
-  return NextResponse.json({ item: withdrawn });
+  return NextResponse.json({
+    item: { ...withdrawn, storage_cleanup_pending: false },
+  });
 }
 
 export async function DELETE(request: NextRequest) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type {
@@ -41,6 +41,12 @@ export function AdminNoticesClient({
   const [noticeActionId, setNoticeActionId] = useState<string | null>(null);
   const [confirmDeleteNoticeId, setConfirmDeleteNoticeId] = useState<string | null>(null);
   const [editingNoticeId, setEditingNoticeId] = useState<string | null>(null);
+  const [noticeSaving, setNoticeSaving] = useState(false);
+  const [noticeSaved, setNoticeSaved] = useState(false);
+  const [noticeShake, setNoticeShake] = useState(false);
+  const [gallerySaving, setGallerySaving] = useState(false);
+  const [gallerySaved, setGallerySaved] = useState(false);
+  const [galleryShake, setGalleryShake] = useState(false);
 
   const startEditNotice = (item: NoticeEvent) => {
     setEditingNoticeId(item.id);
@@ -70,6 +76,42 @@ export function AdminNoticesClient({
     if (!supabase) {
       setFeedbackError(true);
       setFeedback("Supabase is not configured.");
+      setNoticeShake(true);
+      return;
+    }
+
+    setNoticeSaving(true);
+    if (editingNoticeId) {
+      const { data, error } = await supabase
+        .from("notices_events")
+        .update({
+          title: nTitle.trim(),
+          summary: nSummary.trim(),
+          type: nType,
+          is_urgent: nUrgent,
+          event_date: nDate || null,
+          pdf_url: nPdf.trim(),
+        })
+        .eq("id", editingNoticeId)
+        .select()
+        .maybeSingle();
+
+      setNoticeSaving(false);
+      if (error || !data) {
+        setFeedbackError(true);
+        setFeedback(error ? `Error updating notice: ${error.message}` : "Notice could not be updated.");
+        setNoticeShake(true);
+        return;
+      }
+
+      setNotices((prev) =>
+        prev.map((n) => (n.id === editingNoticeId ? (data as NoticeEvent) : n))
+      );
+      cancelEditNotice();
+      setFeedbackError(false);
+      setFeedback("Notice/Event updated.");
+      setNoticeSaved(true);
+      setTimeout(() => setNoticeSaved(false), 1600);
       return;
     }
 
@@ -117,8 +159,11 @@ export function AdminNoticesClient({
       .select()
       .single();
 
+    setNoticeSaving(false);
     if (error) {
+      setFeedbackError(true);
       setFeedback(`Error creating notice: ${error.message}`);
+      setNoticeShake(true);
       return;
     }
 
@@ -128,7 +173,10 @@ export function AdminNoticesClient({
     setNUrgent(false);
     setNDate("");
     setNPdf("");
+    setFeedbackError(false);
     setFeedback("Notice/Event saved as draft. Click Publish when ready.");
+    setNoticeSaved(true);
+    setTimeout(() => setNoticeSaved(false), 1600);
   };
 
   const toggleNoticePublish = async (item: NoticeEvent) => {
@@ -186,6 +234,7 @@ export function AdminNoticesClient({
 
   const [selectedNoticeIds, setSelectedNoticeIds] = useState<string[]>([]);
   const [bulkNoticeBusy, setBulkNoticeBusy] = useState(false);
+  const [bulkNoticeAction, setBulkNoticeAction] = useState<"publish" | "draft" | "delete" | null>(null);
   const [confirmBulkDeleteNotices, setConfirmBulkDeleteNotices] = useState(false);
 
   const deleteNotice = async (item: NoticeEvent) => {
@@ -255,6 +304,7 @@ export function AdminNoticesClient({
     }
 
     setBulkNoticeBusy(true);
+    setBulkNoticeAction(publish ? "publish" : "draft");
     setFeedback("");
     setFeedbackError(false);
 
@@ -265,6 +315,7 @@ export function AdminNoticesClient({
       .select("id");
 
     setBulkNoticeBusy(false);
+    setBulkNoticeAction(null);
 
     if (error || !data || data.length === 0) {
       setFeedbackError(true);
@@ -301,6 +352,7 @@ export function AdminNoticesClient({
     }
 
     setBulkNoticeBusy(true);
+    setBulkNoticeAction("delete");
     setFeedback("");
     setFeedbackError(false);
 
@@ -311,6 +363,7 @@ export function AdminNoticesClient({
       .select("id");
 
     setBulkNoticeBusy(false);
+    setBulkNoticeAction(null);
     setConfirmBulkDeleteNotices(false);
 
     if (error || !data || data.length === 0) {
@@ -354,6 +407,7 @@ export function AdminNoticesClient({
 
   const createGalleryItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    setGallerySaving(true);
     setFeedback("");
     setFeedbackError(false);
 
@@ -369,9 +423,11 @@ export function AdminNoticesClient({
     });
 
     const data = (await res.json()) as { item?: GalleryItem; error?: string };
+    setGallerySaving(false);
     if (!res.ok || !data.item) {
       setFeedbackError(true);
       setFeedback(data.error ?? "Error adding gallery draft.");
+      setGalleryShake(true);
       return;
     }
 
@@ -383,6 +439,8 @@ export function AdminNoticesClient({
     setFeedback(
       "Gallery photo saved as private draft (PENDING parental consent & senior admin approval)."
     );
+    setGallerySaved(true);
+    setTimeout(() => setGallerySaved(false), 1600);
   };
 
   const approveAndPublishGalleryItem = async (item: GalleryItem) => {
@@ -535,7 +593,7 @@ export function AdminNoticesClient({
               required
               value={nTitle}
               onChange={(e) => setNTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <div>
@@ -548,10 +606,10 @@ export function AdminNoticesClient({
               rows={3}
               value={nSummary}
               onChange={(e) => setNSummary(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label htmlFor="n-type" className="block text-xs font-bold text-[#4A586E]">
                 Type
@@ -560,7 +618,7 @@ export function AdminNoticesClient({
                 id="n-type"
                 value={nType}
                 onChange={(e) => setNType(e.target.value as NoticeType)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               >
                 <option value="NOTICE">NOTICE</option>
                 <option value="EVENT">EVENT</option>
@@ -575,7 +633,7 @@ export function AdminNoticesClient({
                 type="date"
                 value={nDate}
                 onChange={(e) => setNDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           </div>
@@ -589,34 +647,53 @@ export function AdminNoticesClient({
               value={nPdf}
               onChange={(e) => setNPdf(e.target.value)}
               placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
-          <div className="flex items-center gap-2">
+          <label htmlFor="n-urgent" className="inline-flex min-h-11 items-center gap-2.5 cursor-pointer">
             <input
               id="n-urgent"
               type="checkbox"
               checked={nUrgent}
               onChange={(e) => setNUrgent(e.target.checked)}
-              className="h-4 w-4 accent-[#102B52]"
+              className="h-5 w-5 accent-[#102B52]"
             />
-            <label htmlFor="n-urgent" className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-semibold text-slate-700">
               Mark as Urgent / Important
-            </label>
-          </div>
-          <div className="flex items-center gap-2">
+            </span>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="submit"
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+              disabled={noticeSaving}
+              aria-busy={noticeSaving}
+              onAnimationEnd={() => setNoticeShake(false)}
+              className={`sps-btn-primary inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer ${
+                noticeShake ? "animate-button-shake" : ""
+              }`}
             >
-              <Plus className="h-4 w-4" />
-              <span>{editingNoticeId ? "Save Changes" : "Save Notice Draft"}</span>
+              {noticeSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : noticeSaved ? (
+                <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
+              ) : (
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>
+                {noticeSaving
+                  ? "Saving…"
+                  : noticeSaved
+                  ? "Saved"
+                  : editingNoticeId
+                  ? "Save Changes"
+                  : "Save Notice Draft"}
+              </span>
             </button>
             {editingNoticeId && (
               <button
                 type="button"
                 onClick={cancelEditNotice}
-                className="rounded-xl border border-[#9E947E] px-4 py-2.5 text-sm font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                className="sps-btn min-h-11 rounded-xl border border-[#9E947E] px-4 py-2.5 text-sm font-semibold text-[#4A586E] hover:bg-[#D4CCB9] cursor-pointer"
               >
                 Cancel
               </button>
@@ -628,12 +705,12 @@ export function AdminNoticesClient({
           {notices.length > 0 && (
             <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-3 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="inline-flex items-center gap-2 text-xs font-bold text-[#102B52] cursor-pointer">
+                <label className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-[#102B52] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allNoticesSelected}
                     onChange={toggleSelectAllNotices}
-                    className="h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
+                    className="h-5 w-5 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52]"
                   />
                   <span>Select all notices ({notices.length})</span>
                 </label>
@@ -644,7 +721,7 @@ export function AdminNoticesClient({
                       setSelectedNoticeIds([]);
                       setConfirmBulkDeleteNotices(false);
                     }}
-                    className="text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
+                    className="sps-btn inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-[#1D4F91] underline hover:text-[#102B52] cursor-pointer"
                   >
                     Clear ({selectedNoticeIds.length})
                   </button>
@@ -657,17 +734,25 @@ export function AdminNoticesClient({
                     type="button"
                     onClick={() => applyBulkNoticePublish(true)}
                     disabled={bulkNoticeBusy}
-                    className="min-h-[36px] rounded-lg bg-[#102B52] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
+                    aria-busy={bulkNoticeBusy && bulkNoticeAction === "publish"}
+                    className="sps-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
                   >
-                    Publish Selected ({selectedNoticeIds.length})
+                    {bulkNoticeBusy && bulkNoticeAction === "publish" && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>Publish Selected ({selectedNoticeIds.length})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => applyBulkNoticePublish(false)}
                     disabled={bulkNoticeBusy}
-                    className="min-h-[36px] rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
+                    aria-busy={bulkNoticeBusy && bulkNoticeAction === "draft"}
+                    className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#102B52] bg-white px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] disabled:opacity-50 cursor-pointer"
                   >
-                    Move to Draft ({selectedNoticeIds.length})
+                    {bulkNoticeBusy && bulkNoticeAction === "draft" && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    )}
+                    <span>Move to Draft ({selectedNoticeIds.length})</span>
                   </button>
                   {confirmBulkDeleteNotices ? (
                     <>
@@ -675,15 +760,19 @@ export function AdminNoticesClient({
                         type="button"
                         onClick={applyBulkNoticeDelete}
                         disabled={bulkNoticeBusy}
-                        className="min-h-[36px] rounded-lg bg-red-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
+                        aria-busy={bulkNoticeBusy && bulkNoticeAction === "delete"}
+                        className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
                       >
-                        Confirm Delete ({selectedNoticeIds.length})
+                        {bulkNoticeBusy && bulkNoticeAction === "delete" && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        )}
+                        <span>Confirm Delete ({selectedNoticeIds.length})</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmBulkDeleteNotices(false)}
                         disabled={bulkNoticeBusy}
-                        className="min-h-[36px] rounded-lg border border-[#9E947E] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
+                        className="sps-btn min-h-11 rounded-lg border border-[#9E947E] px-3 py-2 text-xs font-semibold text-[#4A586E] hover:bg-[#E4DDD0] cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -693,7 +782,7 @@ export function AdminNoticesClient({
                       type="button"
                       onClick={() => setConfirmBulkDeleteNotices(true)}
                       disabled={bulkNoticeBusy}
-                      className="min-h-[36px] rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                      className="sps-btn min-h-11 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 cursor-pointer"
                     >
                       Delete Selected ({selectedNoticeIds.length})
                     </button>
@@ -706,22 +795,24 @@ export function AdminNoticesClient({
           {notices.map((item) => (
             <div
               key={item.id}
-              className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-shadow ${
+              className={`flex flex-col gap-3 rounded-xl border p-4 transition-shadow sm:flex-row sm:items-start sm:justify-between ${
                 selectedNoticeIds.includes(item.id)
                   ? "border-[#102B52] bg-[#FAF8F4] ring-2 ring-[#102B52]/20"
                   : "border-[#B3AA96] bg-[#E4DDD0]"
               }`}
             >
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  checked={selectedNoticeIds.includes(item.id)}
-                  onChange={() => toggleSelectNotice(item.id)}
-                  aria-label={`Select notice ${item.title}`}
-                  className="mt-1 h-4 w-4 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
-                />
-                <div>
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase">
+              <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
+                <label className="inline-flex min-h-11 min-w-11 -ml-2 -mt-2 items-center justify-center rounded-lg cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={selectedNoticeIds.includes(item.id)}
+                    onChange={() => toggleSelectNotice(item.id)}
+                    aria-label={`Select notice ${item.title}`}
+                    className="h-5 w-5 rounded border-[#9E947E] text-[#102B52] focus:ring-[#102B52] cursor-pointer"
+                  />
+                </label>
+                <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
                   <span className="text-[#1D4F91]">{item.type}</span>
                   {item.is_urgent && (
                     <span className="text-amber-700">• Urgent</span>
@@ -734,14 +825,23 @@ export function AdminNoticesClient({
                     • {item.is_published ? "Published" : "Draft"}
                   </span>
                 </div>
-                <h3 className="mt-1 font-heading text-sm font-bold text-[#102B52]">
+                <h3 className="mt-1 font-heading text-sm font-bold text-[#102B52] break-words">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-xs text-[#4A586E]">{item.summary}</p>
+                <p className="mt-1 text-xs text-[#4A586E] break-words">{item.summary}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => startEditNotice(item)}
+                  disabled={noticeActionId === item.id}
+                  aria-label={`Edit ${item.title}`}
+                  className="sps-btn-icon inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B3AA96] p-2 text-[#102B52] hover:bg-[#D4CCB9] disabled:opacity-50 cursor-pointer"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => startEditNotice(item)}
@@ -755,10 +855,13 @@ export function AdminNoticesClient({
                   type="button"
                   onClick={() => toggleNoticePublish(item)}
                   disabled={noticeActionId === item.id}
+                  aria-busy={noticeActionId === item.id}
                   aria-label={item.is_published ? `Unpublish ${item.title}` : `Publish ${item.title}`}
-                  className="rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9] disabled:opacity-50"
+                  className="sps-btn-icon inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#B3AA96] p-2 text-[#4A586E] hover:bg-[#D4CCB9] disabled:opacity-50 cursor-pointer"
                 >
-                  {item.is_published ? (
+                  {noticeActionId === item.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : item.is_published ? (
                     <Eye className="h-4 w-4" />
                   ) : (
                     <EyeOff className="h-4 w-4" />
@@ -770,14 +873,18 @@ export function AdminNoticesClient({
                       type="button"
                       onClick={() => deleteNotice(item)}
                       disabled={noticeActionId === item.id}
-                      className="rounded-lg bg-red-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+                      aria-busy={noticeActionId === item.id}
+                      className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-red-700 px-3 py-2 text-xs font-semibold text-white hover:bg-red-800 disabled:opacity-50 cursor-pointer"
                     >
-                      Confirm Delete
+                      {noticeActionId === item.id && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                      )}
+                      <span>Confirm Delete</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteNoticeId(null)}
-                      className="rounded-lg border border-[#B3AA96] px-2.5 py-1.5 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9]"
+                      className="sps-btn min-h-11 rounded-lg border border-[#B3AA96] px-3 py-2 text-xs font-semibold text-[#4A586E] hover:bg-[#D4CCB9] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -788,7 +895,7 @@ export function AdminNoticesClient({
                     onClick={() => setConfirmDeleteNoticeId(item.id)}
                     disabled={noticeActionId === item.id}
                     aria-label={`Delete ${item.title}`}
-                    className="rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                    className="sps-btn-icon inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -817,7 +924,7 @@ export function AdminNoticesClient({
               required
               value={gTitle}
               onChange={(e) => setGTitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <div>
@@ -828,7 +935,7 @@ export function AdminNoticesClient({
               id="g-cat"
               value={gCategory}
               onChange={(e) => setGCategory(e.target.value as GalleryCategory)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             >
               <option value="CAMPUS">CAMPUS</option>
               <option value="ACADEMICS">ACADEMICS</option>
@@ -848,9 +955,12 @@ export function AdminNoticesClient({
                 readOnly
                 value={gStagedPath}
                 placeholder="Upload a PNG/JPG/WebP to stage..."
-                className="w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="min-h-11 min-w-0 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
-              <label className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+              <label
+                aria-busy={uploadingImage}
+                className="sps-btn inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]"
+              >
                 {uploadingImage ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
@@ -883,19 +993,30 @@ export function AdminNoticesClient({
               id="g-cap"
               value={gCaption}
               onChange={(e) => setGCaption(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+              className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
+            disabled={gallerySaving}
+            aria-busy={gallerySaving}
+            onAnimationEnd={() => setGalleryShake(false)}
+            className={`sps-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 cursor-pointer ${
+              galleryShake ? "animate-button-shake" : ""
+            }`}
           >
-            <Plus className="h-4 w-4" />
-            <span>Add Photo</span>
+            {gallerySaving ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : gallerySaved ? (
+              <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{gallerySaving ? "Adding…" : gallerySaved ? "Added" : "Add Photo"}</span>
           </button>
         </form>
 
-        <div className="lg:col-span-7 grid gap-4 sm:grid-cols-2">
+        <div className="lg:col-span-7 grid grid-cols-1 gap-4 md:grid-cols-2">
           {gallery.map((item) => {
             const consentStatus = item.consent_status ?? "PENDING";
             const isApprovedAndLive =
@@ -940,9 +1061,9 @@ export function AdminNoticesClient({
                       disabled={busy}
                       onClick={() => deleteGalleryItem(item.id)}
                       aria-label="Delete gallery item"
-                      className="rounded-lg border border-red-200 p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      className="sps-btn-icon inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
@@ -981,20 +1102,24 @@ export function AdminNoticesClient({
                       <button
                         type="button"
                         disabled={busy}
+                        aria-busy={busy}
                         onClick={() => approveAndPublishGalleryItem(item)}
-                        className="rounded-lg bg-[#102B52] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50"
+                        className="sps-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
                       >
-                        Verify Consent &amp; Publish
+                        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                        <span>Verify Consent &amp; Publish</span>
                       </button>
                     )}
                     {consentStatus !== "WITHDRAWN" && (
                       <button
                         type="button"
                         disabled={busy}
+                        aria-busy={busy}
                         onClick={() => withdrawGalleryConsent(item)}
-                        className="rounded-lg border border-red-300 bg-white/70 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                        className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-300 bg-white/70 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 cursor-pointer"
                       >
-                        Withdraw Consent
+                        {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                        <span>Withdraw Consent</span>
                       </button>
                     )}
                   </div>

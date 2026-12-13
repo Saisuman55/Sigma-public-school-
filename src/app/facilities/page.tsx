@@ -143,7 +143,7 @@ export default function FacilitiesPage() {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
+                  <div className="min-w-0 h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="relative aspect-16/9 overflow-hidden bg-[#D4CCB9]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -195,7 +195,7 @@ export default function FacilitiesPage() {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delayMs={idx * 110}>
-                  <div className="h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
+                  <div className="min-w-0 h-full overflow-hidden rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 shadow-xs transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[#1D4F91]/60 hover:shadow-md">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52] text-[#D9A441]">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>

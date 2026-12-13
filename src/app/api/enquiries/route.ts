@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { after, NextResponse, type NextRequest } from "next/server";
 import {
-  enqueueEnquiryEmails,
+  buildEnquiryOutboxJobPayloads,
   processEmailOutboxBatch,
 } from "@/lib/email-outbox";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
@@ -97,86 +97,80 @@ export async function POST(request: NextRequest) {
   const referenceNumber = generateReferenceNumber();
   const idempotencyKey = data.idempotency_key || null;
 
-  const { data: inserted, error } = await supabaseAdmin
-    .from("admission_enquiries")
-    .insert({
-      reference_number: referenceNumber,
-      idempotency_key: idempotencyKey,
-      parent_name: data.parent_name,
-      mobile: data.mobile,
-      email: data.email,
-      student_name: data.student_name,
-      interested_class: data.interested_class,
-      preferred_callback_method: data.preferred_callback_method,
-      preferred_callback_time: data.preferred_callback_time,
-      message: data.message,
-      dpdp_consent: true,
-      consent_version: "DPDP-2023-v1",
-      consent_recorded_at: new Date().toISOString(),
-      status: "NEW",
-      utm_source: data.utm_source,
-      utm_medium: data.utm_medium,
-      utm_campaign: data.utm_campaign,
-      utm_content: data.utm_content,
-      landing_page: data.landing_page,
-    })
-    .select("id, reference_number")
-    .single();
+  const outboxJobs = await buildEnquiryOutboxJobPayloads({
+    referenceNumber,
+    parentName: data.parent_name,
+    studentName: data.student_name,
+    interestedClass: data.interested_class,
+    mobile: data.mobile,
+    email: data.email,
+    callbackMethod: data.preferred_callback_method,
+    callbackTime: data.preferred_callback_time,
+    message: data.message,
+  });
 
-  if (error) {
-    // Handle concurrent or repeated idempotency key cleanly without overwriting or leaking private fields
-    if (error.code === "23505" && idempotencyKey) {
-      const { data: existing } = await supabaseAdmin
-        .from("admission_enquiries")
-        .select("reference_number")
-        .eq("idempotency_key", idempotencyKey)
-        .maybeSingle();
-
-      if (existing?.reference_number) {
-        return NextResponse.json(
-          {
-            reference_number: existing.reference_number,
-            duplicate: true,
-            notification_status: "QUEUED",
-          },
-          { status: 200 }
-        );
-      }
+  const { data: rpcRows, error } = await supabaseAdmin.rpc(
+    "create_admission_enquiry_with_outbox",
+    {
+      p_enquiry: {
+        reference_number: referenceNumber,
+        idempotency_key: idempotencyKey,
+        parent_name: data.parent_name,
+        mobile: data.mobile,
+        email: data.email,
+        student_name: data.student_name,
+        interested_class: data.interested_class,
+        preferred_callback_method: data.preferred_callback_method,
+        preferred_callback_time: data.preferred_callback_time,
+        message: data.message,
+        dpdp_consent: true,
+        consent_version: "DPDP-2023-v1",
+        consent_recorded_at: new Date().toISOString(),
+        status: "NEW",
+        utm_source: data.utm_source,
+        utm_medium: data.utm_medium,
+        utm_campaign: data.utm_campaign,
+        utm_content: data.utm_content,
+        landing_page: data.landing_page,
+      },
+      p_outbox_jobs: outboxJobs,
     }
+  );
 
-    console.error("[api/enquiries] Database insert failed:", error.code);
+  const atomicRow = Array.isArray(rpcRows)
+    ? (rpcRows[0] as
+        | {
+            enquiry_id: string;
+            reference_number: string;
+            is_duplicate: boolean;
+            queued_count: number;
+          }
+        | undefined)
+    : undefined;
+
+  if (error || !atomicRow?.enquiry_id || !atomicRow?.reference_number) {
+    console.error("[api/enquiries] Atomic enquiry insert failed:", error?.code);
     return NextResponse.json(
       { error: "Failed to save enquiry. Please try again." },
       { status: 500 }
     );
   }
 
-  after(async () => {
-    const outboxResult = await enqueueEnquiryEmails({
-      enquiryId: inserted.id,
-      deferProcessing: true,
-      payload: {
-        referenceNumber: inserted.reference_number,
-        parentName: data.parent_name,
-        studentName: data.student_name,
-        interestedClass: data.interested_class,
-        mobile: data.mobile,
-        email: data.email,
-        callbackMethod: data.preferred_callback_method,
-        callbackTime: data.preferred_callback_time,
-        message: data.message,
-      },
+  const notificationStatus =
+    atomicRow.queued_count > 0 ? "QUEUED" : "NOT_CONFIGURED";
+
+  if (atomicRow.queued_count > 0) {
+    after(async () => {
+      await processEmailOutboxBatch(`req-${atomicRow.enquiry_id.slice(0, 8)}`, 2);
     });
-    if (outboxResult.queued) {
-      await processEmailOutboxBatch(`req-${inserted.id.slice(0, 8)}`, 2);
-    }
-  });
+  }
 
   return NextResponse.json(
     {
-      reference_number: inserted.reference_number,
-      notification_status: "QUEUED",
+      reference_number: atomicRow.reference_number,
+      ...(atomicRow.is_duplicate ? { duplicate: true } : {}),
+      notification_status: notificationStatus,
     },
-    { status: 201 }
+    { status: atomicRow.is_duplicate ? 200 : 201 }
   );
 }

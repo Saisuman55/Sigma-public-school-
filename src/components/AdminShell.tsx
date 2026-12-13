@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
+  ClipboardList,
   ExternalLink,
   FileCheck2,
   Inbox,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   Settings,
@@ -19,6 +21,7 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const ADMIN_LINKS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/admissions", label: "CBSE Applications", icon: ClipboardList },
   { href: "/admin/enquiries", label: "Admission Enquiries", icon: Inbox },
   { href: "/admin/notices", label: "Notices, Events & Gallery", icon: Bell },
   { href: "/admin/disclosure", label: "Public Disclosure", icon: FileCheck2 },
@@ -30,6 +33,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -40,6 +44,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const handleSignOut = async () => {
+    setSigningOut(true);
     const supabase = createBrowserSupabaseClient();
     if (supabase) {
       await supabase.auth.signOut();
@@ -58,7 +63,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-[46px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+              className={`sps-btn flex min-h-[46px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                 active
                   ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
                   : isMobileDrawer
@@ -82,7 +87,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+          className={`sps-btn flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-semibold ${
             isMobileDrawer
               ? "border-[#9E947E] bg-[#D4CCB9] text-[#102B52] hover:bg-[#C2CEE0]"
               : "border-white/20 text-slate-100 hover:bg-white/10"
@@ -94,14 +99,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={handleSignOut}
-          className={`flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold cursor-pointer ${
+          disabled={signingOut}
+          aria-busy={signingOut}
+          className={`sps-btn flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60 cursor-pointer ${
             isMobileDrawer
               ? "border border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
               : "text-red-200 hover:bg-white/10"
           }`}
         >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>Sign Out</span>
+          {signingOut ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : (
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          <span>{signingOut ? "Signing Out…" : "Sign Out"}</span>
         </button>
       </div>
     </>
@@ -124,7 +135,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           onClick={() => setDrawerOpen(true)}
           aria-label="Open admin menu"
           aria-expanded={drawerOpen}
-          className="inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#16345E] text-[#F6D58E] cursor-pointer"
+          className="sps-btn-icon inline-flex size-11 items-center justify-center rounded-xl border-2 border-[#D9A441]/75 bg-[#16345E] text-[#F6D58E] cursor-pointer"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -154,7 +165,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {navContent(false)}
       </aside>
 
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full">
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-6xl w-full">
         {children}
       </main>
     </div>

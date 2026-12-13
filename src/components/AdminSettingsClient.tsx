@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Save, Upload } from "lucide-react";
+import { CheckCircle2, Loader2, Save, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { uploadSchoolMediaImage } from "@/lib/media-upload";
 import type { SchoolSettings } from "@/lib/types";
@@ -14,6 +14,8 @@ export function AdminSettingsClient({
 }) {
   const [form, setForm] = useState<SchoolSettings>(initialSettings);
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveShake, setSaveShake] = useState(false);
   const [uploadingField, setUploadingField] = useState<
     "logo_url" | "principal_photo_url" | "academic_calendar_pdf_url" | null
   >(null);
@@ -118,6 +120,7 @@ export function AdminSettingsClient({
     if (!supabase) {
       setIsError(true);
       setStatusMsg("Supabase is not configured.");
+      setSaveShake(true);
       return;
     }
 
@@ -137,6 +140,7 @@ export function AdminSettingsClient({
     if (error) {
       setIsError(true);
       setStatusMsg(`Save failed: ${error.message}`);
+      setSaveShake(true);
       return;
     }
 
@@ -149,6 +153,8 @@ export function AdminSettingsClient({
     setIsDirty(false);
     setIsError(false);
     setStatusMsg("School settings saved successfully.");
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 1800);
   };
 
   const textFields: { key: keyof SchoolSettings; label: string; hint?: string }[] = [
@@ -164,6 +170,7 @@ export function AdminSettingsClient({
     { key: "principal_qualification", label: "Principal Qualification" },
     { key: "principal_photo_url", label: "Principal Portrait Image URL" },
     { key: "academic_calendar_pdf_url", label: "Annual Academic Calendar PDF URL" },
+    { key: "active_academic_session", label: "Active Admission Session (e.g., 2027-28)" },
   ];
 
   const textareaFields: { key: keyof SchoolSettings; label: string }[] = [
@@ -192,14 +199,20 @@ export function AdminSettingsClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto"
+          aria-busy={saving}
+          onAnimationEnd={() => setSaveShake(false)}
+          className={`sps-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer ${
+            saveShake ? "animate-button-shake" : ""
+          }`}
         >
           {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : saveSuccess ? (
+            <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
           ) : (
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>Save Settings</span>
+          <span>{saving ? "Saving…" : saveSuccess ? "Saved" : "Save Settings"}</span>
         </button>
       </div>
 
@@ -216,11 +229,45 @@ export function AdminSettingsClient({
         </div>
       )}
 
+      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-4">
+        <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          Online Admission Portal Status
+        </h2>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#102B52] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.admissions_open !== false}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, admissions_open: e.target.checked }))
+            }
+            className="h-4 w-4 rounded border-[#9E947E] text-[#102B52]"
+          />
+          <span>Online Admission Application Form is Open for Parents</span>
+        </label>
+        <div>
+          <label
+            htmlFor="admissions_closed_message"
+            className="block text-xs font-bold uppercase tracking-wider text-[#4A586E]"
+          >
+            Admissions Closed Message (shown when unchecked)
+          </label>
+          <textarea
+            id="admissions_closed_message"
+            rows={2}
+            value={String(form.admissions_closed_message ?? "")}
+            onChange={(e) =>
+              handleChange("admissions_closed_message", e.target.value)
+            }
+            className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
+          />
+        </div>
+      </div>
+
       <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-5">
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           General Contact, Media &amp; Principal
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {textFields.map((field) => {
             const isImageUploadable =
               field.key === "logo_url" || field.key === "principal_photo_url";
@@ -244,10 +291,13 @@ export function AdminSettingsClient({
                     type="text"
                     value={currentValue}
                     onChange={(e) => handleChange(field.key, e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                    className="min-w-0 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                   />
                   {imageKey && (
-                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                    <label
+                      aria-busy={uploadingField === imageKey}
+                      className="sps-btn inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]"
+                    >
                       {uploadingField === imageKey ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -270,7 +320,10 @@ export function AdminSettingsClient({
                     </label>
                   )}
                   {isPdfUploadable && (
-                    <label className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]">
+                    <label
+                      aria-busy={uploadingField === "academic_calendar_pdf_url"}
+                      className="sps-btn inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#D4CCB9] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#C2CEE0]"
+                    >
                       {uploadingField === "academic_calendar_pdf_url" ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
@@ -330,6 +383,40 @@ export function AdminSettingsClient({
         </div>
       </div>
 
+      <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-4">
+        <h2 className="font-heading text-lg font-bold text-[#102B52]">
+          Online Admission Portal Status
+        </h2>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#102B52] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.admissions_open !== false}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, admissions_open: e.target.checked }))
+            }
+            className="h-4 w-4 rounded border-[#9E947E] text-[#102B52]"
+          />
+          <span>Online Admission Application Form is Open for Parents</span>
+        </label>
+        <div>
+          <label
+            htmlFor="admissions_closed_message"
+            className="block text-xs font-bold uppercase tracking-wider text-[#4A586E]"
+          >
+            Admissions Closed Message (shown when unchecked)
+          </label>
+          <textarea
+            id="admissions_closed_message"
+            rows={2}
+            value={String(form.admissions_closed_message ?? "")}
+            onChange={(e) =>
+              handleChange("admissions_closed_message", e.target.value)
+            }
+            className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
+          />
+        </div>
+      </div>
+
       <div className="rounded-xl border border-[#B3AA96] bg-[#E4DDD0] p-6 space-y-5">
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           About Us &amp; Principal&apos;s Message
@@ -348,7 +435,7 @@ export function AdminSettingsClient({
                 rows={3}
                 value={String(form[field.key] ?? "")}
                 onChange={(e) => handleChange(field.key, e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}
@@ -365,7 +452,7 @@ export function AdminSettingsClient({
             open in a new tab.
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             { key: "external_erp_parent_url" as const, label: "Parent Portal URL" },
             { key: "external_erp_student_url" as const, label: "Student Portal URL" },
@@ -384,7 +471,7 @@ export function AdminSettingsClient({
                 value={form[item.key]}
                 onChange={(e) => handleChange(item.key, e.target.value)}
                 placeholder="https://..."
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}

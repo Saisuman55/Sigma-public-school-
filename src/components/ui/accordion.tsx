@@ -40,7 +40,7 @@ export function AccordionItem({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-[#102B52] transition-colors duration-150 hover:text-[#1D4F91] sm:text-base cursor-pointer"
+        className="flex min-h-[52px] w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-bold text-[#102B52] transition-[transform,color] duration-150 ease-out hover:text-[#1D4F91] active:scale-[0.99] sm:text-base cursor-pointer"
       >
         <span>{title}</span>
         <span

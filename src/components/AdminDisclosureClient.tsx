@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Loader2, Plus, Save, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Loader2, Plus, Save, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type {
   ClassXResultRow,
@@ -33,6 +33,8 @@ export function AdminDisclosureClient({
 }) {
   const [form, setForm] = useState<DisclosureInfo>(initialDisclosure);
   const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveShake, setSaveShake] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
@@ -114,6 +116,7 @@ export function AdminDisclosureClient({
     setSaving(false);
     if (error) {
       setStatusMsg(`Save failed: ${error.message}`);
+      setSaveShake(true);
       return;
     }
 
@@ -125,6 +128,8 @@ export function AdminDisclosureClient({
 
     setIsDirty(false);
     setStatusMsg("Mandatory Public Disclosure saved successfully.");
+    setSaveSuccess(true);
+    setTimeout(() => setSaveSuccess(false), 1800);
   };
 
   const updateDocRow = (
@@ -221,14 +226,20 @@ export function AdminDisclosureClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60"
+          aria-busy={saving}
+          onAnimationEnd={() => setSaveShake(false)}
+          className={`sps-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91] disabled:opacity-60 sm:w-auto cursor-pointer ${
+            saveShake ? "animate-button-shake" : ""
+          }`}
         >
           {saving ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          ) : saveSuccess ? (
+            <CheckCircle2 className="h-4 w-4 animate-success-pop text-emerald-300" aria-hidden="true" />
           ) : (
-            <Save className="h-4 w-4" />
+            <Save className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>Save Disclosure</span>
+          <span>{saving ? "Saving…" : saveSuccess ? "Saved" : "Save Disclosure"}</span>
         </button>
       </div>
 
@@ -263,7 +274,7 @@ export function AdminDisclosureClient({
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           Section A: General Information
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
               ["affiliation_no", "Affiliation No. (If applicable)"],
@@ -289,7 +300,7 @@ export function AdminDisclosureClient({
                   setForm((prev) => ({ ...prev, [key]: e.target.value }));
                   setIsDirty(true);
                 }}
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}
@@ -310,7 +321,7 @@ export function AdminDisclosureClient({
               <p className="text-sm font-semibold text-[#102B52]">
                 {idx + 1}. {doc.title}
               </p>
-              <div className="grid gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
                 <input
                   type="text"
                   aria-label={`Issuing Authority for ${doc.title}`}
@@ -319,7 +330,7 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateDocRow(idx, { issuing_authority: e.target.value })
                   }
-                  className="rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <input
                   type="text"
@@ -327,7 +338,7 @@ export function AdminDisclosureClient({
                   placeholder="YYYY-MM-DD or text"
                   value={doc.validity}
                   onChange={(e) => updateDocRow(idx, { validity: e.target.value })}
-                  className="rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <select
                   aria-label={`Status for ${doc.title}`}
@@ -337,7 +348,7 @@ export function AdminDisclosureClient({
                       status: e.target.value as DisclosureDocStatus,
                     })
                   }
-                  className="rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-xs font-semibold text-[#1E2A3A]"
+                  className="min-h-11 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base font-semibold text-[#1E2A3A] sm:text-xs"
                 >
                   <option value="PENDING_UPLOAD">Pending Upload</option>
                   <option value="UPLOADED">Uploaded</option>
@@ -352,10 +363,17 @@ export function AdminDisclosureClient({
                     onChange={(e) =>
                       updateDocRow(idx, { pdf_url: e.target.value })
                     }
-                    className="flex-1 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-xs text-[#1E2A3A]"
+                    className="min-h-11 min-w-0 flex-1 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-xs"
                   />
-                  <label className="cursor-pointer inline-flex items-center gap-1 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]">
-                    <Upload className="h-3.5 w-3.5" />
+                  <label
+                    aria-busy={uploadingKey === doc.key}
+                    className="sps-btn-primary cursor-pointer inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-[#102B52] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                  >
+                    {uploadingKey === doc.key ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     <span>{uploadingKey === doc.key ? "…" : "PDF"}</span>
                     <input
                       type="file"
@@ -385,7 +403,7 @@ export function AdminDisclosureClient({
           Section C: Result &amp; Academics (Up to Class X Only)
         </h2>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
               ["fee_structure_pdf_url", "Fee Structure PDF URL"],
@@ -419,10 +437,17 @@ export function AdminDisclosureClient({
                     setIsDirty(true);
                   }}
                   placeholder="https://..."
-                  className="flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                  className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                 />
-                <label className="cursor-pointer inline-flex items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white">
-                  <Upload className="h-3.5 w-3.5" />
+                <label
+                  aria-busy={uploadingKey === key}
+                  className="sps-btn-primary cursor-pointer inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                >
+                  {uploadingKey === key ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                   <span>{uploadingKey === key ? "…" : "Upload"}</span>
                   <input
                     type="file"
@@ -452,7 +477,7 @@ export function AdminDisclosureClient({
             <button
               type="button"
               onClick={addClassXRow}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-1.5 text-xs font-semibold text-[#102B52] hover:bg-[#D4CCB9]"
+              className="sps-btn inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-xs font-semibold text-[#102B52] hover:bg-[#D4CCB9] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Year Row</span>
@@ -463,13 +488,13 @@ export function AdminDisclosureClient({
             {form.class_x_results.map((row, idx) => (
               <div
                 key={idx}
-                className="grid gap-2 sm:grid-cols-6 items-center rounded-lg bg-[#D4CCB9] p-2.5 border border-[#B3AA96]"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6 items-center rounded-lg bg-[#D4CCB9] p-2.5 border border-[#B3AA96]"
               >
                 <input
                   placeholder="Year"
                   value={row.year}
                   onChange={(e) => updateClassXRow(idx, "year", e.target.value)}
-                  className="rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <input
                   placeholder="Registered"
@@ -477,13 +502,13 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "registered", e.target.value)
                   }
-                  className="rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <input
                   placeholder="Passed"
                   value={row.passed}
                   onChange={(e) => updateClassXRow(idx, "passed", e.target.value)}
-                  className="rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <input
                   placeholder="Pass %"
@@ -491,7 +516,7 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "pass_percentage", e.target.value)
                   }
-                  className="rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <input
                   placeholder="Remarks"
@@ -499,13 +524,13 @@ export function AdminDisclosureClient({
                   onChange={(e) =>
                     updateClassXRow(idx, "remarks", e.target.value)
                   }
-                  className="rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-1.5 text-xs text-[#1E2A3A]"
+                  className="min-h-11 rounded border border-[#9E947E] bg-[#E4DDD0] px-2.5 py-2 text-base text-[#1E2A3A] sm:text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => removeClassXRow(idx)}
                   aria-label="Remove year row"
-                  className="inline-flex items-center justify-center rounded border border-red-200 bg-[#E4DDD0] p-1.5 text-red-600 hover:bg-red-50"
+                  className="sps-btn-icon inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-red-200 bg-[#E4DDD0] p-2 text-red-600 hover:bg-red-50 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -520,7 +545,7 @@ export function AdminDisclosureClient({
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           Section D: Staff (Teaching — TGT, PRT, Pre-Primary/NTT; NO PGT)
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
               ["vice_principal", "Vice Principal / Headmistress (If applicable)"],
@@ -552,10 +577,17 @@ export function AdminDisclosureClient({
                       setIsDirty(true);
                     }}
                     placeholder="https://..."
-                    className="flex-1 min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                    className="min-w-0 flex-1 min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                   />
-                  <label className="cursor-pointer inline-flex min-h-[44px] items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91]">
-                    <Upload className="h-3.5 w-3.5" />
+                  <label
+                    aria-busy={uploadingKey === key}
+                    className="sps-btn-primary cursor-pointer inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-[#102B52] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                  >
+                    {uploadingKey === key ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                     <span>{uploadingKey === key ? "…" : "Upload"}</span>
                     <input
                       type="file"
@@ -582,7 +614,7 @@ export function AdminDisclosureClient({
                     setForm((prev) => ({ ...prev, [key]: e.target.value }));
                     setIsDirty(true);
                   }}
-                  className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                  className="mt-1.5 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
                 />
               )}
             </div>
@@ -595,7 +627,7 @@ export function AdminDisclosureClient({
         <h2 className="font-heading text-lg font-bold text-[#102B52]">
           Section E: School Infrastructure
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
               ["campus_area_sqm", "Campus Area (sq. mtr)"],
@@ -624,7 +656,7 @@ export function AdminDisclosureClient({
                   setForm((prev) => ({ ...prev, [key]: e.target.value }));
                   setIsDirty(true);
                 }}
-                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-sm text-[#1E2A3A]"
+                className="mt-1.5 w-full min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"
               />
             </div>
           ))}
