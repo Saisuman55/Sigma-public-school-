@@ -324,10 +324,22 @@ export function AdmissionFeeGate({
             <Button
               type="submit"
               disabled={otpBusy || !otpEmail.trim()}
-              className="min-h-11 w-full sm:w-auto"
+              aria-busy={otpBusy}
+              className={`group min-h-11 w-full sm:w-auto border border-[#D9A441]/70 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] ${
+                otpError && !otpSent ? "animate-button-shake" : ""
+              }`}
             >
-              <Mail className="h-4 w-4" />
-              <span>{otpBusy ? "Sending Code…" : "Send 6-Digit Verification Code"}</span>
+              {otpBusy ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" />
+                  <span>Sending Code…</span>
+                </>
+              ) : (
+                <>
+                  <Mail className="h-4 w-4 text-[#D9A441] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
+                  <span>Send 6-Digit Verification Code</span>
+                </>
+              )}
             </Button>
           </form>
 
@@ -357,9 +369,13 @@ export function AdmissionFeeGate({
                   type="button"
                   onClick={() => void requestOtpCode()}
                   disabled={otpBusy || resendCooldown > 0}
-                  className="sps-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#102B52] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="group sps-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] transition-all duration-200 hover:bg-[#102B52] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${otpBusy ? "animate-spin" : ""}`} />
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                      otpBusy ? "animate-spin" : "group-hover:rotate-180"
+                    }`}
+                  />
                   <span>
                     {resendCooldown > 0
                       ? `Resend in ${resendCooldown}s`
@@ -383,10 +399,22 @@ export function AdmissionFeeGate({
                 <Button
                   type="submit"
                   disabled={otpBusy || otpCode.length !== 6 || secondsLeft <= 0}
-                  className="min-h-11"
+                  aria-busy={otpBusy}
+                  className={`group min-h-11 border border-[#D9A441]/70 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] ${
+                    otpError && otpSent ? "animate-button-shake" : ""
+                  }`}
                 >
-                  <KeyRound className="h-4 w-4" />
-                  <span>Verify &amp; Open Admission Form</span>
+                  {otpBusy ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" />
+                      <span>Verifying…</span>
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="h-4 w-4 text-[#D9A441] transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
+                      <span>Verify &amp; Open Admission Form</span>
+                    </>
+                  )}
                 </Button>
               </form>
             </div>

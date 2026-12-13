@@ -1186,21 +1186,22 @@ export function CbseAdmissionForm({
       </div>
 
       {/* Official Letterhead Block */}
-      <div className="cbse-print-section rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-4 sm:p-6">
+      <div className="cbse-print-section relative overflow-hidden rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-4 sm:p-6 shadow-xs print:rounded-none print:shadow-none">
+        <div className="h-1.5 w-full rounded-full bg-gradient-to-r from-[#102B52] via-[#D9A441] to-[#102B52] mb-4" />
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-[#B3AA96] pb-4">
-          <div className="flex items-start gap-3.5 min-w-0">
+          <div className="flex items-start gap-4 min-w-0">
             <Image
               src={settings.logo_url || "/school-assets/logo.jpg"}
               alt={`${schoolName} Logo`}
-              width={64}
-              height={64}
-              className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-xl border border-[#B3AA96] bg-white object-contain"
+              width={80}
+              height={80}
+              className="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl border-2 border-[#D9A441] bg-white object-contain p-1 shadow-xs"
             />
             <div className="min-w-0">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4F91]">
                 Est. {settings.established_year || 1994} • Pre-Nursery to Class X
               </p>
-              <h3 className="font-heading text-lg sm:text-xl font-bold text-[#102B52] break-words">
+              <h3 className="font-heading text-lg sm:text-2xl font-bold text-[#102B52] break-words">
                 {schoolName.toUpperCase()}
               </h3>
               <p className="text-xs text-[#2B384A] break-words">
@@ -1213,9 +1214,9 @@ export function CbseAdmissionForm({
             </div>
           </div>
 
-          <div className="hidden sm:flex shrink-0 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#9E947E] bg-[#EFECE4] px-3 py-3 text-center w-[120px] h-[145px]">
+          <div className="hidden sm:flex print:flex shrink-0 flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#9E947E] bg-white px-3 py-3 text-center w-[124px] h-[148px]">
             <span className="text-[10px] font-bold uppercase text-[#102B52] leading-tight">
-              Passport Size Photo
+              Affix Student Passport Photo
             </span>
             <span className="mt-1 text-[10px] text-[#4A586E]">3.5 cm × 4.5 cm</span>
             <span className="mt-1 text-[9px] text-[#4A586E]">
@@ -1231,6 +1232,19 @@ export function CbseAdmissionForm({
           <p className="text-[11px] text-[#E8C57B] font-semibold">
             Academic Session: {activeSession}
           </p>
+        </div>
+
+        {/* Printable Office-Use Metadata Strip */}
+        <div className="hidden print:grid print:grid-cols-3 gap-3 mt-3 rounded-lg border border-[#B3AA96] bg-white px-3 py-2 text-[11px] text-[#102B52]">
+          <div>
+            <strong>Form No (Office Use):</strong> __________________
+          </div>
+          <div>
+            <strong>Class Applied:</strong> {applyingClass || "_____________"}
+          </div>
+          <div>
+            <strong>Date Received:</strong> ____ / ____ / 20____
+          </div>
         </div>
 
         {/* Corrected RTE Act, 2009 Section 13 Notice */}
@@ -2320,7 +2334,7 @@ export function CbseAdmissionForm({
               size="lg"
               disabled={isSubmitting}
               aria-busy={isSubmitting}
-              className={`group min-h-[48px] w-full sm:w-auto ${
+              className={`group min-h-[48px] w-full sm:w-auto border border-[#D9A441]/80 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97] ${
                 buttonShake ? "animate-button-shake" : ""
               }`}
             >
@@ -2335,7 +2349,7 @@ export function CbseAdmissionForm({
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-2">
-                  <Send className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <Send className="h-4 w-4 text-[#D9A441] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
                   <span>
                     {serverError ? "Try Again" : "Submit Admission Application"}
                   </span>
@@ -2362,9 +2376,9 @@ export function CbseAdmissionForm({
               variant="outline"
               size="lg"
               onClick={() => window.print()}
-              className="min-h-[48px] w-full sm:w-auto"
+              className="group min-h-[48px] w-full sm:w-auto border-[#102B52] hover:bg-[#102B52] hover:text-white transition-all duration-200"
             >
-              <Printer className="h-4 w-4" />
+              <Printer className="h-4 w-4 transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-0.5" />
               <span>Print Blank Form (A4)</span>
             </Button>
 
