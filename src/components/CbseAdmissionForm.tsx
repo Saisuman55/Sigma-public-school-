@@ -2177,8 +2177,8 @@ export function CbseAdmissionForm({
                           />
                         </label>
                       ) : (
-                        <p className="text-[11px] italic text-[#4A586E]">
-                          Physical verification at School Office (online upload enabled when form purchase gate is active).
+                        <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-950">
+                          Document upload unlocks automatically once your ₹100 Admission Form purchase is verified.
                         </p>
                       )}
                     </div>
