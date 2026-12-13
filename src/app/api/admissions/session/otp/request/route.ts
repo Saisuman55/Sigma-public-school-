@@ -104,13 +104,31 @@ export async function POST(request: NextRequest) {
   const otpHash = hashEmailOtp(emailNorm, otp);
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-  await supabaseAdmin.from("admission_email_otps").insert({
-    email_normalized: emailNorm,
-    academic_session: session,
-    otp_hash: otpHash,
-    purpose: parsed.data.purpose,
-    expires_at: expiresAt,
-  });
+  const dbPurpose =
+    parsed.data.purpose === "START_APPLICATION"
+      ? "RESUME_FORM_ACCESS"
+      : parsed.data.purpose;
+
+  const { error: otpInsertErr } = await supabaseAdmin
+    .from("admission_email_otps")
+    .insert({
+      email_normalized: emailNorm,
+      academic_session: session,
+      otp_hash: otpHash,
+      purpose: dbPurpose,
+      expires_at: expiresAt,
+    });
+
+  if (otpInsertErr) {
+    console.error("[admissions/otp/request] insert_failed", {
+      code: otpInsertErr.code,
+      message: otpInsertErr.message,
+    });
+    return NextResponse.json(
+      { error: "Unable to issue verification code right now. Please try again." },
+      { status: 500 }
+    );
+  }
 
   await deliverEmail({
     to: parsed.data.email,
