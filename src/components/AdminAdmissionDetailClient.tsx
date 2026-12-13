@@ -23,8 +23,11 @@ import type {
   AdmissionFormStatus,
   AdmissionPaymentOrder,
   AdmissionVerificationAuditLog,
+  ApplicationStatus,
   CopyReviewStatus,
   OriginalDocVerificationStatus,
+  PhysicalVerificationStatus,
+  PrincipalReviewStatus,
 } from "@/lib/types";
 
 type TabKey =
@@ -65,6 +68,10 @@ export function AdminAdmissionDetailClient({
     Record<string, CopyReviewStatus | null>
   >({});
   const [origNotes, setOrigNotes] = useState<Record<string, string>>({});
+  const [localOrigStatuses, setLocalOrigStatuses] = useState<
+    Record<string, OriginalDocVerificationStatus>
+  >({});
+  const [justVerifiedOrigId, setJustVerifiedOrigId] = useState<string | null>(null);
   const [discrepancyReasons, setDiscrepancyReasons] = useState<
     Record<string, string>
   >({});
@@ -73,6 +80,24 @@ export function AdminAdmissionDetailClient({
   const [formStatus, setFormStatus] = useState<AdmissionFormStatus>(
     application.form_status || "submitted"
   );
+  const [physicalVerificationStatus, setPhysicalVerificationStatus] =
+    useState<PhysicalVerificationStatus>(
+      application.physical_verification_status || "pending"
+    );
+  const [applicationStatus, setApplicationStatus] = useState<ApplicationStatus>(
+    application.status || "SUBMITTED"
+  );
+  const [principalReviewStatus, setPrincipalReviewStatus] =
+    useState<PrincipalReviewStatus>(
+      application.principal_review_status || "NOT_REQUIRED"
+    );
+  const [allottedClass, setAllottedClass] = useState(
+    application.allotted_class || ""
+  );
+  const [allottedAdmissionNo, setAllottedAdmissionNo] = useState(
+    application.allotted_admission_no || ""
+  );
+  const [savingPhysicalOverall, setSavingPhysicalOverall] = useState(false);
   const [clarificationMsg, setClarificationMsg] = useState(
     application.clarification_message || ""
   );
@@ -195,11 +220,47 @@ export function AdminAdmissionDetailClient({
       if (!res.ok) {
         setFeedback({ type: "err", text: json?.error || "Verification update failed." });
       } else {
+        setLocalOrigStatuses((prev) => ({ ...prev, [docId]: status }));
+        if (status === "verified") {
+          setJustVerifiedOrigId(docId);
+          window.setTimeout(() => {
+            setJustVerifiedOrigId((cur) => (cur === docId ? null : cur));
+          }, 1800);
+        }
         setFeedback({ type: "ok", text: `Original document status updated to ${status}.` });
         router.refresh();
       }
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleSaveOverallPhysicalStatus = async () => {
+    setSavingPhysicalOverall(true);
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/admissions/${encodeURIComponent(application.id)}/decision`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            physicalVerificationStatus,
+          }),
+        }
+      );
+      const json = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setFeedback({ type: "err", text: json?.error || "Failed to update physical status." });
+      } else {
+        setFeedback({
+          type: "ok",
+          text: `Overall physical verification status updated to ${physicalVerificationStatus}.`,
+        });
+        router.refresh();
+      }
+    } finally {
+      setSavingPhysicalOverall(false);
     }
   };
 
@@ -215,6 +276,11 @@ export function AdminAdmissionDetailClient({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             formStatus: formStatus === "form_purchased" || formStatus === "draft" ? "submitted" : formStatus,
+            physicalVerificationStatus,
+            applicationStatus,
+            principalReviewStatus,
+            allottedClass,
+            allottedAdmissionNo,
             clarificationMessage: clarificationMsg,
             admissionDecision: canDecide ? admissionDecision : undefined,
             admissionDecisionNotes: canDecide ? decisionNotes : undefined,
@@ -257,13 +323,13 @@ export function AdminAdmissionDetailClient({
 
         <div className="flex flex-wrap gap-2 text-xs font-bold">
           <span className="rounded-full border border-[#DBD5C9] bg-[#FAF8F4] px-3 py-1.5 text-[#102B52]">
-            Form: {application.form_status || "submitted"}
+            Form: {formStatus}
           </span>
           <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-amber-900">
-            Physical Verification: {application.physical_verification_status || "pending"}
+            Physical Verification: {physicalVerificationStatus}
           </span>
           <span className="rounded-full border border-[#102B52] bg-[#102B52] px-3 py-1.5 text-white">
-            Decision: {application.admission_decision || "not_decided"}
+            Decision: {admissionDecision}
           </span>
         </div>
       </div>
@@ -455,12 +521,58 @@ export function AdminAdmissionDetailClient({
       {/* Tab 4: Original Physical Verification (Independent of Copy Review) */}
       {activeTab === "verification" && (
         <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-4">
+            <div className="min-w-[220px] flex-1">
+              <label className="block text-xs font-bold text-[#102B52]">
+                Overall Application Physical Verification Status
+              </label>
+              <select
+                value={physicalVerificationStatus}
+                onChange={(e) =>
+                  setPhysicalVerificationStatus(
+                    e.target.value as PhysicalVerificationStatus
+                  )
+                }
+                className="mt-1.5 min-h-11 w-full max-w-xs rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm font-semibold text-[#102B52]"
+              >
+                <option value="not_started">not_started</option>
+                <option value="pending">pending</option>
+                <option value="partially_verified">partially_verified</option>
+                <option value="verified">verified</option>
+                <option value="discrepancy_found">discrepancy_found</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              disabled={savingPhysicalOverall}
+              onClick={() => void handleSaveOverallPhysicalStatus()}
+              className="sps-btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#102B52] px-4 text-xs font-semibold text-white hover:bg-[#1D4F91] disabled:opacity-50 cursor-pointer"
+            >
+              {savingPhysicalOverall ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+              )}
+              <span>
+                {savingPhysicalOverall ? "Updating…" : "Update Physical Status"}
+              </span>
+            </button>
+          </div>
+
           {documents.length === 0 ? (
             <div className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-6 text-sm text-[#64748B]">
               No documents attached for physical verification.
             </div>
           ) : (
-            documents.map((doc) => (
+            documents.map((doc) => {
+              const effOrigStatus =
+                localOrigStatuses[doc.id] ??
+                doc.original_verification_status ??
+                "pending";
+              const isOrigVerified = effOrigStatus === "verified";
+              const isOrigDiscrepancy = effOrigStatus === "discrepancy_found";
+
+              return (
               <div
                 key={doc.id}
                 className="rounded-2xl border border-[#DBD5C9] bg-[#FAF8F4] p-5 space-y-3"
@@ -472,10 +584,8 @@ export function AdminAdmissionDetailClient({
                     </div>
                     <div className="text-xs text-[#475569]">
                       Physical Status:{" "}
-                      <strong className="uppercase">
-                        {doc.original_verification_status || "pending"}
-                      </strong>{" "}
-                      • Presented: {doc.original_presented ? "Yes" : "No"}
+                      <strong className="uppercase">{effOrigStatus}</strong>{" "}
+                      • Presented: {doc.original_presented || isOrigVerified ? "Yes" : "No"}
                       {doc.physical_verified_at
                         ? ` • Last verified: ${new Date(doc.physical_verified_at).toLocaleString("en-IN")}`
                         : ""}
@@ -512,10 +622,22 @@ export function AdminAdmissionDetailClient({
                     type="button"
                     disabled={busyId === doc.id}
                     onClick={() => void handleOriginalVerification(doc.id, "verified")}
-                    className="sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-[#102B52] px-4 text-xs font-semibold text-white hover:bg-[#1D4F91]"
+                    className={`sps-btn min-h-11 inline-flex items-center gap-1.5 rounded-xl px-4 text-xs font-semibold transition-all cursor-pointer ${
+                      isOrigVerified
+                        ? "border border-emerald-600 bg-emerald-50 text-emerald-800"
+                        : "bg-[#102B52] text-white hover:bg-[#1D4F91]"
+                    }`}
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#D9A441]" />
-                    Mark Original Physically Verified
+                    <CheckCircle2
+                      className={`h-4 w-4 ${
+                        isOrigVerified ? "text-emerald-700" : "text-[#D9A441]"
+                      } ${justVerifiedOrigId === doc.id ? "animate-success-pop" : ""}`}
+                    />
+                    <span>
+                      {isOrigVerified
+                        ? "Physically Verified"
+                        : "Mark Original Physically Verified"}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -523,13 +645,26 @@ export function AdminAdmissionDetailClient({
                     onClick={() =>
                       void handleOriginalVerification(doc.id, "discrepancy_found")
                     }
-                    className="sps-btn min-h-11 rounded-xl border border-red-300 bg-red-50 px-4 text-xs font-semibold text-red-900 hover:bg-red-100"
+                    className={`sps-btn min-h-11 rounded-xl border px-4 text-xs font-semibold cursor-pointer ${
+                      isOrigDiscrepancy
+                        ? "border-red-500 bg-red-100 text-red-950"
+                        : "border-red-300 bg-red-50 text-red-900 hover:bg-red-100"
+                    }`}
                   >
                     Record Discrepancy
                   </button>
+                  <button
+                    type="button"
+                    disabled={busyId === doc.id || effOrigStatus === "pending"}
+                    onClick={() => void handleOriginalVerification(doc.id, "pending")}
+                    className="sps-btn min-h-11 rounded-xl border border-[#DBD5C9] bg-white px-4 text-xs font-semibold text-[#475569] hover:bg-[#EFECE4] disabled:opacity-50 cursor-pointer"
+                  >
+                    Reset to Pending
+                  </button>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </section>
       )}
@@ -560,6 +695,27 @@ export function AdminAdmissionDetailClient({
 
               <div>
                 <label className="block text-xs font-bold text-[#102B52]">
+                  Physical Verification Status
+                </label>
+                <select
+                  value={physicalVerificationStatus}
+                  onChange={(e) =>
+                    setPhysicalVerificationStatus(
+                      e.target.value as PhysicalVerificationStatus
+                    )
+                  }
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
+                >
+                  <option value="not_started">not_started</option>
+                  <option value="pending">pending</option>
+                  <option value="partially_verified">partially_verified</option>
+                  <option value="verified">verified</option>
+                  <option value="discrepancy_found">discrepancy_found</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#102B52]">
                   School Admission Decision (Separate)
                 </label>
                 <select
@@ -575,6 +731,68 @@ export function AdminAdmissionDetailClient({
                   <option value="not_approved">not_approved</option>
                   <option value="waitlisted">waitlisted</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#102B52]">
+                  Overall Application Status
+                </label>
+                <select
+                  value={applicationStatus}
+                  onChange={(e) =>
+                    setApplicationStatus(e.target.value as ApplicationStatus)
+                  }
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
+                >
+                  <option value="SUBMITTED">SUBMITTED</option>
+                  <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                  <option value="DOCS_VERIFIED">DOCS_VERIFIED</option>
+                  <option value="ADMITTED">ADMITTED</option>
+                  <option value="WAITLISTED">WAITLISTED</option>
+                  <option value="WITHDRAWN">WITHDRAWN</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#102B52]">
+                  Principal Eligibility Review
+                </label>
+                <select
+                  value={principalReviewStatus}
+                  onChange={(e) =>
+                    setPrincipalReviewStatus(
+                      e.target.value as PrincipalReviewStatus
+                    )
+                  }
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
+                >
+                  <option value="NOT_REQUIRED">NOT_REQUIRED</option>
+                  <option value="PENDING_REVIEW">PENDING_REVIEW</option>
+                  <option value="APPROVED">APPROVED</option>
+                  <option value="DECLINED">DECLINED</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#102B52]">
+                  Allotted Class &amp; Admission No. (Optional)
+                </label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={allottedClass}
+                    onChange={(e) => setAllottedClass(e.target.value)}
+                    placeholder="Class (e.g. LKG-A)"
+                    className="min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
+                  />
+                  <input
+                    type="text"
+                    value={allottedAdmissionNo}
+                    onChange={(e) => setAllottedAdmissionNo(e.target.value)}
+                    placeholder="Admission No."
+                    className="min-h-11 w-full rounded-xl border border-[#DBD5C9] bg-white px-3 text-sm text-[#102B52]"
+                  />
+                </div>
               </div>
             </div>
 

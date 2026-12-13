@@ -17,6 +17,30 @@ const decisionSchema = z
         "application_closed",
       ])
       .optional(),
+    physicalVerificationStatus: z
+      .enum([
+        "not_started",
+        "pending",
+        "partially_verified",
+        "verified",
+        "discrepancy_found",
+      ])
+      .optional(),
+    applicationStatus: z
+      .enum([
+        "SUBMITTED",
+        "UNDER_REVIEW",
+        "DOCS_VERIFIED",
+        "ADMITTED",
+        "WAITLISTED",
+        "WITHDRAWN",
+      ])
+      .optional(),
+    principalReviewStatus: z
+      .enum(["NOT_REQUIRED", "PENDING_REVIEW", "APPROVED", "DECLINED"])
+      .optional(),
+    allottedClass: z.string().trim().max(40).optional(),
+    allottedAdmissionNo: z.string().trim().max(60).optional(),
     clarificationMessage: z.string().trim().max(500).optional(),
     admissionDecision: z
       .enum(["not_decided", "approved", "not_approved", "waitlisted"])
@@ -61,7 +85,9 @@ export async function POST(
 
   const { data: app } = await supabaseAdmin
     .from("admission_applications")
-    .select("id, form_status, admission_decision")
+    .select(
+      "id, status, form_status, physical_verification_status, principal_review_status, admission_decision"
+    )
     .eq("id", applicationId)
     .maybeSingle();
 
@@ -74,6 +100,23 @@ export async function POST(
   if (parsed.data.formStatus) {
     updates.form_status = parsed.data.formStatus;
   }
+  if (parsed.data.physicalVerificationStatus) {
+    updates.physical_verification_status = parsed.data.physicalVerificationStatus;
+  }
+  if (parsed.data.applicationStatus) {
+    updates.status = parsed.data.applicationStatus;
+  }
+  if (parsed.data.principalReviewStatus) {
+    updates.principal_review_status = parsed.data.principalReviewStatus;
+    updates.principal_reviewed_by = guard.auth.userId;
+    updates.principal_reviewed_at = nowIso;
+  }
+  if (parsed.data.allottedClass !== undefined) {
+    updates.allotted_class = parsed.data.allottedClass;
+  }
+  if (parsed.data.allottedAdmissionNo !== undefined) {
+    updates.allotted_admission_no = parsed.data.allottedAdmissionNo;
+  }
   if (parsed.data.clarificationMessage !== undefined) {
     updates.clarification_message = parsed.data.clarificationMessage;
   }
@@ -82,6 +125,10 @@ export async function POST(
     updates.admission_decision_by = guard.auth.userId;
     updates.admission_decision_at = nowIso;
     updates.admission_decision_notes = parsed.data.admissionDecisionNotes ?? "";
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ ok: true });
   }
 
   const { error } = await supabaseAdmin
@@ -102,12 +149,22 @@ export async function POST(
     actor_role: guard.auth.role,
     action: parsed.data.admissionDecision
       ? "ADMISSION_DECISION_RECORDED"
-      : "FORM_STATUS_UPDATED",
+      : parsed.data.physicalVerificationStatus
+        ? "PHYSICAL_VERIFICATION_UPDATED"
+        : "FORM_STATUS_UPDATED",
     old_value: String(
-      parsed.data.admissionDecision ? app.admission_decision : app.form_status
+      parsed.data.admissionDecision
+        ? app.admission_decision
+        : parsed.data.physicalVerificationStatus
+          ? app.physical_verification_status
+          : app.form_status
     ),
     new_value: String(
-      parsed.data.admissionDecision ?? parsed.data.formStatus ?? ""
+      parsed.data.admissionDecision ??
+        parsed.data.physicalVerificationStatus ??
+        parsed.data.formStatus ??
+        parsed.data.applicationStatus ??
+        ""
     ),
     notes:
       parsed.data.admissionDecisionNotes ||
