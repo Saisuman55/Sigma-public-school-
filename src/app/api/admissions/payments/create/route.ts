@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSchoolSettings } from "@/lib/data";
 import { hashPayerMobile } from "@/lib/payments/access-token";
+import { normalizeParentEmail } from "@/lib/payments/entitlement-service";
 import { recordPaymentAudit } from "@/lib/payments/payment-service";
 import { createGatewayOrder, getGatewayConfig } from "@/lib/payments/upi-gateway";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
@@ -20,6 +21,11 @@ const createPaymentSchema = z
       message: "Applying class must be between Pre-Nursery and Class X.",
     }),
     academic_session: z.string().trim().min(4).max(20).optional(),
+    parent_email: z
+      .string()
+      .trim()
+      .email("Please enter a valid parent email address.")
+      .max(254),
     payer_mobile: z
       .string()
       .trim()
@@ -179,6 +185,8 @@ export async function POST(request: NextRequest) {
       payment_status: "created",
       verification_type: "PENDING",
       payer_mobile_hash: payerMobileHash,
+      parent_email: parsed.data.parent_email,
+      parent_email_normalized: normalizeParentEmail(parsed.data.parent_email),
     })
     .select("id")
     .single();

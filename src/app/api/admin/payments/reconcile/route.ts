@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireStrictPaymentApi, PAYMENT_ADMIN_ROLES } from "@/lib/payments/admin-auth";
 import { issueApplicationAccessToken } from "@/lib/payments/access-token";
+import { activateFormEntitlementAndQueueEmail } from "@/lib/payments/entitlement-service";
 import { recordPaymentAudit } from "@/lib/payments/payment-service";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import type { PaymentStatus } from "@/lib/types";
@@ -102,6 +103,7 @@ export async function POST(request: NextRequest) {
       academicSession: order.academic_session,
       applyingClass: order.applying_class,
     });
+    await activateFormEntitlementAndQueueEmail(supabaseAdmin, order, nowIso);
   }
 
   await supabaseAdmin

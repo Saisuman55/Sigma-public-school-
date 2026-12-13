@@ -42,6 +42,20 @@ export async function GET(
     );
   }
 
+  const [{ data: outboxRow }, { data: draftRow }] = await Promise.all([
+    supabaseAdmin
+      .from("email_outbox")
+      .select("status")
+      .eq("payment_order_id", order.id)
+      .eq("email_kind", "ADMISSION_FORM_PAYMENT_CONFIRMED")
+      .maybeSingle(),
+    supabaseAdmin
+      .from("admission_form_drafts")
+      .select("form_status")
+      .eq("payment_order_id", order.id)
+      .maybeSingle(),
+  ]);
+
   const responsePayload = {
     paymentReference: order.payment_reference,
     academicSession: order.academic_session,
@@ -55,6 +69,8 @@ export async function GET(
     paidAt: order.paid_at,
     verifiedAt: order.verified_at,
     applicationSubmitted: Boolean(order.admission_application_id),
+    emailDeliveryStatus: outboxRow?.status ?? null,
+    draftStatus: draftRow?.form_status ?? "form_purchased",
     hasActiveSession: false,
   };
 

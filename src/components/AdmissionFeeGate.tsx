@@ -9,6 +9,7 @@ import {
   Info,
   KeyRound,
   Loader2,
+  Mail,
   Printer,
   ShieldCheck,
 } from "lucide-react";
@@ -47,6 +48,16 @@ export interface UnlockedPurchaseReceipt {
   verifiedAt: string | null;
 }
 
+interface ExistingPurchaseOtpResult {
+  state: "active" | "submitted" | "pending" | "none";
+  paymentReference?: string;
+  academicSession?: string;
+  applyingClass?: AllowedClass;
+  amountPaise?: number;
+  applicationReference?: string;
+  studentName?: string;
+}
+
 interface AdmissionFeeGateProps {
   settings: SchoolSettings;
   disclosure: DisclosureInfo;
@@ -67,15 +78,20 @@ export function AdmissionFeeGate({
   const activeSession = settings.active_academic_session?.trim() || "2027-28";
 
   const [selectedClass, setSelectedClass] = useState<AllowedClass | "">("");
+  const [parentEmail, setParentEmail] = useState("");
   const [payerMobile, setPayerMobile] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
-  // Resume state (cross-device via Payment Reference + Registered Parent Mobile)
-  const [resumeRef, setResumeRef] = useState("");
-  const [resumeMobile, setResumeMobile] = useState("");
-  const [resuming, setResuming] = useState(false);
-  const [resumeError, setResumeError] = useState("");
+  // Email OTP lookup & cross-device resume
+  const [otpEmail, setOtpEmail] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpMessage, setOtpMessage] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [existingPurchase, setExistingPurchase] =
+    useState<ExistingPurchaseOtpResult | null>(null);
 
   // Active unlocked session (backed by HttpOnly cookie)
   const [checkingSession, setCheckingSession] = useState(feePaise > 0);
@@ -106,7 +122,6 @@ export function AdmissionFeeGate({
         verifiedAt?: string | null;
         draftPayload?: Record<string, unknown>;
         documents?: UploadedDocumentItem[];
-        applicationSubmitted?: boolean;
       } | null;
 
       if (json?.unlocked && json.paymentReference && json.applyingClass) {
@@ -122,7 +137,7 @@ export function AdmissionFeeGate({
         setInitialDocs(json.documents ?? []);
       }
     } catch {
-      // Non-fatal; parent sees purchase/resume card
+      // Non-fatal
     } finally {
       setCheckingSession(false);
     }
@@ -223,10 +238,13 @@ export function AdmissionFeeGate({
       setError("Please select the class your child is applying for.");
       return;
     }
-    if (!/^[6-9]\d{9}$/.test(payerMobile.trim())) {
-      setError(
-        "Enter a valid 10-digit parent mobile number (required to resume your form on any device)."
-      );
+    const cleanEmail = parentEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError("Please enter a valid email address you can access.");
+      return;
+    }
+    if (payerMobile.trim() && !/^[6-9]\d{9}$/.test(payerMobile.trim())) {
+      setError("If provided, mobile number must be a valid 10-digit Indian number.");
       return;
     }
 
@@ -245,7 +263,8 @@ export function AdmissionFeeGate({
         body: JSON.stringify({
           applying_class: selectedClass,
           academic_session: activeSession,
-          payer_mobile: payerMobile.trim(),
+          parent_email: cleanEmail,
+          payer_mobile: payerMobile.trim() || undefined,
           idempotency_key: idempotencyKeyRef.current,
         }),
       });
@@ -268,35 +287,128 @@ export function AdmissionFeeGate({
     }
   };
 
-  const handleCrossDeviceResume = async (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setResumeError("");
-    setResuming(true);
+    setOtpError("");
+    setOtpMessage("");
+    setOtpBusy(true);
     try {
-      const res = await fetch("/api/admissions/session/resume", {
+      const res = await fetch("/api/admissions/session/otp/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: otpEmail.trim(),
+          academic_session: activeSession,
+          purpose: "CHECK_EXISTING_PURCHASE",
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        message?: string;
+        error?: string;
+      } | null;
+      if (!res.ok) {
+        setOtpError(json?.error || "Unable to send verification code.");
+      } else {
+        setOtpSent(true);
+        setOtpMessage(
+          json?.message ||
+            "If a verified Admission Form purchase exists for this email address, a 6-digit code has been sent."
+        );
+      }
+    } catch {
+      setOtpError("Network error sending verification code.");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setOtpError("");
+    setOtpBusy(true);
+    try {
+      const res = await fetch("/api/admissions/session/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
-          payment_reference: resumeRef.trim().toUpperCase(),
-          payer_mobile: resumeMobile.trim(),
+          email: otpEmail.trim(),
+          otp: otpCode.trim(),
+          academic_session: activeSession,
         }),
       });
-      const json = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-      } | null;
-      if (!res.ok || !json?.ok) {
-        setResumeError(json?.error || "Unable to resume your form purchase.");
-        return;
+      const json = (await res.json().catch(() => null)) as
+        | (ExistingPurchaseOtpResult & { error?: string })
+        | null;
+
+      if (!res.ok || !json) {
+        setOtpError(json?.error || "Invalid verification code.");
+      } else {
+        setExistingPurchase(json);
       }
-      await loadSession();
     } catch {
-      setResumeError("Network error while resuming form session.");
+      setOtpError("Network error verifying code.");
     } finally {
-      setResuming(false);
+      setOtpBusy(false);
     }
   };
+
+  // If OTP verified an existing active or submitted purchase, NEVER show another checkout
+  if (existingPurchase?.state === "active") {
+    return (
+      <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2.5 text-emerald-950">
+          <CheckCircle2 className="h-6 w-6 text-emerald-700" />
+          <h2 className="font-heading text-xl font-bold">
+            You have already purchased the admission form!
+          </h2>
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-emerald-200 bg-white p-4 text-sm text-[#102B52]">
+          <div><dt className="text-xs text-[#4A586E]">Payment Status</dt><dd className="font-bold text-emerald-800">Successful</dd></div>
+          <div><dt className="text-xs text-[#4A586E]">Admission Form Fee</dt><dd className="font-bold">₹{((existingPurchase.amountPaise ?? feePaise) / 100).toFixed(0)}</dd></div>
+          <div><dt className="text-xs text-[#4A586E]">Academic Session</dt><dd className="font-bold">{existingPurchase.academicSession}</dd></div>
+          <div><dt className="text-xs text-[#4A586E]">Payment Reference</dt><dd className="font-mono font-bold">{existingPurchase.paymentReference}</dd></div>
+        </dl>
+        <Button
+          type="button"
+          size="lg"
+          onClick={() => void loadSession()}
+          className="min-h-12"
+        >
+          <span>Continue My Admission Form</span>
+          <ArrowRight className="h-4 w-4" />
+        </Button>
+      </div>
+    );
+  }
+
+  if (existingPurchase?.state === "submitted") {
+    return (
+      <div className="rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2.5 text-[#102B52]">
+          <CheckCircle2 className="h-6 w-6 text-emerald-700" />
+          <h2 className="font-heading text-xl font-bold">
+            Your admission application has already been submitted.
+          </h2>
+        </div>
+        <p className="text-sm text-[#2B384A]">
+          Your admission form has already been submitted successfully. No additional payment or submission is required.
+        </p>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-[#DBD5C9] bg-white p-4 text-sm text-[#102B52]">
+          <div><dt className="text-xs text-[#4A586E]">Application Reference</dt><dd className="font-mono font-bold">{existingPurchase.applicationReference || "Recorded"}</dd></div>
+          <div><dt className="text-xs text-[#4A586E]">Payment Reference</dt><dd className="font-mono font-bold">{existingPurchase.paymentReference}</dd></div>
+          <div><dt className="text-xs text-[#4A586E]">Class / Session</dt><dd className="font-bold">{existingPurchase.applyingClass} ({existingPurchase.academicSession})</dd></div>
+        </dl>
+        <Link
+          href={`/admissions/payment/${encodeURIComponent(existingPurchase.paymentReference || "")}`}
+          className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white"
+        >
+          <span>View Form Purchase Receipt</span>
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -307,10 +419,10 @@ export function AdmissionFeeGate({
               SIGMA PUBLIC SCHOOL • Khordha, Odisha
             </p>
             <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-[#102B52]">
-              Online Admission Form – {activeSession}
+              Purchase Sigma Public School Admission Form
             </h2>
             <p className="mt-1 text-sm text-[#2B384A]">
-              Classes Pre-Nursery to Class X • Payment Provider: <strong>UPI Gateway</strong>
+              Academic Session: <strong>{activeSession}</strong> • Classes Pre-Nursery to Class X • Payment Provider: <strong>UPI Gateway</strong>
             </p>
           </div>
           <div className="rounded-xl border-2 border-[#D9A441] bg-[#EFECE4] px-4 py-2.5 text-right">
@@ -323,7 +435,6 @@ export function AdmissionFeeGate({
           </div>
         </div>
 
-        {/* Mandatory Parent-Facing Disclaimer & Policy */}
         <div className="rounded-xl border border-[#D9A441]/70 bg-[#EFECE4] p-4 text-xs sm:text-sm text-[#1E2A3A] space-y-2">
           <div className="flex items-center gap-2 font-bold text-[#102B52]">
             <Info className="h-4 w-4 text-[#1D4F91]" />
@@ -341,6 +452,30 @@ export function AdmissionFeeGate({
 
         <form onSubmit={handlePurchaseForm} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="fee_parent_email"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Email address <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="fee_parent_email"
+                type="email"
+                required
+                value={parentEmail}
+                onChange={(e) => {
+                  setParentEmail(e.target.value);
+                  setError("");
+                }}
+                placeholder="Enter your email address"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2 text-base sm:text-sm font-medium text-[#102B52]"
+              />
+              <p className="mt-1 text-[11px] text-[#4A586E]">
+                Your payment confirmation, admission form access link and important application updates will be sent to this email address. Please enter an email address you can access.
+              </p>
+            </div>
+
             <div>
               <label
                 htmlFor="fee_applying_class"
@@ -371,7 +506,7 @@ export function AdmissionFeeGate({
                 htmlFor="fee_payer_mobile"
                 className="block text-xs font-bold text-[#102B52]"
               >
-                Parent Mobile Number (10-digit) <span className="text-red-600">*</span>
+                Parent Mobile Number (Optional)
               </label>
               <input
                 id="fee_payer_mobile"
@@ -383,7 +518,7 @@ export function AdmissionFeeGate({
                   setPayerMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
                   setError("");
                 }}
-                placeholder="10-digit mobile for draft & resume"
+                placeholder="10-digit mobile (optional)"
                 className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2 text-base sm:text-sm font-medium text-[#102B52]"
               />
             </div>
@@ -422,65 +557,78 @@ export function AdmissionFeeGate({
 
             <span className="inline-flex items-center gap-1.5 text-xs text-[#4A586E]">
               <ShieldCheck className="h-4 w-4 text-emerald-700" />
-              <span>Server-verified form purchase unlocks full form &amp; document upload</span>
+              <span>One verified purchase unlocks your form permanently until submitted</span>
             </span>
           </div>
         </form>
 
-        {/* Cross-Device Resume & Status Lookup */}
+        {/* Check Previous Purchase / Resume with Email OTP */}
         <div className="border-t border-[#DBD5C9] pt-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-[#102B52]">
             <KeyRound className="h-4 w-4 text-[#1D4F91]" />
             <span>
-              Already purchased the Admission Form? Resume your form on any browser or device:
+              Already purchased the admission form? Verify your email to continue without paying again:
             </span>
           </div>
-          <form
-            onSubmit={handleCrossDeviceResume}
-            className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
-          >
+
+          <form onSubmit={handleRequestOtp} className="flex flex-col sm:flex-row gap-2">
             <input
-              type="text"
-              value={resumeRef}
-              onChange={(e) => setResumeRef(e.target.value.trim().toUpperCase())}
-              placeholder="Payment Ref (SPS-ADM-PAY-...)"
-              aria-label="Form purchase payment reference"
-              className="min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm font-mono"
-            />
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              value={resumeMobile}
-              onChange={(e) =>
-                setResumeMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
-              }
-              placeholder="Registered 10-digit Mobile"
-              aria-label="Registered parent mobile number"
-              className="min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              type="email"
+              required
+              value={otpEmail}
+              onChange={(e) => setOtpEmail(e.target.value)}
+              placeholder="Enter email used during form purchase"
+              aria-label="Registered purchase email"
+              className="min-h-11 flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
             />
             <Button
               type="submit"
               variant="outline"
-              disabled={resuming || !resumeRef || resumeMobile.length !== 10}
+              disabled={otpBusy || !otpEmail.trim()}
               className="min-h-11"
             >
-              {resuming ? "Verifying…" : "Resume Form"}
+              <Mail className="h-4 w-4" />
+              <span>{otpBusy ? "Sending…" : "Send Verification Code"}</span>
             </Button>
           </form>
 
-          {resumeError && (
-            <p className="text-xs font-semibold text-red-700">{resumeError}</p>
+          {otpSent && (
+            <form onSubmit={handleVerifyOtp} className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                required
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="Enter 6-digit email OTP"
+                aria-label="6-digit verification code"
+                className="min-h-11 flex-1 rounded-xl border border-[#9E947E] bg-white px-3 py-2 text-base sm:text-sm font-mono"
+              />
+              <Button
+                type="submit"
+                disabled={otpBusy || otpCode.length !== 6}
+                className="min-h-11"
+              >
+                Verify &amp; Continue
+              </Button>
+            </form>
           )}
 
-          {resumeRef && (
-            <p className="text-xs text-[#4A586E]">
-              Need to check payment confirmation first?{" "}
+          {otpMessage && (
+            <p className="text-xs font-medium text-[#102B52]">{otpMessage}</p>
+          )}
+          {otpError && (
+            <p className="text-xs font-semibold text-red-700">{otpError}</p>
+          )}
+          {existingPurchase?.state === "pending" && (
+            <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-semibold text-amber-950">
+              We are still verifying your payment. Please wait for confirmation before attempting another payment.{" "}
               <Link
-                href={`/admissions/payment/${encodeURIComponent(resumeRef)}`}
-                className="font-semibold text-[#1D4F91] underline"
+                href={`/admissions/payment/${encodeURIComponent(existingPurchase.paymentReference || "")}`}
+                className="underline"
               >
-                View Payment Status &amp; Receipt
+                Check Status
               </Link>
             </p>
           )}

@@ -6,6 +6,7 @@ import {
   recordPaymentAudit,
   resolveAuthoritativePaymentState,
 } from "@/lib/payments/payment-service";
+import { activateFormEntitlementAndQueueEmail } from "@/lib/payments/entitlement-service";
 import {
   getGatewayConfig,
   getGatewayOrderStatus,
@@ -282,6 +283,10 @@ export async function POST(request: NextRequest) {
         verification_type: resolved.verificationType,
       },
     });
+  }
+
+  if (resolved.status === "paid") {
+    await activateFormEntitlementAndQueueEmail(supabaseAdmin, order, nowIso);
   }
 
   if (resolved.status === "manual_verification_required") {

@@ -28,6 +28,8 @@ interface PaymentStatusResponse {
   paidAt: string | null;
   verifiedAt: string | null;
   applicationSubmitted: boolean;
+  emailDeliveryStatus?: string | null;
+  draftStatus?: string | null;
   hasActiveSession: boolean;
   error?: string;
 }
@@ -143,7 +145,22 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
               </h2>
             </div>
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs sm:text-sm text-[#102B52]">
+            <p className="rounded-lg border border-emerald-200 bg-white p-3 text-xs sm:text-sm text-emerald-950 font-medium">
+              {data.applicationSubmitted
+                ? "Your admission form has already been submitted successfully. No additional payment or submission is required."
+                : data.draftStatus === "draft"
+                  ? "You have already purchased this admission form. Continue completing your saved application. No additional payment is required."
+                  : "Your admission form payment has been successfully verified. Your form is ready whenever you are. We have sent the confirmation and access link to your registered email address."}
+            </p>
+
+            {(data.emailDeliveryStatus === "FAILED" ||
+              data.emailDeliveryStatus === "DEAD_LETTER") && (
+              <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                Your payment is successful, but we could not deliver the confirmation email yet. Your form purchase remains active. Please retry email delivery or contact the School Office.
+              </p>
+            )}
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs text-[#102B52]">
               <div>
                 <dt className="text-[#4A586E]">Item</dt>
                 <dd className="font-bold">Admission Form Fee ({data.applyingClass})</dd>
@@ -231,8 +248,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
             </h2>
           </div>
           <p className="text-sm text-[#2B384A]">
-            Payment is initiated and awaiting gateway/bank confirmation. This page
-            updates automatically.
+            We are still verifying your payment. Please wait for confirmation before attempting another payment.
           </p>
         </div>
       )}

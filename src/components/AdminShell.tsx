@@ -44,7 +44,7 @@ const ADMIN_LINKS = [
 
 const ADMISSION_LINKS = [
   { href: "/admin/admissions", label: "Admission Dashboard", icon: ClipboardList },
-  { href: "/admin/admissions/purchased", label: "Purchased Forms", icon: Receipt },
+  { href: "/admin/admissions/purchased", label: "Admission Form Purchases", icon: Receipt },
   { href: "/admin/admissions/submitted", label: "Submitted Applications", icon: FileCheck2 },
   { href: "/admin/admissions/documents", label: "Uploaded Documents", icon: FileSearch },
   { href: "/admin/admissions/verification", label: "Original Verification", icon: FolderCheck },

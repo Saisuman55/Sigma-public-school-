@@ -266,6 +266,15 @@ export async function POST(request: NextRequest) {
       paymentOrderId: verifiedToken.paymentOrderId,
       applicationId,
     });
+    if (typeof supabaseAdmin.from === "function") {
+      await supabaseAdmin
+        .from("admission_form_entitlements")
+        .update({
+          form_access_status: "submitted",
+          application_id: applicationId,
+        })
+        .eq("payment_order_id", verifiedToken.paymentOrderId);
+    }
   }
 
   if (outboxJobs.length > 0) {

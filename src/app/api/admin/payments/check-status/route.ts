@@ -6,6 +6,7 @@ import {
   recordPaymentAudit,
   resolveAuthoritativePaymentState,
 } from "@/lib/payments/payment-service";
+import { activateFormEntitlementAndQueueEmail } from "@/lib/payments/entitlement-service";
 import { getGatewayConfig, getGatewayOrderStatus } from "@/lib/payments/upi-gateway";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import type { PaymentStatus } from "@/lib/types";
@@ -91,6 +92,10 @@ export async function POST(request: NextRequest) {
       verified_at: nextStatus === "paid" ? nowIso : order.verified_at,
     })
     .eq("id", order.id);
+
+  if (nextStatus === "paid") {
+    await activateFormEntitlementAndQueueEmail(supabaseAdmin, order, nowIso);
+  }
 
   await recordPaymentAudit(supabaseAdmin, {
     paymentOrderId: order.id,
