@@ -263,6 +263,7 @@ export async function GET(
   const directVpa = process.env.DIRECT_UPI_VPA?.trim() || "";
   const directPayee =
     process.env.DIRECT_UPI_PAYEE_NAME?.trim() || "Sigma Public School";
+  const directQrUriOverride = process.env.DIRECT_UPI_QR_URI?.trim() || "";
   const isMerchantUpi = process.env.DIRECT_UPI_IS_MERCHANT === "true";
   const amountInrStr = (order.amount_paise / 100).toFixed(2);
   const upiIntentUrl =
@@ -273,9 +274,11 @@ export async function GET(
         ? `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
             directPayee
           )}&am=${amountInrStr}&cu=INR&tn=${encodeURIComponent(order.payment_reference)}`
-        : `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
-            directPayee
-          )}&cu=INR`
+        : directQrUriOverride.startsWith("upi://pay?")
+          ? directQrUriOverride
+          : `upi://pay?pa=${encodeURIComponent(directVpa)}&pn=${encodeURIComponent(
+              directPayee
+            )}&mc=0000&mode=02&purpose=00&cu=INR`
       : null;
 
   const responsePayload = {
