@@ -33,7 +33,7 @@ export default function AdminMfaPage() {
       const { data: aalData } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aalData?.currentLevel === "aal2") {
-        router.replace("/admin/enquiries");
+        router.replace("/admin");
         return;
       }
 
@@ -123,7 +123,7 @@ export default function AdminMfaPage() {
 
     setSubmitting(false);
     setVerified(true);
-    router.replace("/admin/enquiries");
+    router.replace("/admin");
     router.refresh();
   };
 

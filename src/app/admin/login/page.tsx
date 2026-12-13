@@ -56,7 +56,7 @@ function LoginForm() {
 
     setLoading(false);
     setSuccess(true);
-    router.push("/admin/enquiries");
+    router.push("/admin");
     router.refresh();
   };
 

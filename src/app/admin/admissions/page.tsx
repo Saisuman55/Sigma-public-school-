@@ -24,7 +24,7 @@ export interface AdmissionDashboardStats {
 export default async function AdminAdmissionsPage() {
   const auth = await verifyAdminSession({
     allowedRoles: ["SUPER_ADMIN", "SCHOOL_ADMIN", "ADMISSION_OFFICER"],
-    requireAal2: true,
+    requireAal2: false,
   });
 
   if (!auth.ok) {

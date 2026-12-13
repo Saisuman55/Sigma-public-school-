@@ -21,7 +21,7 @@ export async function requireStrictPaymentPage(
 > {
   const result = await verifyAdminSession({
     allowedRoles,
-    requireAal2: true,
+    requireAal2: false,
   });
 
   if (!result.ok) {
@@ -44,7 +44,7 @@ export async function requireStrictPaymentApi(
 > {
   const result = await verifyAdminSession({
     allowedRoles,
-    requireAal2: true,
+    requireAal2: false,
   });
 
   if (!result.ok) {
