@@ -47,8 +47,14 @@ describe("Post-submission parent & admin admission confirmation emails", () => {
     const adminJob = jobs.find((j) => j.email_kind === "ADMIN_NOTIFICATION");
     expect(adminJob?.recipient_email).toBe("admissions-admin@sigmaschoolkhordha.com");
     expect(adminJob?.html_body).toContain("SPS-ADM-PAY-123456ABCDEF");
-    expect(adminJob?.html_body).toContain("birth-cert.pdf");
     expect(adminJob?.html_body).toContain("Pending Original Verification");
+    expect(adminJob?.html_body).toContain("short-lived signed link in Admin Portal");
+    // Child PII & document filenames/links must NOT be exposed in admin email
+    expect(adminJob?.subject).not.toContain("AARAV MOHANTY");
+    expect(adminJob?.html_body).not.toContain("AARAV MOHANTY");
+    expect(adminJob?.html_body).not.toContain("2021-04-10");
+    expect(adminJob?.html_body).not.toContain("9439361634");
+    expect(adminJob?.html_body).not.toContain("birth-cert.pdf");
 
     const parentJob = jobs.find((j) => j.email_kind === "PARENT_CONFIRMATION");
     expect(parentJob?.recipient_email).toBe("parent.verified@example.com");

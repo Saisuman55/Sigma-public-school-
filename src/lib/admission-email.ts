@@ -42,54 +42,30 @@ export async function buildAdmissionOutboxJobPayloads(
   const rows: OutboxJobPayload[] = [];
 
   if (adminEmail && isValidEmailAddress(adminEmail)) {
-    const subject = `[Admission Form Submitted] __REFERENCE_NO__ — ${sanitizeEmailHeader(
-      app.student_name
-    )} (${app.applying_class})`;
-
-    const docLines =
-      uploadedDocs.length > 0
-        ? uploadedDocs.map((d) => `  - ${d.label}: ${d.fileName}`).join("\n")
-        : "  - No digital copies attached (check Admin Portal)";
+    const subject = `[Admission Form Submitted] __REFERENCE_NO__ — ${app.applying_class} (${app.academic_session})`;
 
     const textBody = [
-      "SIGMA PUBLIC SCHOOL, KHORDHA — ADMISSION FORM SUBMITTED",
+      "SIGMA PUBLIC SCHOOL, KHORDHA — NEW ADMISSION APPLICATION",
       "------------------------------------------------------------",
       "Application Ref   : __REFERENCE_NO__",
       paymentRef ? `Form Purchase Ref : ${paymentRef}` : "",
       `Academic Session  : ${app.academic_session}`,
       `Applying Class    : ${app.applying_class}`,
-      `Student Name      : ${app.student_name}`,
-      `Date of Birth     : ${app.date_of_birth}`,
-      `Parent / Guardian : ${parentContactName}`,
-      `Primary Mobile    : +91 ${app.primary_mobile}`,
-      `Parent Email      : ${effectiveParentEmail || "Not provided"}`,
-      `City / PIN        : ${app.city}, ${app.state} - ${app.pin_code}`,
-      `Verification      : Physical Verification Pending`,
-      `Admission Decision: Not Decided (Pending School Review)`,
+      `Uploaded Copies   : ${uploadedDocs.length} file(s) stored in private Admin Portal`,
+      `Verification      : Pending Original Verification`,
+      `Admission Decision: Not Decided`,
       app.applying_class === "Class X"
         ? "CBSE Rule 7.3     : PRINCIPAL ELIGIBILITY REVIEW REQUIRED (Class X)"
         : "",
       "",
-      "Uploaded Digital Copies:",
-      docLines,
-      "",
-      `Review in Admin Portal (MFA required): ${siteUrl}/admin/admissions`,
+      "Privacy Notice: Student particulars and document files are omitted from email notifications. Access records and authorized short-lived document links inside the MFA-protected Admin Portal:",
+      `${siteUrl}/admin/admissions`,
     ]
       .filter(Boolean)
       .join("\n");
 
-    const docsHtmlRows =
-      uploadedDocs.length > 0
-        ? uploadedDocs
-            .map(
-              (d) =>
-                `<tr><td style="padding: 6px 10px; border-bottom: 1px solid #EFECE4;">${escapeHtml(d.label)}</td><td style="padding: 6px 10px; border-bottom: 1px solid #EFECE4; font-family: monospace; font-size: 12px;">${escapeHtml(d.fileName)}</td></tr>`
-            )
-            .join("")
-        : `<tr><td colspan="2" style="padding: 8px 10px; color: #64748B;">No digital copies attached.</td></tr>`;
-
     const htmlBody = `
-      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 640px; margin: 0 auto; background: #FAF8F4; border: 1px solid #B3AA96; border-radius: 12px; overflow: hidden;">
+      <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FAF8F4; border: 1px solid #B3AA96; border-radius: 12px; overflow: hidden;">
         <div style="background: #102B52; color: #FFFFFF; padding: 20px 24px; border-bottom: 3px solid #D9A441;">
           <p style="margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #E8C57B; font-weight: 700;">Sigma Public School • Khordha, Odisha</p>
           <h1 style="margin: 6px 0 0; font-size: 19px;">New Admission Form Submitted</h1>
@@ -99,18 +75,10 @@ export async function buildAdmissionOutboxJobPayloads(
           <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #DBD5C9; margin-bottom: 16px;">
             <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Application Ref</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4; font-family: monospace; font-weight: 700;">__REFERENCE_NO__</td></tr>
             ${paymentRef ? `<tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Form Purchase Ref</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4; font-family: monospace;">${escapeHtml(paymentRef)}</td></tr>` : ""}
-            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Student Name</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(app.student_name)} (${escapeHtml(app.applying_class)})</td></tr>
-            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Date of Birth</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(app.date_of_birth)}</td></tr>
-            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Parent / Guardian</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(parentContactName)} • +91 ${escapeHtml(app.primary_mobile)}</td></tr>
-            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Parent Email</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(effectiveParentEmail || "Not provided")}</td></tr>
-            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Address</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(app.city)}, ${escapeHtml(app.state)} - ${escapeHtml(app.pin_code)}</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Class / Session</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${escapeHtml(app.applying_class)} (${escapeHtml(app.academic_session)})</td></tr>
+            <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Uploaded Documents</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;">${uploadedDocs.length} private file(s) — view via short-lived signed link in Admin Portal</td></tr>
             <tr><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4;"><strong>Physical Verification</strong></td><td style="padding: 8px 12px; border-bottom: 1px solid #EFECE4; color: #B45309; font-weight: 700;">Pending Original Verification</td></tr>
             <tr><td style="padding: 8px 12px;"><strong>Admission Decision</strong></td><td style="padding: 8px 12px; font-weight: 700;">Not Decided</td></tr>
-          </table>
-
-          <p style="margin: 0 0 6px; font-weight: 700; color: #102B52;">Uploaded Digital Document Copies:</p>
-          <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #DBD5C9; margin-bottom: 16px;">
-            ${docsHtmlRows}
           </table>
 
           ${
@@ -118,7 +86,10 @@ export async function buildAdmissionOutboxJobPayloads(
               ? `<p style="margin: 12px 0; padding: 10px 12px; background: #FEF3C7; border-left: 3px solid #D97706; color: #92400E; font-weight: 600;">CBSE Rule 7.3 Notice: Manual Principal-level eligibility review required for Class X.</p>`
               : ""
           }
-          <p style="margin: 18px 0 0;">
+          <p style="margin: 0 0 16px; padding: 10px 12px; background: #EFECE4; border-left: 3px solid #102B52; font-size: 12px; color: #2B384A;">
+            For child privacy and DPDP compliance, student personal details and document files are not sent over email. Open the MFA-protected Admin Portal to review the application and access documents via authorized, short-lived links.
+          </p>
+          <p style="margin: 0;">
             <a href="${siteUrl}/admin/admissions" style="display: inline-block; background: #102B52; color: #FFFFFF; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Admission Management (MFA)</a>
           </p>
         </div>
