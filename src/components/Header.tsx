@@ -150,6 +150,17 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               </a>
             ))}
 
+            <Link
+              href="/admissions/apply"
+              className="group sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs hover:bg-[#E5B354] sm:text-xs"
+            >
+              <FileCheck2
+                className="h-3.5 w-3.5 shrink-0 text-[#102B52] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                aria-hidden="true"
+              />
+              <span>Admission Form</span>
+            </Link>
+
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
@@ -215,29 +226,16 @@ export function Header({ settings }: { settings: SchoolSettings }) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/admissions/apply"
-              className="group sps-btn sps-btn-primary inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-2.5 xl:px-3.5 py-2 text-xs xl:text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
-            >
-              <FileCheck2
-                className="h-3.5 w-3.5 text-[#102B52] transition-transform duration-150 motion-safe:group-hover:scale-110"
-                aria-hidden="true"
-              />
-              <span>Admission Form</span>
-            </Link>
-
-            <Link
-              href="/admissions"
-              className="group sps-btn inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-2.5 xl:px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
-            >
-              <span>Admission Enquiry</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
+          <Link
+            href="/admissions"
+            className="group sps-btn sps-btn-primary inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-2.5 xl:px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
+          >
+            <span>Admission Enquiry</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:translate-x-1"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -350,7 +348,18 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                       <span>Call Office</span>
                     </a>
                   )}
-                {whatsappUrl && (
+                <Link
+              href="/admissions/apply"
+              className="group sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs hover:bg-[#E5B354] sm:text-xs"
+            >
+              <FileCheck2
+                className="h-3.5 w-3.5 shrink-0 text-[#102B52] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
+                aria-hidden="true"
+              />
+              <span>Admission Form</span>
+            </Link>
+
+            {whatsappUrl && (
                   <a
                     href={whatsappUrl}
                     target="_blank"
