@@ -38,7 +38,10 @@ create policy "MFA admins can view admission_sessions"
   on public.admission_sessions
   for select
   to authenticated
-  using (public.is_mfa_admin());
+  using (
+    public.is_strict_aal2()
+    and public.has_admin_role(array['SUPER_ADMIN', 'SCHOOL_ADMIN', 'ADMISSION_OFFICER'])
+  );
 
 -- 2. Allow admission_form_drafts to belong to either an admission_session OR a legacy payment_order
 alter table public.admission_form_drafts
