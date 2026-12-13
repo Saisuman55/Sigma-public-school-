@@ -8,10 +8,12 @@ import {
   CheckCircle2,
   Clock,
   Loader2,
+  Printer,
   RefreshCw,
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MANDATORY_FORM_PURCHASE_DISCLAIMER } from "@/lib/admissions/document-security";
 
 interface PaymentStatusResponse {
   paymentReference: string;
@@ -26,7 +28,9 @@ interface PaymentStatusResponse {
   paidAt: string | null;
   verifiedAt: string | null;
   applicationSubmitted: boolean;
-  accessToken: string | null;
+  emailDeliveryStatus?: string | null;
+  draftStatus?: string | null;
+  hasActiveSession: boolean;
   error?: string;
 }
 
@@ -44,7 +48,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
     try {
       const res = await fetch(
         `/api/admissions/payments/${encodeURIComponent(reference)}`,
-        { cache: "no-store" }
+        { cache: "no-store", credentials: "same-origin" }
       );
       const json = (await res.json().catch(() => null)) as PaymentStatusResponse | null;
       if (!res.ok || !json) {
@@ -76,7 +80,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
       <div className="rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-8 text-center">
         <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#102B52]" />
         <p className="mt-3 text-sm font-semibold text-[#102B52]">
-          Checking server-verified payment status…
+          Checking server-verified form purchase status…
         </p>
       </div>
     );
@@ -87,20 +91,20 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4 text-center">
         <XCircle className="mx-auto h-8 w-8 text-red-700" />
         <h2 className="font-heading text-lg font-bold text-red-950">
-          Payment Status Unavailable
+          Form Purchase Status Unavailable
         </h2>
         <p className="text-sm text-red-800">{error || "Payment record not found."}</p>
         <Link
           href="/admissions/apply"
           className="sps-btn inline-flex min-h-11 items-center justify-center rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white"
         >
-          Return to Admission Application
+          Return to Online Admission Form
         </Link>
       </div>
     );
   }
 
-  const amountInr = (data.amountPaise / 100).toFixed(2);
+  const amountInr = (data.amountPaise / 100).toFixed(0);
   const isPaid = data.status === "paid";
   const isReview =
     data.status === "under_review" ||
@@ -113,7 +117,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DBD5C9] pb-4">
         <div>
           <p className="text-xs font-bold uppercase text-[#4A586E]">
-            Payment Reference
+            Form Purchase Reference
           </p>
           <p className="font-mono text-base font-bold text-[#102B52]">
             {data.paymentReference}
@@ -132,32 +136,91 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
       </div>
 
       {isPaid && (
-        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-5 space-y-3">
-          <div className="flex items-center gap-2.5 text-emerald-900">
-            <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700 animate-success-pop" />
-            <h2 className="font-heading text-lg font-bold">
-              Payment Received &amp; Verified
-            </h2>
-          </div>
-          <p className="text-sm text-emerald-900">
-            Your ₹{amountInr} application processing fee for{" "}
-            <strong>{data.applyingClass}</strong> ({data.academicSession}) is verified.
-          </p>
-          {data.applicationSubmitted ? (
-            <p className="text-xs font-semibold text-emerald-800">
-              Your Admission Application Form has already been submitted for this payment.
+        <div className="space-y-4">
+          <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-emerald-900">
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700 animate-success-pop" />
+              <h2 className="font-heading text-base sm:text-lg font-bold">
+                SIGMA PUBLIC SCHOOL – ADMISSION FORM PURCHASE RECEIPT
+              </h2>
+            </div>
+
+            <p className="rounded-lg border border-emerald-200 bg-white p-3 text-xs sm:text-sm text-emerald-950 font-medium">
+              {data.applicationSubmitted
+                ? "Your admission form has already been submitted successfully. No additional payment or submission is required."
+                : data.draftStatus === "draft"
+                  ? "You have already purchased this admission form. Continue completing your saved application. No additional payment is required."
+                  : "Your admission form payment has been successfully verified. Your form is ready whenever you are. We have sent the confirmation and access link to your registered email address."}
             </p>
-          ) : data.accessToken ? (
-            <Link
-              href={`/admissions/apply?ref=${encodeURIComponent(
-                data.paymentReference
-              )}&token=${encodeURIComponent(data.accessToken)}`}
-              className="sps-btn sps-btn-primary inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white hover:bg-[#1D4F91]"
-            >
-              <span>Continue to Admission Application Form</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          ) : null}
+
+            {(data.emailDeliveryStatus === "FAILED" ||
+              data.emailDeliveryStatus === "DEAD_LETTER") && (
+              <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                Your payment is successful, but we could not deliver the confirmation email yet. Your form purchase remains active. Please retry email delivery or contact the School Office.
+              </p>
+            )}
+
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs text-[#102B52]">
+              <div>
+                <dt className="text-[#4A586E]">Item</dt>
+                <dd className="font-bold">Admission Form Fee ({data.applyingClass})</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Amount</dt>
+                <dd className="font-bold">₹{amountInr}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Payment reference</dt>
+                <dd className="font-mono font-bold">{data.paymentReference}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Academic session</dt>
+                <dd className="font-bold">{data.academicSession}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Payment status</dt>
+                <dd className="font-bold text-emerald-800">Verified</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Verified at</dt>
+                <dd className="font-medium">
+                  {data.verifiedAt
+                    ? new Date(data.verifiedAt).toLocaleString("en-IN")
+                    : "Verified"}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+              {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+            </p>
+
+            <div className="no-print flex flex-wrap items-center gap-3 pt-1">
+              {data.applicationSubmitted ? (
+                <p className="text-xs font-semibold text-emerald-900">
+                  Your Admission Form has already been submitted for this purchase.
+                </p>
+              ) : (
+                <Link
+                  href="/admissions/apply"
+                  className="sps-btn sps-btn-primary inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#102B52] px-6 py-3 text-sm font-bold text-white hover:bg-[#1D4F91]"
+                >
+                  <span>Complete Admission Form</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => window.print()}
+                className="min-h-11"
+              >
+                <Printer className="h-4 w-4" />
+                <span>Print Receipt</span>
+              </Button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -166,12 +229,12 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
           <div className="flex items-center gap-2 text-amber-950">
             <AlertTriangle className="h-5 w-5 text-amber-700" />
             <h2 className="font-heading text-lg font-bold">
-              Payment Under School Office Review
+              Form Purchase Under School Office Review
             </h2>
           </div>
           <p className="text-sm text-amber-900">
             Your submitted UPI reference is awaiting bank-record verification by the
-            School Office. The application form unlocks automatically once verified.
+            School Office. The Online Admission Form unlocks automatically once verified.
           </p>
         </div>
       )}
@@ -185,8 +248,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
             </h2>
           </div>
           <p className="text-sm text-[#2B384A]">
-            Payment is initiated and awaiting gateway/bank confirmation. This page
-            updates automatically.
+            We are still verifying your payment. Please wait for confirmation before attempting another payment.
           </p>
         </div>
       )}
@@ -200,20 +262,20 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
             </h2>
           </div>
           <p className="text-sm text-red-800">
-            This payment session did not complete. You can safely start a fresh payment
-            without duplicate application creation.
+            This form purchase did not complete. You can safely initiate a new form
+            purchase without duplicate application creation.
           </p>
           <Link
             href="/admissions/apply"
             className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white"
           >
-            <span>Try Payment Again</span>
+            <span>Return to Purchase Admission Form</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
         <Button type="button" variant="outline" onClick={fetchStatus}>
           <RefreshCw className="h-4 w-4" />
           <span>Refresh Status</span>

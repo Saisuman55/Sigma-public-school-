@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Clock, CreditCard, ShieldCheck, Webhook } from "lucide-react";
+import { AdminPaymentRefundClient } from "@/components/AdminPaymentRefundClient";
 import { AdminShell } from "@/components/AdminShell";
 import {
+  PAYMENT_ADMIN_ROLES,
   PAYMENT_VIEW_ROLES,
   requireStrictPaymentPage,
 } from "@/lib/payments/admin-auth";
@@ -205,6 +207,11 @@ export default async function AdminPaymentTransactionDetailPage({
             ))}
           </ol>
         </section>
+
+        <AdminPaymentRefundClient
+          order={order}
+          canManage={PAYMENT_ADMIN_ROLES.includes(guard.auth.role)}
+        />
       </div>
     </AdminShell>
   );

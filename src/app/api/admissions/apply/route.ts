@@ -3,7 +3,9 @@ import { buildAdmissionOutboxJobPayloads } from "@/lib/admission-email";
 import { getSchoolSettings } from "@/lib/data";
 import { processEmailOutboxBatch } from "@/lib/email-outbox";
 import {
+  clearFormAccessCookie,
   consumeApplicationAccessToken,
+  readFormAccessToken,
   verifyApplicationAccessToken,
 } from "@/lib/payments/access-token";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
@@ -111,8 +113,9 @@ export async function POST(request: NextRequest) {
   } | null = null;
 
   if (feePaise > 0) {
+    const rawAccessToken = readFormAccessToken(request, data.payment_access_token);
     const tokenCheck = await verifyApplicationAccessToken(supabaseAdmin, {
-      rawToken: data.payment_access_token,
+      rawToken: rawAccessToken,
       academicSession:
         data.academic_session || settings.active_academic_session || "2027-28",
       applyingClass: data.applying_class,
@@ -127,15 +130,98 @@ export async function POST(request: NextRequest) {
       tokenId: tokenCheck.tokenId,
       paymentOrderId: tokenCheck.paymentOrderId,
     };
+
+    // Enforce required digital document uploads for the selected class
+    if (typeof supabaseAdmin.from === "function") {
+      const [{ data: requirements }, { data: uploadedDocs }] = await Promise.all([
+        supabaseAdmin
+          .from("admission_document_requirements")
+          .select("requirement_key, label, applicable_classes, is_required, allow_manual_review_alternative")
+          .eq("is_active", true),
+        supabaseAdmin
+          .from("admission_application_documents")
+          .select("requirement_key")
+          .eq("payment_order_id", tokenCheck.paymentOrderId)
+          .eq("is_active", true),
+      ]);
+
+      if (requirements && requirements.length > 0) {
+        const uploadedSet = new Set(
+          (uploadedDocs ?? []).map((d: { requirement_key: string }) => d.requirement_key)
+        );
+        const missing = requirements.filter(
+          (req: {
+            requirement_key: string;
+            label: string;
+            applicable_classes: string[];
+            is_required: boolean;
+            allow_manual_review_alternative: boolean;
+          }) => {
+            if (!req.is_required) return false;
+            if (!req.applicable_classes?.includes(data.applying_class)) return false;
+            if (uploadedSet.has(req.requirement_key)) return false;
+            if (
+              req.allow_manual_review_alternative &&
+              data.age_proof_alternative_requested
+            ) {
+              return false;
+            }
+            return true;
+          }
+        );
+        if (missing.length > 0) {
+          return NextResponse.json(
+            {
+              error: `Please upload all required documents before submitting: ${missing
+                .map((m: { label: string }) => m.label)
+                .join(", ")}.`,
+            },
+            { status: 400 }
+          );
+        }
+      }
+    }
   }
 
-  const outboxJobs = await buildAdmissionOutboxJobPayloads(data);
+  let fallbackParentEmail = "";
+  let paymentReference = "";
+  let uploadedDocuments: { label: string; fileName: string }[] = [];
+
+  if (verifiedToken && typeof supabaseAdmin.from === "function") {
+    const [{ data: orderRow }, { data: activeDocs }] = await Promise.all([
+      supabaseAdmin
+        .from("admission_payment_orders")
+        .select("parent_email, payment_reference")
+        .eq("id", verifiedToken.paymentOrderId)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("admission_application_documents")
+        .select("document_type, original_file_name")
+        .eq("payment_order_id", verifiedToken.paymentOrderId)
+        .eq("is_active", true),
+    ]);
+    fallbackParentEmail = orderRow?.parent_email ?? "";
+    paymentReference = orderRow?.payment_reference ?? "";
+    uploadedDocuments = (activeDocs ?? []).map(
+      (d: { document_type: string; original_file_name: string }) => ({
+        label: d.document_type,
+        fileName: d.original_file_name || "Uploaded copy",
+      })
+    );
+  }
+
+  const outboxJobs = await buildAdmissionOutboxJobPayloads(data, {
+    fallbackParentEmail,
+    paymentReference,
+    uploadedDocuments,
+  });
 
   const { data: rpcRows, error } = await supabaseAdmin.rpc(
     "create_admission_application_with_outbox",
     {
       p_application: {
         idempotency_key: data.idempotency_key || null,
+        payment_order_id: verifiedToken?.paymentOrderId ?? null,
         academic_session:
           data.academic_session || settings.active_academic_session || "2027-28",
         applying_class: data.applying_class,
@@ -169,6 +255,8 @@ export async function POST(request: NextRequest) {
         previous_board_reg_no: data.previous_board_reg_no,
         rule_7_3_transfer_reason: data.rule_7_3_transfer_reason,
         rule_6_5_post_cutoff: data.rule_6_5_post_cutoff,
+        age_proof_alternative_requested: data.age_proof_alternative_requested,
+        age_proof_alternative_note: data.age_proof_alternative_note,
         cbse_declaration: data.cbse_declaration,
         dpdp_consent: data.dpdp_consent,
         dpdp_consent_version: "DPDP-2023-R2025-v1",
@@ -209,6 +297,15 @@ export async function POST(request: NextRequest) {
       paymentOrderId: verifiedToken.paymentOrderId,
       applicationId,
     });
+    if (typeof supabaseAdmin.from === "function") {
+      await supabaseAdmin
+        .from("admission_form_entitlements")
+        .update({
+          form_access_status: "submitted",
+          application_id: applicationId,
+        })
+        .eq("payment_order_id", verifiedToken.paymentOrderId);
+    }
   }
 
   if (outboxJobs.length > 0) {
@@ -223,11 +320,15 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  return NextResponse.json(
+  const res = NextResponse.json(
     {
       referenceNo,
       createdAt: new Date().toISOString(),
     },
     { status: 201 }
   );
+  if (verifiedToken) {
+    clearFormAccessCookie(res);
+  }
+  return res;
 }

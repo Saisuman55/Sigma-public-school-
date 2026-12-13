@@ -4,7 +4,10 @@ import { ArrowLeft, ClipboardList } from "lucide-react";
 import { AdmissionFeeGate } from "@/components/AdmissionFeeGate";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
+import { DEFAULT_DOCUMENT_REQUIREMENTS } from "@/lib/admissions/document-security";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import type { AdmissionDocumentRequirement } from "@/lib/types";
 import { isPlaceholderValue, normalizeTelHref } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -16,10 +19,24 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdmissionsApplyPage() {
-  const [settings, disclosure] = await Promise.all([
+  const [settings, disclosure, supabase] = await Promise.all([
     getSchoolSettings(),
     getDisclosureInfo(),
+    createServerSupabaseClient(),
   ]);
+
+  let documentRequirements: AdmissionDocumentRequirement[] =
+    DEFAULT_DOCUMENT_REQUIREMENTS;
+  if (supabase) {
+    const { data: reqRows } = await supabase
+      .from("admission_document_requirements")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true });
+    if (reqRows && reqRows.length > 0) {
+      documentRequirements = reqRows as AdmissionDocumentRequirement[];
+    }
+  }
 
   const hasPhone =
     !isPlaceholderValue(settings.phone) && normalizeTelHref(settings.phone) !== "";
@@ -61,6 +78,7 @@ export default async function AdmissionsApplyPage() {
             disclosure={disclosure}
             telHref={telHref}
             whatsappUrl={whatsappUrl}
+            documentRequirements={documentRequirements}
           />
         </div>
       </section>

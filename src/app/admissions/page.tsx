@@ -12,6 +12,7 @@ import {
 import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { AgeEligibilityChecker } from "@/components/AgeEligibilityChecker";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
+import { FeeStructureTable } from "@/components/FeeStructureTable";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
 import { ParentFaqAccordion } from "@/components/ParentFaqAccordion";
@@ -242,7 +243,7 @@ export default async function AdmissionsPage() {
                     </p>
                   </div>
                   <Link
-                    href="/mandatory-public-disclosure#section-c"
+                    href="#fee-structure"
                     className="sps-btn group inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1D4F91] sm:w-auto"
                   >
                     <FileCheck2
@@ -259,6 +260,8 @@ export default async function AdmissionsPage() {
               </Card>
             </div>
           </div>
+
+          <FeeStructureTable />
 
           <Card id="enquiry-form" className="scroll-mt-36 p-5 sm:p-8">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
