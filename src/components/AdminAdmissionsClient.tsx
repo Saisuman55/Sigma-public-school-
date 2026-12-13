@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   CheckCircle2,
   Download,
@@ -10,6 +11,7 @@ import {
   ShieldAlert,
   X,
 } from "lucide-react";
+import type { AdmissionDashboardStats } from "@/app/admin/admissions/page";
 import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import {
@@ -41,10 +43,12 @@ export function AdminAdmissionsClient({
   initialApplications,
   settings,
   disclosure,
+  dashboardStats,
 }: {
   initialApplications: AdmissionApplication[];
   settings: SchoolSettings;
   disclosure: DisclosureInfo;
+  dashboardStats?: AdmissionDashboardStats;
 }) {
   const [applications, setApplications] =
     useState<AdmissionApplication[]>(initialApplications);
@@ -203,6 +207,45 @@ export function AdminAdmissionsClient({
         </button>
       </div>
 
+      {dashboardStats ? (
+        <div className="no-print space-y-3">
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {[
+              { label: "Forms Purchased", val: dashboardStats.totalPurchased, href: "/admin/admissions/purchased" },
+              { label: "Paid Purchases", val: dashboardStats.paidPurchased, href: "/admin/admissions/purchased" },
+              { label: "Forms Started", val: dashboardStats.formsStarted, href: "/admin/admissions/purchased" },
+              { label: "Forms Submitted", val: dashboardStats.formsSubmitted, href: "/admin/admissions/submitted" },
+              { label: "Incomplete Forms", val: dashboardStats.incompleteForms, href: "/admin/admissions/purchased" },
+              { label: "Docs Awaiting Review", val: dashboardStats.docsAwaitingReview, href: "/admin/admissions/documents" },
+              { label: "Original Verif. Pending", val: dashboardStats.origVerificationPending, href: "/admin/admissions/verification" },
+              { label: "Original Verif. Done", val: dashboardStats.origVerificationCompleted, href: "/admin/admissions/verification" },
+              { label: "Awaiting School Decision", val: dashboardStats.awaitingDecision, href: "/admin/admissions/decisions" },
+            ].map((card) => (
+              <Link
+                key={card.label}
+                href={card.href}
+                className="rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] p-3.5 hover:border-[#102B52] transition-colors"
+              >
+                <div className="text-[11px] font-semibold text-[#4A586E]">{card.label}</div>
+                <div className="mt-1 text-xl font-bold text-[#102B52]">{card.val}</div>
+              </Link>
+            ))}
+
+            <div className="rounded-xl border-2 border-[#D9A441] bg-[#EFECE4] p-3.5">
+              <div className="text-[11px] font-bold uppercase text-[#102B52]">
+                Admission Form Fee Collection
+              </div>
+              <div className="mt-1 text-lg font-bold text-[#102B52]">
+                ₹{(dashboardStats.liveFormFeePaise / 100).toFixed(0)} Live
+              </div>
+              <div className="text-[11px] text-[#4A586E]">
+                Sandbox: ₹{(dashboardStats.sandboxFormFeePaise / 100).toFixed(0)}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Filters */}
       <div className="no-print grid gap-3 sm:grid-cols-12">
         <div className="relative sm:col-span-6">
@@ -308,14 +351,13 @@ export function AdminAdmissionsClient({
                     </option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  onClick={() => setSelectedApp(app)}
+                <Link
+                  href={`/admin/admissions/${app.id}`}
                   className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-bold text-white"
                 >
                   <Eye className="h-4 w-4" />
-                  <span>Details</span>
-                </button>
+                  <span>Open 7-Tab Review</span>
+                </Link>
               </div>
             </div>
           ))
@@ -385,14 +427,22 @@ export function AdminAdmissionsClient({
                   </select>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedApp(app)}
-                    className="sps-btn inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#102B52] px-3 py-1.5 font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    <span>Review</span>
-                  </button>
+                  <div className="inline-flex items-center gap-1.5">
+                    <Link
+                      href={`/admin/admissions/${app.id}`}
+                      className="sps-btn inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#102B52] px-3 py-1.5 font-bold text-white hover:bg-[#1D4F91]"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>Open</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedApp(app)}
+                      className="sps-btn inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#9E947E] bg-white px-2.5 py-1.5 font-bold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer"
+                    >
+                      <span>Quick Print</span>
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

@@ -182,7 +182,7 @@ export function AdminPaymentDashboardClient({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-heading text-2xl font-bold text-[#102B52]">
-              UPI Payment Monitoring Dashboard
+              Admission Form Fee Collection — Monitoring Dashboard
             </h1>
             <span
               className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase ${
@@ -312,7 +312,7 @@ export function AdminPaymentDashboardClient({
 
         <div className="rounded-xl border-2 border-[#D9A441] bg-[#FAF8F4] p-4">
           <div className="text-xs font-bold text-[#4A586E]">
-            Total Verified Collection
+            Admission Form Fee Collection (Verified)
           </div>
           <div className="mt-2 font-heading text-2xl font-bold text-[#102B52]">
             ₹{metrics.verifiedCollectionInr}

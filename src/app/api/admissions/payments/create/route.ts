@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSchoolSettings } from "@/lib/data";
+import { hashPayerMobile } from "@/lib/payments/access-token";
 import { recordPaymentAudit } from "@/lib/payments/payment-service";
 import { createGatewayOrder, getGatewayConfig } from "@/lib/payments/upi-gateway";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
@@ -19,6 +20,11 @@ const createPaymentSchema = z
       message: "Applying class must be between Pre-Nursery and Class X.",
     }),
     academic_session: z.string().trim().min(4).max(20).optional(),
+    payer_mobile: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit parent mobile number.")
+      .optional(),
     idempotency_key: z
       .string()
       .trim()
@@ -147,6 +153,9 @@ export async function POST(request: NextRequest) {
 
   const cfg = getGatewayConfig();
   const paymentReference = generateOpaquePaymentReference();
+  const payerMobileHash = parsed.data.payer_mobile
+    ? hashPayerMobile(paymentReference, parsed.data.payer_mobile)
+    : "";
   const siteOrigin = (
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || request.nextUrl.origin
   ).replace(/\/+$/, "");
@@ -169,6 +178,7 @@ export async function POST(request: NextRequest) {
       payment_method: "upi_generic",
       payment_status: "created",
       verification_type: "PENDING",
+      payer_mobile_hash: payerMobileHash,
     })
     .select("id")
     .single();

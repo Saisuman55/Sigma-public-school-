@@ -160,6 +160,8 @@ export const admissionApplicationSchema = z
     previous_board_reg_no: z.string().trim().max(60).optional().default(""),
     rule_7_3_transfer_reason: z.string().trim().max(500).optional().default(""),
     rule_6_5_post_cutoff: z.boolean().optional().default(false),
+    age_proof_alternative_requested: z.boolean().optional().default(false),
+    age_proof_alternative_note: z.string().trim().max(400).optional().default(""),
 
     // Declarations & DPDP Verifiable Parental Consent
     cbse_declaration: z.literal(true, {

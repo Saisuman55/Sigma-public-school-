@@ -48,12 +48,17 @@ vi.mock("@/lib/email-outbox", () => ({
   processEmailOutboxBatch: () => mockProcessOutbox(),
 }));
 
-vi.mock("@/lib/payments/access-token", () => ({
-  verifyApplicationAccessToken: (...args: unknown[]) =>
-    mockVerifyAccessToken(...args),
-  consumeApplicationAccessToken: (...args: unknown[]) =>
-    mockConsumeAccessToken(...args),
-}));
+vi.mock("@/lib/payments/access-token", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/payments/access-token")>();
+  return {
+    ...actual,
+    verifyApplicationAccessToken: (...args: unknown[]) =>
+      mockVerifyAccessToken(...args),
+    consumeApplicationAccessToken: (...args: unknown[]) =>
+      mockConsumeAccessToken(...args),
+  };
+});
 
 const VALID_PRE_NURSERY = {
   academic_session: "2027-28",

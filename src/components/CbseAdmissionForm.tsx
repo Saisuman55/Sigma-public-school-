@@ -8,19 +8,35 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Download,
   FileCheck2,
+  FileText,
   Loader2,
   MailCheck,
   MessageCircle,
   Phone,
   Printer,
   RotateCcw,
+  Save,
   Send,
   ShieldCheck,
+  Trash2,
+  Upload,
 } from "lucide-react";
+import type {
+  UnlockedPurchaseReceipt,
+  UploadedDocumentItem,
+} from "@/components/AdmissionFeeGate";
 import { Button } from "@/components/ui/button";
 import {
+  DEFAULT_DOCUMENT_REQUIREMENTS,
+  MANDATORY_FORM_PURCHASE_DISCLAIMER,
+  PHYSICAL_VERIFICATION_PENDING_NOTICE,
+  SECTION_D_DOCUMENT_INTRO,
+} from "@/lib/admissions/document-security";
+import {
   ALLOWED_CLASSES,
+  type AdmissionDocumentRequirement,
   type AllowedClass,
   type DisclosureInfo,
   type SchoolSettings,
@@ -87,6 +103,10 @@ interface CbseFormProps {
   whatsappUrl?: string;
   paymentAccessToken?: string;
   lockedClass?: AllowedClass;
+  purchaseReceipt?: UnlockedPurchaseReceipt | null;
+  initialDraft?: Record<string, unknown>;
+  initialDocs?: UploadedDocumentItem[];
+  documentRequirements?: AdmissionDocumentRequirement[];
 }
 
 type FieldErrors = Partial<Record<string, string>>;
@@ -106,7 +126,16 @@ export function CbseAdmissionForm({
   whatsappUrl = "",
   paymentAccessToken = "",
   lockedClass,
+  purchaseReceipt = null,
+  initialDraft = {},
+  initialDocs = [],
+  documentRequirements = DEFAULT_DOCUMENT_REQUIREMENTS,
 }: CbseFormProps) {
+  const dStr = (k: string, fallback = "") =>
+    typeof initialDraft[k] === "string" ? (initialDraft[k] as string) : fallback;
+  const dBool = (k: string, fallback = false) =>
+    typeof initialDraft[k] === "boolean" ? (initialDraft[k] as boolean) : fallback;
+
   const activeSession = settings.active_academic_session?.trim() || "2027-28";
   const admissionsOpen = settings.admissions_open !== false;
   const cutoffMonth = settings.admission_age_cutoff_month ?? 9;
@@ -116,42 +145,77 @@ export function CbseAdmissionForm({
 
   // Section A
   const [applyingClass, setApplyingClass] = useState<AllowedClass | "">(
-    lockedClass || ""
+    lockedClass || (dStr("applying_class") as AllowedClass | "") || ""
   );
-  const [studentName, setStudentName] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [gender, setGender] = useState<"Male" | "Female" | "Other" | "">("");
-  const [socialCategory, setSocialCategory] = useState("");
-  const [nationality, setNationality] = useState("Indian");
-  const [motherTongue, setMotherTongue] = useState("");
-  const [bloodGroup, setBloodGroup] = useState("");
-  const [requiresSupport, setRequiresSupport] = useState(false);
-  const [supportNotes, setSupportNotes] = useState("");
+  const [studentName, setStudentName] = useState(() => dStr("student_name"));
+  const [dateOfBirth, setDateOfBirth] = useState(() => dStr("date_of_birth"));
+  const [gender, setGender] = useState<"Male" | "Female" | "Other" | "">(
+    () => (dStr("gender") as "Male" | "Female" | "Other" | "") || ""
+  );
+  const [socialCategory, setSocialCategory] = useState(() => dStr("social_category"));
+  const [nationality, setNationality] = useState(() => dStr("nationality", "Indian"));
+  const [motherTongue, setMotherTongue] = useState(() => dStr("mother_tongue"));
+  const [bloodGroup, setBloodGroup] = useState(() => dStr("blood_group"));
+  const [requiresSupport, setRequiresSupport] = useState(() =>
+    dBool("requires_accessibility_support")
+  );
+  const [supportNotes, setSupportNotes] = useState(() =>
+    dStr("accessibility_support_notes")
+  );
 
   // Section B
-  const [fatherName, setFatherName] = useState("");
-  const [fatherOccupation, setFatherOccupation] = useState("");
-  const [motherName, setMotherName] = useState("");
-  const [motherOccupation, setMotherOccupation] = useState("");
-  const [guardianName, setGuardianName] = useState("");
-  const [guardianRelationship, setGuardianRelationship] = useState("");
-  const [primaryMobile, setPrimaryMobile] = useState("");
-  const [alternateMobile, setAlternateMobile] = useState("");
-  const [email, setEmail] = useState("");
-  const [addressLine, setAddressLine] = useState("");
-  const [city, setCity] = useState("Khordha");
-  const [stateName, setStateName] = useState("Odisha");
-  const [pinCode, setPinCode] = useState("");
+  const [fatherName, setFatherName] = useState(() => dStr("father_name"));
+  const [fatherOccupation, setFatherOccupation] = useState(() =>
+    dStr("father_occupation")
+  );
+  const [motherName, setMotherName] = useState(() => dStr("mother_name"));
+  const [motherOccupation, setMotherOccupation] = useState(() =>
+    dStr("mother_occupation")
+  );
+  const [guardianName, setGuardianName] = useState(() => dStr("guardian_name"));
+  const [guardianRelationship, setGuardianRelationship] = useState(() =>
+    dStr("guardian_relationship")
+  );
+  const [primaryMobile, setPrimaryMobile] = useState(() => dStr("primary_mobile"));
+  const [alternateMobile, setAlternateMobile] = useState(() => dStr("alternate_mobile"));
+  const [email, setEmail] = useState(() => dStr("email"));
+  const [addressLine, setAddressLine] = useState(() => dStr("address_line"));
+  const [city, setCity] = useState(() => dStr("city", "Khordha"));
+  const [stateName, setStateName] = useState(() => dStr("state", "Odisha"));
+  const [pinCode, setPinCode] = useState(() => dStr("pin_code"));
 
   // Section C
-  const [previousSchool, setPreviousSchool] = useState("");
-  const [previousBoard, setPreviousBoard] = useState("CBSE");
-  const [lastClassAttended, setLastClassAttended] = useState("");
-  const [yearOfPassing, setYearOfPassing] = useState("");
-  const [tcStatus, setTcStatus] = useState<TcStatus | "">("");
-  const [previousBoardRegNo, setPreviousBoardRegNo] = useState("");
-  const [rule73Reason, setRule73Reason] = useState("");
-  const [rule65PostCutoff, setRule65PostCutoff] = useState(false);
+  const [previousSchool, setPreviousSchool] = useState(() => dStr("previous_school"));
+  const [previousBoard, setPreviousBoard] = useState(() => dStr("previous_board", "CBSE"));
+  const [lastClassAttended, setLastClassAttended] = useState(() =>
+    dStr("last_class_attended")
+  );
+  const [yearOfPassing, setYearOfPassing] = useState(() => dStr("year_of_passing"));
+  const [tcStatus, setTcStatus] = useState<TcStatus | "">(
+    () => (dStr("tc_status") as TcStatus | "") || ""
+  );
+  const [previousBoardRegNo, setPreviousBoardRegNo] = useState(() =>
+    dStr("previous_board_reg_no")
+  );
+  const [rule73Reason, setRule73Reason] = useState(() =>
+    dStr("rule_7_3_transfer_reason")
+  );
+  const [rule65PostCutoff, setRule65PostCutoff] = useState(() =>
+    dBool("rule_6_5_post_cutoff")
+  );
+
+  // Section D: Digital document uploads & age-proof legal review fallback
+  const [uploadedDocs, setUploadedDocs] = useState<UploadedDocumentItem[]>(initialDocs);
+  const [uploadingReqKey, setUploadingReqKey] = useState<string | null>(null);
+  const [docError, setDocError] = useState("");
+  const [ageProofAltRequested, setAgeProofAltRequested] = useState(() =>
+    dBool("age_proof_alternative_requested")
+  );
+  const [ageProofAltNote, setAgeProofAltNote] = useState(() =>
+    dStr("age_proof_alternative_note")
+  );
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftSavedLabel, setDraftSavedLabel] = useState("");
 
   // Section E
   const [cbseDeclaration, setCbseDeclaration] = useState(false);
@@ -387,6 +451,38 @@ export function CbseAdmissionForm({
       return;
     }
 
+    const applicableReqs = documentRequirements.filter(
+      (r) =>
+        r.is_active &&
+        (!applyingClass || r.applicable_classes.includes(applyingClass))
+    );
+
+    if (purchaseReceipt) {
+      const missingDocs = applicableReqs.filter((req) => {
+        if (!req.is_required) return false;
+        const hasDoc = uploadedDocs.some(
+          (d) => d.requirement_key === req.requirement_key
+        );
+        if (hasDoc) return false;
+        if (req.allow_manual_review_alternative && ageProofAltRequested) {
+          return false;
+        }
+        return true;
+      });
+      if (missingDocs.length > 0) {
+        triggerShake();
+        setDocError(
+          `Please upload all required documents in Section D: ${missingDocs
+            .map((m) => m.label)
+            .join(", ")}.`
+        );
+        setServerError(
+          "Please upload all required documents in Section D before submitting."
+        );
+        return;
+      }
+    }
+
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       triggerShake();
       setServerError(
@@ -415,6 +511,7 @@ export function CbseAdmissionForm({
       const res = await fetch("/api/admissions/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({
           academic_session: activeSession,
           applying_class: applyingClass,
@@ -450,6 +547,10 @@ export function CbseAdmissionForm({
           previous_board_reg_no: previousBoardRegNo.trim(),
           rule_7_3_transfer_reason: rule73Reason.trim(),
           rule_6_5_post_cutoff: rule65PostCutoff,
+          age_proof_alternative_requested: ageProofAltRequested,
+          age_proof_alternative_note: ageProofAltRequested
+            ? ageProofAltNote.trim()
+            : "",
           cbse_declaration: cbseDeclaration,
           dpdp_consent: dpdpConsent,
           parent_adult_confirmed: parentAdultConfirmed,
@@ -539,6 +640,190 @@ export function CbseAdmissionForm({
       setTurnstileToken("");
       window.turnstile.reset(turnstileWidgetIdRef.current);
     }
+  };
+
+  const applicableRequirements = useMemo(
+    () =>
+      documentRequirements.filter(
+        (r) =>
+          r.is_active &&
+          (!applyingClass || r.applicable_classes.includes(applyingClass))
+      ),
+    [documentRequirements, applyingClass]
+  );
+
+  const handleSaveDraft = async () => {
+    if (!purchaseReceipt) return;
+    setSavingDraft(true);
+    setDocError("");
+    try {
+      const res = await fetch("/api/admissions/draft", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          applying_class: applyingClass,
+          student_name: studentName,
+          date_of_birth: dateOfBirth,
+          gender,
+          social_category: socialCategory,
+          nationality,
+          mother_tongue: motherTongue,
+          blood_group: bloodGroup,
+          requires_accessibility_support: requiresSupport,
+          accessibility_support_notes: supportNotes,
+          father_name: fatherName,
+          father_occupation: fatherOccupation,
+          mother_name: motherName,
+          mother_occupation: motherOccupation,
+          guardian_name: guardianName,
+          guardian_relationship: guardianRelationship,
+          primary_mobile: primaryMobile,
+          alternate_mobile: alternateMobile,
+          email,
+          address_line: addressLine,
+          city,
+          state: stateName,
+          pin_code: pinCode,
+          previous_school: previousSchool,
+          previous_board: previousBoard,
+          last_class_attended: lastClassAttended,
+          year_of_passing: yearOfPassing,
+          tc_status: tcStatus,
+          previous_board_reg_no: previousBoardRegNo,
+          rule_7_3_transfer_reason: rule73Reason,
+          rule_6_5_post_cutoff: rule65PostCutoff,
+          age_proof_alternative_requested: ageProofAltRequested,
+          age_proof_alternative_note: ageProofAltNote,
+        }),
+      });
+      if (res.ok) {
+        setDraftSavedLabel(`Draft saved at ${new Date().toLocaleTimeString()}`);
+      } else {
+        setDocError("Unable to save draft right now.");
+      }
+    } catch {
+      setDocError("Network error while saving draft.");
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleDocUpload = async (
+    reqItem: AdmissionDocumentRequirement,
+    file: File | undefined
+  ) => {
+    if (!file) return;
+    setDocError("");
+    setUploadingReqKey(reqItem.requirement_key);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("requirement_key", reqItem.requirement_key);
+      fd.append("document_type", reqItem.document_type);
+      const res = await fetch("/api/admissions/documents", {
+        method: "POST",
+        credentials: "same-origin",
+        body: fd,
+      });
+      const json = (await res.json().catch(() => null)) as {
+        document?: UploadedDocumentItem;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.document) {
+        setDocError(json?.error || "Failed to upload document.");
+        return;
+      }
+      setUploadedDocs((prev) => [
+        ...prev.filter((d) => d.requirement_key !== reqItem.requirement_key),
+        json.document!,
+      ]);
+    } catch {
+      setDocError("Network error uploading document.");
+    } finally {
+      setUploadingReqKey(null);
+    }
+  };
+
+  const handleDocRemove = async (docId: string) => {
+    setDocError("");
+    try {
+      const res = await fetch(`/api/admissions/documents/${encodeURIComponent(docId)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      if (res.ok) {
+        setUploadedDocs((prev) => prev.filter((d) => d.id !== docId));
+      } else {
+        const json = (await res.json().catch(() => null)) as { error?: string } | null;
+        setDocError(json?.error || "Unable to remove document.");
+      }
+    } catch {
+      setDocError("Network error removing document.");
+    }
+  };
+
+  const triggerTextDownload = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadDocumentChecklist = () => {
+    const rows = applicableRequirements.map((req) => {
+      const doc = uploadedDocs.find((d) => d.requirement_key === req.requirement_key);
+      const uploadStatus = doc
+        ? `Uploaded (${doc.original_file_name})`
+        : req.allow_manual_review_alternative && ageProofAltRequested
+          ? "Office Manual Review Requested"
+          : req.is_required
+            ? "Pending"
+            : "Optional (Not Uploaded)";
+      return `- ${req.label}\n  Upload Status: ${uploadStatus}\n  Original Document to Bring: Original ${req.label}\n  Physical Verification Status: Physical Verification Pending`;
+    });
+    const text = [
+      `SIGMA PUBLIC SCHOOL, KHORDHA, ODISHA`,
+      `DOCUMENT CHECKLIST & ORIGINAL VERIFICATION SLIP`,
+      `Application Reference: ${referenceNo}`,
+      `Form Purchase Reference: ${purchaseReceipt?.paymentReference || "N/A"}`,
+      `Academic Session: ${activeSession} | Class: ${applyingClass}`,
+      `Student Name: ${studentName.toUpperCase()}`,
+      `Status: Submitted — Physical Verification Pending`,
+      ``,
+      ...rows,
+      ``,
+      MANDATORY_FORM_PURCHASE_DISCLAIMER,
+    ].join("\n");
+    triggerTextDownload(`${referenceNo || "sigma"}-document-checklist.txt`, text);
+  };
+
+  const downloadSubmittedSummary = () => {
+    const text = [
+      `SIGMA PUBLIC SCHOOL, KHORDHA, ODISHA`,
+      `ONLINE ADMISSION FORM SUBMITTED — ORIGINAL DOCUMENTS VERIFICATION PENDING`,
+      `Application Reference: ${referenceNo}`,
+      `Form Purchase Reference: ${purchaseReceipt?.paymentReference || "N/A"}`,
+      `Academic Session: ${activeSession}`,
+      `Class Seeking Admission: ${applyingClass}`,
+      `Student Name: ${studentName.toUpperCase()}`,
+      `Date of Birth: ${dateOfBirth} | Gender: ${gender}`,
+      `Father: ${fatherName || "—"} | Mother: ${motherName || "—"}`,
+      `Guardian: ${guardianName || "—"}`,
+      `Primary Mobile: +91 ${primaryMobile} | Email: ${email || "—"}`,
+      `Address: ${addressLine}, ${city}, ${stateName} - ${pinCode}`,
+      ``,
+      `Physical Verification Status: Physical Verification Pending`,
+      `Admission Decision Status: Not Decided (Pending School Office Verification & Review)`,
+      ``,
+      PHYSICAL_VERIFICATION_PENDING_NOTICE,
+      ``,
+      MANDATORY_FORM_PURCHASE_DISCLAIMER,
+    ].join("\n");
+    triggerTextDownload(`${referenceNo || "sigma"}-submitted-application.txt`, text);
   };
 
   const handleCopyRef = async () => {
@@ -633,12 +918,17 @@ export function CbseAdmissionForm({
             />
             <div className="min-w-0 flex-1 space-y-3">
               <h3 className="font-heading text-xl font-bold text-emerald-950">
-                Admission Application Recorded
+                Online Admission Form Submitted — Physical Verification Pending
               </h3>
               <p className="text-sm text-emerald-900">
                 Your application for <strong>{studentName.trim()}</strong> (
                 <strong>{applyingClass}</strong>, Session {activeSession}) has been
-                submitted to Sigma Public School, Khordha.
+                submitted to Sigma Public School, Khordha.{" "}
+                <strong>{PHYSICAL_VERIFICATION_PENDING_NOTICE}</strong>
+              </p>
+
+              <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
+                {MANDATORY_FORM_PURCHASE_DISCLAIMER}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -668,7 +958,23 @@ export function CbseAdmissionForm({
                   className="sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#102B52] px-4 py-2 text-xs font-bold text-white hover:bg-[#1D4F91] cursor-pointer"
                 >
                   <Printer className="h-4 w-4 text-[#D9A441]" />
-                  <span>Print Filled Form (A4)</span>
+                  <span>Print Admission Form</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadSubmittedSummary}
+                  className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] cursor-pointer"
+                >
+                  <Download className="h-4 w-4 text-[#1D4F91]" />
+                  <span>Download Submitted Application</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadDocumentChecklist}
+                  className="sps-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3.5 py-2 text-xs font-bold text-[#102B52] hover:bg-[#E4DDD0] cursor-pointer"
+                >
+                  <FileText className="h-4 w-4 text-[#1D4F91]" />
+                  <span>Download Document Checklist</span>
                 </button>
               </div>
 
@@ -767,7 +1073,7 @@ export function CbseAdmissionForm({
           </div>
 
           <div className="text-center font-heading text-xs font-bold uppercase tracking-wider text-[#102B52]">
-            Sigma Public School Admission Application Form — CBSE and applicable Odisha requirements aligned (Session {activeSession})
+            Online Admission Form Submitted – Original Documents Verification Pending (Session {activeSession})
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs border border-[#CBD5E1] p-3 rounded-lg">
@@ -794,6 +1100,49 @@ export function CbseAdmissionForm({
               </>
             )}
           </div>
+
+          <div className="rounded-lg border border-[#CBD5E1] p-3 text-xs space-y-2">
+            <div className="font-bold uppercase text-[#102B52]">
+              Document Checklist (Bring Originals to School Office)
+            </div>
+            <table className="w-full text-left text-[11px] border-collapse">
+              <thead>
+                <tr className="border-b border-[#CBD5E1] text-[#4A586E]">
+                  <th className="py-1 pr-2">Required Document</th>
+                  <th className="py-1 pr-2">Uploaded Copy</th>
+                  <th className="py-1 pr-2">Original to Bring</th>
+                  <th className="py-1">Verification Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {applicableRequirements.map((req) => {
+                  const doc = uploadedDocs.find(
+                    (d) => d.requirement_key === req.requirement_key
+                  );
+                  return (
+                    <tr key={req.requirement_key}>
+                      <td className="py-1 pr-2 font-medium">{req.label}</td>
+                      <td className="py-1 pr-2">
+                        {doc
+                          ? doc.original_file_name
+                          : req.allow_manual_review_alternative && ageProofAltRequested
+                            ? "Office Manual Review Requested"
+                            : "—"}
+                      </td>
+                      <td className="py-1 pr-2">Original {req.label}</td>
+                      <td className="py-1 font-semibold text-amber-800">
+                        Physical Verification Pending
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="text-[11px] text-[#4A586E] border border-[#CBD5E1] rounded p-2">
+            {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+          </p>
 
           <div className="grid grid-cols-2 gap-4 pt-6 text-xs">
             <div className="border-t border-[#475569] pt-2">
@@ -890,7 +1239,7 @@ export function CbseAdmissionForm({
           <strong className="text-[#102B52]">RTE Act, 2009 (Section 13) Notice:</strong>{" "}
           In accordance with Section 13 of the Right of Children to Free and Compulsory Education (RTE) Act, 2009, no school or person shall, while admitting a child, collect any <strong>capitation fee</strong> or subject the child or their parents/guardian to any <strong>screening procedure</strong>.{" "}
           <span className="text-[#2B384A]">
-            (This website does not collect online fees; admission formalities are completed at the School Office.)
+            The ₹100 Admission Form Fee is solely for purchasing the Admission Form and is not an admission-selection or screening mechanism.
           </span>
         </div>
       </div>
@@ -1694,34 +2043,171 @@ export function CbseAdmissionForm({
       {/* SECTION D */}
       <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
         <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
-          Section D — Document Checklist (In-Person Verification at School Office)
+          Section D — Document Uploads and Original Document Verification
         </div>
-        <div className="p-4 sm:p-6">
-          <p className="text-xs text-[#2B384A] mb-3">
-            No online file uploads or Aadhaar numbers are collected on this form. Please
-            bring the following originals/copies when visiting the School Office:
+        <div className="p-4 sm:p-6 space-y-4">
+          <p className="rounded-xl border border-[#D9A441]/60 bg-[#EFECE4] p-3.5 text-xs sm:text-sm leading-relaxed text-[#1E2A3A]">
+            {SECTION_D_DOCUMENT_INTRO}
           </p>
-          <ul className="grid gap-2.5 sm:grid-cols-2 text-xs text-[#1E2A3A]">
-            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
-              <span>Municipal / Gram Panchayat Birth Certificate (Pre-Nursery–Class I)</span>
-            </li>
-            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
-              <span>Original Transfer Certificate (TC) &amp; Report Card (Classes II–X)</span>
-            </li>
-            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
-              <span>3 Passport Photos of Student + 1 each of Parent / Guardian</span>
-            </li>
-            <li className="flex items-start gap-2 rounded-lg border border-[#DBD5C9] bg-[#EFECE4] p-2.5">
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4F91]" />
-              <span>
-                Proof of Residence (e.g., Utility Bill / Voter ID / optional Aadhaar —
-                verified in person only)
-              </span>
-            </li>
-          </ul>
+
+          {docError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-800"
+            >
+              {docError}
+            </div>
+          )}
+
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            {applicableRequirements.map((reqItem) => {
+              const existing = uploadedDocs.find(
+                (d) => d.requirement_key === reqItem.requirement_key
+              );
+              const isUploading = uploadingReqKey === reqItem.requirement_key;
+
+              return (
+                <div
+                  key={reqItem.requirement_key}
+                  className="rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-bold text-[#102B52]">
+                        {reqItem.label}{" "}
+                        {reqItem.is_required ? (
+                          <span className="text-red-600">*</span>
+                        ) : (
+                          <span className="text-[11px] font-normal text-[#4A586E]">
+                            (Optional)
+                          </span>
+                        )}
+                      </h4>
+                      <p className="mt-0.5 text-[11px] text-[#4A586E]">
+                        {reqItem.description}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-semibold text-[#1D4F91]">
+                        Formats: PDF, JPG, JPEG, PNG • Max {reqItem.max_file_size_mb} MB
+                      </p>
+                    </div>
+                    {existing ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Uploaded
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {existing ? (
+                    <div className="rounded-lg border border-[#CBD5E1] bg-white p-2.5 text-xs space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-medium text-[#102B52]">
+                          {existing.original_file_name}
+                        </span>
+                        <span className="shrink-0 text-[10px] text-[#4A586E]">
+                          {(existing.file_size_bytes / 1024).toFixed(0)} KB
+                        </span>
+                      </div>
+                      <div className="no-print flex flex-wrap items-center gap-2">
+                        {existing.previewUrl ? (
+                          <a
+                            href={existing.previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 text-[11px] font-semibold text-[#1D4F91] hover:bg-[#EFECE4]"
+                          >
+                            <FileCheck2 className="h-3.5 w-3.5" />
+                            Preview
+                          </a>
+                        ) : null}
+                        <label className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#CBD5E1] px-2.5 text-[11px] font-semibold text-[#102B52] hover:bg-[#EFECE4]">
+                          <Upload className="h-3.5 w-3.5" />
+                          Replace
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                            className="sr-only"
+                            disabled={!purchaseReceipt || isUploading}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              void handleDocUpload(reqItem, f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => void handleDocRemove(existing.id)}
+                          className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-red-200 px-2.5 text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="no-print">
+                      {purchaseReceipt ? (
+                        <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#102B52]/50 bg-white px-3 py-2 text-xs font-bold text-[#102B52] hover:bg-[#FAF8F4]">
+                          {isUploading ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin text-[#1D4F91]" />
+                              <span>Uploading…</span>
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="h-4 w-4 text-[#1D4F91]" />
+                              <span>Upload File (PDF / Photo)</span>
+                            </>
+                          )}
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                            className="sr-only"
+                            disabled={isUploading}
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              void handleDocUpload(reqItem, f);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      ) : (
+                        <p className="text-[11px] italic text-[#4A586E]">
+                          Physical verification at School Office (online upload enabled when form purchase gate is active).
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {reqItem.allow_manual_review_alternative && purchaseReceipt && !existing && (
+                    <div className="no-print rounded-lg border border-amber-300 bg-amber-50 p-2.5 space-y-2">
+                      <label className="flex cursor-pointer items-start gap-2 text-[11px] font-semibold text-amber-950">
+                        <input
+                          type="checkbox"
+                          checked={ageProofAltRequested}
+                          onChange={(e) => setAgeProofAltRequested(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded border-amber-500 accent-[#102B52]"
+                        />
+                        <span>
+                          Age proof document not currently available — request School Office manual review
+                        </span>
+                      </label>
+                      {ageProofAltRequested && (
+                        <input
+                          type="text"
+                          value={ageProofAltNote}
+                          onChange={(e) => setAgeProofAltNote(e.target.value)}
+                          placeholder="Optional note (e.g. hospital record / affidavit to be shown in person)"
+                          className="min-h-9 w-full rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-[#102B52]"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -1858,6 +2344,20 @@ export function CbseAdmissionForm({
               )}
             </Button>
 
+            {purchaseReceipt && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={savingDraft || isSubmitting}
+                onClick={() => void handleSaveDraft()}
+                className="min-h-[48px] w-full sm:w-auto"
+              >
+                <Save className="h-4 w-4 text-[#1D4F91]" />
+                <span>{savingDraft ? "Saving Draft…" : "Save Draft"}</span>
+              </Button>
+            )}
+
             <Button
               type="button"
               variant="outline"
@@ -1868,6 +2368,12 @@ export function CbseAdmissionForm({
               <Printer className="h-4 w-4" />
               <span>Print Blank Form (A4)</span>
             </Button>
+
+            {draftSavedLabel && (
+              <span className="text-xs font-semibold text-emerald-800">
+                {draftSavedLabel}
+              </span>
+            )}
 
             <Button
               type="button"

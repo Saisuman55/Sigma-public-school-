@@ -7,23 +7,52 @@ import {
   CheckCircle2,
   CreditCard,
   Info,
+  KeyRound,
   Loader2,
+  Printer,
   ShieldCheck,
 } from "lucide-react";
 import { CbseAdmissionForm } from "@/components/CbseAdmissionForm";
 import { Button } from "@/components/ui/button";
 import {
+  DEFAULT_DOCUMENT_REQUIREMENTS,
+  MANDATORY_FORM_PURCHASE_DISCLAIMER,
+} from "@/lib/admissions/document-security";
+import {
   ALLOWED_CLASSES,
+  type AdmissionDocumentRequirement,
   type AllowedClass,
   type DisclosureInfo,
   type SchoolSettings,
 } from "@/lib/types";
+
+export interface UploadedDocumentItem {
+  id: string;
+  requirement_key: string;
+  document_type: string;
+  original_file_name: string;
+  mime_type: string;
+  file_size_bytes: number;
+  copy_review_status: string;
+  created_at: string;
+  previewUrl?: string | null;
+}
+
+export interface UnlockedPurchaseReceipt {
+  paymentReference: string;
+  academicSession: string;
+  applyingClass: AllowedClass;
+  amountPaise: number;
+  paidAt: string | null;
+  verifiedAt: string | null;
+}
 
 interface AdmissionFeeGateProps {
   settings: SchoolSettings;
   disclosure: DisclosureInfo;
   telHref: string;
   whatsappUrl: string;
+  documentRequirements?: AdmissionDocumentRequirement[];
 }
 
 export function AdmissionFeeGate({
@@ -31,95 +60,173 @@ export function AdmissionFeeGate({
   disclosure,
   telHref,
   whatsappUrl,
+  documentRequirements = DEFAULT_DOCUMENT_REQUIREMENTS,
 }: AdmissionFeeGateProps) {
   const feePaise = settings.admission_fee_paise ?? 10000;
-  const feeInr = (feePaise / 100).toFixed(2);
+  const feeInr = (feePaise / 100).toFixed(0);
   const activeSession = settings.active_academic_session?.trim() || "2027-28";
 
   const [selectedClass, setSelectedClass] = useState<AllowedClass | "">("");
+  const [payerMobile, setPayerMobile] = useState("");
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
-  const [lookupRef, setLookupRef] = useState("");
-  const [verifiedToken, setVerifiedToken] = useState<string>("");
-  const [lockedClass, setLockedClass] = useState<AllowedClass | undefined>(
-    undefined
-  );
-  const [checkingToken, setCheckingToken] = useState(false);
+
+  // Resume state (cross-device via Payment Reference + Registered Parent Mobile)
+  const [resumeRef, setResumeRef] = useState("");
+  const [resumeMobile, setResumeMobile] = useState("");
+  const [resuming, setResuming] = useState(false);
+  const [resumeError, setResumeError] = useState("");
+
+  // Active unlocked session (backed by HttpOnly cookie)
+  const [checkingSession, setCheckingSession] = useState(feePaise > 0);
+  const [unlockedReceipt, setUnlockedReceipt] =
+    useState<UnlockedPurchaseReceipt | null>(null);
+  const [initialDraft, setInitialDraft] = useState<Record<string, unknown>>({});
+  const [initialDocs, setInitialDocs] = useState<UploadedDocumentItem[]>([]);
   const idempotencyKeyRef = useRef<string>("");
 
-  useEffect(() => {
-    if (typeof window === "undefined" || feePaise <= 0) return;
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref")?.trim() || "";
-    const token = params.get("token")?.trim() || "";
-    if (!ref || !token) return;
+  const loadSession = async () => {
+    if (feePaise <= 0) {
+      setCheckingSession(false);
+      return;
+    }
+    setCheckingSession(true);
+    try {
+      const res = await fetch("/api/admissions/session", {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      const json = (await res.json().catch(() => null)) as {
+        unlocked?: boolean;
+        paymentReference?: string;
+        academicSession?: string;
+        applyingClass?: AllowedClass;
+        amountPaise?: number;
+        paidAt?: string | null;
+        verifiedAt?: string | null;
+        draftPayload?: Record<string, unknown>;
+        documents?: UploadedDocumentItem[];
+        applicationSubmitted?: boolean;
+      } | null;
 
-    setCheckingToken(true);
-    fetch(`/api/admissions/payments/${encodeURIComponent(ref)}`)
-      .then((r) => r.json())
-      .then(
-        (data: {
-          status?: string;
-          applyingClass?: AllowedClass;
-          applicationSubmitted?: boolean;
-          error?: string;
-        }) => {
-          if (data.status === "paid" && !data.applicationSubmitted && data.applyingClass) {
-            setVerifiedToken(token);
-            setLockedClass(data.applyingClass);
-          } else if (data.applicationSubmitted) {
-            setError("An application has already been submitted for this payment reference.");
-          } else if (data.error) {
-            setError(data.error);
-          }
-        }
-      )
-      .catch(() => {
-        setError("Unable to verify payment session right now.");
-      })
-      .finally(() => setCheckingToken(false));
+      if (json?.unlocked && json.paymentReference && json.applyingClass) {
+        setUnlockedReceipt({
+          paymentReference: json.paymentReference,
+          academicSession: json.academicSession || activeSession,
+          applyingClass: json.applyingClass,
+          amountPaise: json.amountPaise ?? feePaise,
+          paidAt: json.paidAt ?? null,
+          verifiedAt: json.verifiedAt ?? null,
+        });
+        setInitialDraft(json.draftPayload ?? {});
+        setInitialDocs(json.documents ?? []);
+      }
+    } catch {
+      // Non-fatal; parent sees purchase/resume card
+    } finally {
+      setCheckingSession(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feePaise]);
 
-  if (feePaise <= 0 || verifiedToken) {
-    return (
-      <div className="space-y-4">
-        {verifiedToken && (
-          <div className="no-print flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-950">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-            <span>
-              Application Fee Verified ({lockedClass}) — Complete your admission
-              application below.
-            </span>
-          </div>
-        )}
-        <CbseAdmissionForm
-          settings={settings}
-          disclosure={disclosure}
-          telHref={telHref}
-          whatsappUrl={whatsappUrl}
-          paymentAccessToken={verifiedToken}
-          lockedClass={lockedClass}
-        />
-      </div>
-    );
-  }
-
-  if (checkingToken) {
+  if (checkingSession) {
     return (
       <div className="rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-8 text-center">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#102B52]" />
         <p className="mt-3 text-sm font-semibold text-[#102B52]">
-          Verifying payment confirmation…
+          Checking your Admission Form session…
         </p>
       </div>
     );
   }
 
-  const handlePayFee = async (e: React.FormEvent) => {
+  if (feePaise <= 0 || unlockedReceipt) {
+    return (
+      <div className="space-y-5">
+        {unlockedReceipt && (
+          <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-emerald-950">
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-700" />
+                <h2 className="font-heading text-sm sm:text-base font-bold">
+                  SIGMA PUBLIC SCHOOL – ADMISSION FORM PURCHASE RECEIPT
+                </h2>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.print()}
+                className="no-print min-h-9"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print Receipt</span>
+              </Button>
+            </div>
+
+            <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-xl border border-emerald-200 bg-white p-3 text-xs text-[#102B52]">
+              <div>
+                <dt className="text-[#4A586E]">Item</dt>
+                <dd className="font-bold">Admission Form Fee</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Amount</dt>
+                <dd className="font-bold">
+                  ₹{(unlockedReceipt.amountPaise / 100).toFixed(0)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Payment reference</dt>
+                <dd className="font-mono font-bold">
+                  {unlockedReceipt.paymentReference}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Academic session</dt>
+                <dd className="font-bold">{unlockedReceipt.academicSession}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Payment status</dt>
+                <dd className="font-bold text-emerald-800">Verified</dd>
+              </div>
+            </dl>
+
+            <p className="text-xs text-emerald-950">
+              {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+            </p>
+          </div>
+        )}
+
+        <CbseAdmissionForm
+          settings={settings}
+          disclosure={disclosure}
+          telHref={telHref}
+          whatsappUrl={whatsappUrl}
+          lockedClass={unlockedReceipt?.applyingClass}
+          purchaseReceipt={unlockedReceipt}
+          initialDraft={initialDraft}
+          initialDocs={initialDocs}
+          documentRequirements={documentRequirements}
+        />
+      </div>
+    );
+  }
+
+  const handlePurchaseForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!selectedClass) {
       setError("Please select the class your child is applying for.");
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(payerMobile.trim())) {
+      setError(
+        "Enter a valid 10-digit parent mobile number (required to resume your form on any device)."
+      );
       return;
     }
 
@@ -138,6 +245,7 @@ export function AdmissionFeeGate({
         body: JSON.stringify({
           applying_class: selectedClass,
           academic_session: activeSession,
+          payer_mobile: payerMobile.trim(),
           idempotency_key: idempotencyKeyRef.current,
         }),
       });
@@ -148,7 +256,7 @@ export function AdmissionFeeGate({
       } | null;
 
       if (!res.ok || !data?.paymentUrl) {
-        setError(data?.error || "Unable to initiate fee payment right now.");
+        setError(data?.error || "Unable to initiate form purchase right now.");
         return;
       }
 
@@ -160,24 +268,54 @@ export function AdmissionFeeGate({
     }
   };
 
+  const handleCrossDeviceResume = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResumeError("");
+    setResuming(true);
+    try {
+      const res = await fetch("/api/admissions/session/resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          payment_reference: resumeRef.trim().toUpperCase(),
+          payer_mobile: resumeMobile.trim(),
+        }),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setResumeError(json?.error || "Unable to resume your form purchase.");
+        return;
+      }
+      await loadSession();
+    } catch {
+      setResumeError("Network error while resuming form session.");
+    } finally {
+      setResuming(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-5 sm:p-8 shadow-sm space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DBD5C9] pb-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#1D4F91]">
-              Sigma Public School • Khordha, Odisha
+              SIGMA PUBLIC SCHOOL • Khordha, Odisha
             </p>
             <h2 className="mt-1 font-heading text-xl sm:text-2xl font-bold text-[#102B52]">
-              Online Admission Application Processing Fee
+              Online Admission Form – {activeSession}
             </h2>
             <p className="mt-1 text-sm text-[#2B384A]">
-              Academic Session: <strong>{activeSession}</strong> • Classes Pre-Nursery to Class X
+              Classes Pre-Nursery to Class X • Payment Provider: <strong>UPI Gateway</strong>
             </p>
           </div>
           <div className="rounded-xl border-2 border-[#D9A441] bg-[#EFECE4] px-4 py-2.5 text-right">
             <div className="text-[11px] font-bold uppercase text-[#4A586E]">
-              Application Processing Fee
+              Admission Form Fee
             </div>
             <div className="font-heading text-2xl font-bold text-[#102B52]">
               ₹{feeInr}
@@ -185,46 +323,70 @@ export function AdmissionFeeGate({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#D9A441]/60 bg-[#EFECE4] p-4 text-xs sm:text-sm text-[#1E2A3A] space-y-1.5">
+        {/* Mandatory Parent-Facing Disclaimer & Policy */}
+        <div className="rounded-xl border border-[#D9A441]/70 bg-[#EFECE4] p-4 text-xs sm:text-sm text-[#1E2A3A] space-y-2">
           <div className="flex items-center gap-2 font-bold text-[#102B52]">
             <Info className="h-4 w-4 text-[#1D4F91]" />
-            <span>Important Fee &amp; Admission Terms</span>
+            <span>Important Information Before Purchasing the Admission Form</span>
           </div>
-          <ul className="list-disc pl-5 space-y-1 text-xs text-[#2B384A]">
-            <li>This ₹{feeInr} charge is strictly an <strong>application processing fee</strong>, not tuition fees.</li>
-            <li>
-              <strong>Payment of the application processing fee does not guarantee admission.</strong>{" "}
-              All applications are subject to the school&apos;s eligibility requirements and approval.
-            </li>
-            <li>Please verify the payable amount (₹{feeInr} INR) before proceeding to UPI checkout.</li>
-            <li>Server-verified payment confirmation is required before accessing the application form.</li>
-          </ul>
+          <p className="text-xs leading-relaxed text-[#102B52] font-medium">
+            {MANDATORY_FORM_PURCHASE_DISCLAIMER}
+          </p>
+          <p className="text-xs text-[#2B384A] border-t border-[#DBD5C9] pt-2">
+            <strong>Policy Notice:</strong>{" "}
+            {settings.form_fee_policy_notice ||
+              "Refund, cancellation, and applicable exemption policies for the ₹100 Admission Form Fee are governed by Sigma Public School's approved policy (available at the School Office)."}
+          </p>
         </div>
 
-        <form onSubmit={handlePayFee} className="space-y-4">
-          <div>
-            <label
-              htmlFor="fee_applying_class"
-              className="block text-xs font-bold text-[#102B52]"
-            >
-              Select Class Applying For <span className="text-red-600">*</span>
-            </label>
-            <select
-              id="fee_applying_class"
-              value={selectedClass}
-              onChange={(e) => {
-                setSelectedClass(e.target.value as AllowedClass | "");
-                setError("");
-              }}
-              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2 text-base sm:text-sm font-medium text-[#102B52]"
-            >
-              <option value="">Choose Class (Pre-Nursery – Class X)</option>
-              {ALLOWED_CLASSES.map((cls) => (
-                <option key={cls} value={cls}>
-                  {cls}
-                </option>
-              ))}
-            </select>
+        <form onSubmit={handlePurchaseForm} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="fee_applying_class"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Class Applying For <span className="text-red-600">*</span>
+              </label>
+              <select
+                id="fee_applying_class"
+                value={selectedClass}
+                onChange={(e) => {
+                  setSelectedClass(e.target.value as AllowedClass | "");
+                  setError("");
+                }}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2 text-base sm:text-sm font-medium text-[#102B52]"
+              >
+                <option value="">Choose Class (Pre-Nursery – Class X)</option>
+                {ALLOWED_CLASSES.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="fee_payer_mobile"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Parent Mobile Number (10-digit) <span className="text-red-600">*</span>
+              </label>
+              <input
+                id="fee_payer_mobile"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={payerMobile}
+                onChange={(e) => {
+                  setPayerMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
+                  setError("");
+                }}
+                placeholder="10-digit mobile for draft & resume"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3.5 py-2 text-base sm:text-sm font-medium text-[#102B52]"
+              />
+            </div>
           </div>
 
           {error && (
@@ -247,12 +409,12 @@ export function AdmissionFeeGate({
               {creating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin text-[#D9A441]" />
-                  <span>Creating Payment Order…</span>
+                  <span>Creating Form Purchase Order…</span>
                 </>
               ) : (
                 <>
                   <CreditCard className="h-4 w-4 text-[#D9A441]" />
-                  <span>Pay ₹{feeInr} Application Fee</span>
+                  <span>Purchase Admission Form – ₹{feeInr}</span>
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -260,41 +422,68 @@ export function AdmissionFeeGate({
 
             <span className="inline-flex items-center gap-1.5 text-xs text-[#4A586E]">
               <ShieldCheck className="h-4 w-4 text-emerald-700" />
-              <span>Secure server-verified UPI checkout</span>
+              <span>Server-verified form purchase unlocks full form &amp; document upload</span>
             </span>
           </div>
         </form>
 
-        {/* Resume / Check Existing Payment Reference */}
-        <div className="border-t border-[#DBD5C9] pt-4">
-          <p className="text-xs font-bold text-[#102B52]">
-            Already paid? Check payment status or resume your application:
-          </p>
-          <div className="mt-2 flex flex-col sm:flex-row gap-2">
+        {/* Cross-Device Resume & Status Lookup */}
+        <div className="border-t border-[#DBD5C9] pt-5 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#102B52]">
+            <KeyRound className="h-4 w-4 text-[#1D4F91]" />
+            <span>
+              Already purchased the Admission Form? Resume your form on any browser or device:
+            </span>
+          </div>
+          <form
+            onSubmit={handleCrossDeviceResume}
+            className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
+          >
             <input
               type="text"
-              value={lookupRef}
-              onChange={(e) => setLookupRef(e.target.value.trim().toUpperCase())}
-              placeholder="Enter Payment Ref (e.g. SPS-ADM-PAY-...)"
-              aria-label="Existing payment reference"
-              className="min-h-11 flex-1 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm font-mono"
+              value={resumeRef}
+              onChange={(e) => setResumeRef(e.target.value.trim().toUpperCase())}
+              placeholder="Payment Ref (SPS-ADM-PAY-...)"
+              aria-label="Form purchase payment reference"
+              className="min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm font-mono"
             />
-            <Link
-              href={
-                lookupRef
-                  ? `/admissions/payment/${encodeURIComponent(lookupRef)}`
-                  : "#"
+            <input
+              type="tel"
+              inputMode="numeric"
+              maxLength={10}
+              value={resumeMobile}
+              onChange={(e) =>
+                setResumeMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
               }
-              aria-disabled={!lookupRef}
-              className={`sps-btn inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-xs font-bold ${
-                lookupRef
-                  ? "bg-[#102B52] text-white hover:bg-[#1D4F91]"
-                  : "pointer-events-none bg-[#D4CCB9] text-[#4A586E]"
-              }`}
+              placeholder="Registered 10-digit Mobile"
+              aria-label="Registered parent mobile number"
+              className="min-h-11 rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={resuming || !resumeRef || resumeMobile.length !== 10}
+              className="min-h-11"
             >
-              Check Payment Status
-            </Link>
-          </div>
+              {resuming ? "Verifying…" : "Resume Form"}
+            </Button>
+          </form>
+
+          {resumeError && (
+            <p className="text-xs font-semibold text-red-700">{resumeError}</p>
+          )}
+
+          {resumeRef && (
+            <p className="text-xs text-[#4A586E]">
+              Need to check payment confirmation first?{" "}
+              <Link
+                href={`/admissions/payment/${encodeURIComponent(resumeRef)}`}
+                className="font-semibold text-[#1D4F91] underline"
+              >
+                View Payment Status &amp; Receipt
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

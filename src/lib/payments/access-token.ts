@@ -1,9 +1,78 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import type { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+export const FORM_ACCESS_COOKIE_NAME = "sps_form_access";
 
 export function hashAccessToken(rawToken: string): string {
   return createHash("sha256").update(rawToken, "utf8").digest("hex");
+}
+
+export function normalizeIndianMobile10(mobile: string): string {
+  const digits = mobile.replace(/\D/g, "");
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+export function hashPayerMobile(paymentReference: string, mobile: string): string {
+  const norm = normalizeIndianMobile10(mobile);
+  if (!/^[6-9]\d{9}$/.test(norm)) return "";
+  return createHash("sha256")
+    .update(`${paymentReference.trim().toUpperCase()}:${norm}`, "utf8")
+    .digest("hex");
+}
+
+export function verifyPayerMobileHash(
+  paymentReference: string,
+  mobile: string,
+  expectedHash: string
+): boolean {
+  if (!expectedHash) return false;
+  const actual = hashPayerMobile(paymentReference, mobile);
+  if (!actual || actual.length !== expectedHash.length) return false;
+  return timingSafeEqual(Buffer.from(actual, "hex"), Buffer.from(expectedHash, "hex"));
+}
+
+export function setFormAccessCookie(
+  response: NextResponse,
+  rawToken: string,
+  expiresAt: string
+): void {
+  response.cookies.set(FORM_ACCESS_COOKIE_NAME, rawToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: new Date(expiresAt),
+  });
+}
+
+export function clearFormAccessCookie(response: NextResponse): void {
+  response.cookies.set(FORM_ACCESS_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+/**
+ * Reads form access token ONLY from HttpOnly cookie, Authorization Bearer header,
+ * or request body. Never reads tokens from URL query parameters.
+ */
+export function readFormAccessToken(
+  request: NextRequest,
+  bodyToken?: string
+): string {
+  const authHeader = request.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
+  }
+  const cookieToken = request.cookies.get(FORM_ACCESS_COOKIE_NAME)?.value?.trim();
+  if (cookieToken) return cookieToken;
+  return bodyToken?.trim() || "";
 }
 
 export async function issueApplicationAccessToken(
@@ -30,6 +99,8 @@ export async function issueApplicationAccessToken(
         applying_class: params.applyingClass,
         expires_at: expiresAt,
         consumed_at: null,
+        revoked_at: null,
+        revoked_reason: "",
       },
       { onConflict: "payment_order_id" }
     );
@@ -67,13 +138,20 @@ export async function verifyApplicationAccessToken(
   const { data: tokenRow, error } = await supabaseAdmin
     .from("admission_access_tokens")
     .select(
-      "id, payment_order_id, academic_session, applying_class, expires_at, consumed_at"
+      "id, payment_order_id, academic_session, applying_class, expires_at, consumed_at, revoked_at"
     )
     .eq("token_hash", tokenHash)
     .maybeSingle();
 
   if (error || !tokenRow) {
     return { ok: false, error: "Invalid payment access token." };
+  }
+
+  if (tokenRow.revoked_at) {
+    return {
+      ok: false,
+      error: "This form access session was revoked. Please resume using your payment reference.",
+    };
   }
 
   if (tokenRow.consumed_at) {

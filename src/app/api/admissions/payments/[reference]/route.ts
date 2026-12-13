@@ -1,9 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { issueApplicationAccessToken } from "@/lib/payments/access-token";
+import {
+  issueApplicationAccessToken,
+  readFormAccessToken,
+  setFormAccessCookie,
+  verifyApplicationAccessToken,
+} from "@/lib/payments/access-token";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ reference: string }> }
 ) {
   const { reference } = await context.params;
@@ -37,23 +42,7 @@ export async function GET(
     );
   }
 
-  let accessToken: string | null = null;
-  let tokenExpiresAt: string | null = null;
-
-  // Issue one-time application access token ONLY if server-verified paid & not yet applied
-  if (order.payment_status === "paid" && !order.admission_application_id) {
-    const issued = await issueApplicationAccessToken(supabaseAdmin, {
-      paymentOrderId: order.id,
-      academicSession: order.academic_session,
-      applyingClass: order.applying_class,
-    });
-    if (issued) {
-      accessToken = issued.rawToken;
-      tokenExpiresAt = issued.expiresAt;
-    }
-  }
-
-  return NextResponse.json({
+  const responsePayload = {
     paymentReference: order.payment_reference,
     academicSession: order.academic_session,
     applyingClass: order.applying_class,
@@ -66,7 +55,50 @@ export async function GET(
     paidAt: order.paid_at,
     verifiedAt: order.verified_at,
     applicationSubmitted: Boolean(order.admission_application_id),
-    accessToken,
-    tokenExpiresAt,
-  });
+    hasActiveSession: false,
+  };
+
+  // Issue secure HttpOnly cookie ONLY if server-verified paid & not yet applied
+  // Never return the raw token in JSON or URLs
+  if (order.payment_status === "paid" && !order.admission_application_id) {
+    await supabaseAdmin.from("admission_form_drafts").upsert(
+      {
+        payment_order_id: order.id,
+        academic_session: order.academic_session,
+        applying_class: order.applying_class,
+        form_status: "form_purchased",
+      },
+      { onConflict: "payment_order_id", ignoreDuplicates: true }
+    );
+
+    const existingCookieToken = readFormAccessToken(request);
+    let alreadyValid = false;
+    if (existingCookieToken) {
+      const check = await verifyApplicationAccessToken(supabaseAdmin, {
+        rawToken: existingCookieToken,
+      });
+      if (check.ok && check.paymentOrderId === order.id) {
+        alreadyValid = true;
+      }
+    }
+
+    const res = NextResponse.json({
+      ...responsePayload,
+      hasActiveSession: true,
+    });
+
+    if (!alreadyValid) {
+      const issued = await issueApplicationAccessToken(supabaseAdmin, {
+        paymentOrderId: order.id,
+        academicSession: order.academic_session,
+        applyingClass: order.applying_class,
+      });
+      if (issued) {
+        setFormAccessCookie(res, issued.rawToken, issued.expiresAt);
+      }
+    }
+    return res;
+  }
+
+  return NextResponse.json(responsePayload);
 }

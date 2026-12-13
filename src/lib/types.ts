@@ -66,6 +66,9 @@ export interface SchoolSettings {
   admission_age_cutoff_day?: number;
   admission_age_advisory_only?: boolean;
   admission_fee_paise?: number;
+  max_file_size_mb?: number;
+  max_total_upload_mb?: number;
+  form_fee_policy_notice?: string;
   updated_at?: string;
 }
 
@@ -206,6 +209,7 @@ export type AdmissionDocType =
   | "TRANSFER_CERTIFICATE"
   | "PREVIOUS_REPORT_CARD"
   | "STUDENT_PHOTO"
+  | "PARENT_GUARDIAN_PHOTO"
   | "RESIDENCE_PROOF_VERIFIED"
   | "CATEGORY_OR_SUPPORT_CERT"
   | "CBSE_RULE_7_3_APPROVAL"
@@ -216,16 +220,113 @@ export type AdmissionDocVerificationStatus =
   | "VERIFIED"
   | "REJECTED";
 
+export type AdmissionFormStatus =
+  | "form_purchased"
+  | "draft"
+  | "submitted"
+  | "under_school_review"
+  | "clarification_required"
+  | "application_closed";
+
+export type PhysicalVerificationStatus =
+  | "not_started"
+  | "pending"
+  | "partially_verified"
+  | "verified"
+  | "discrepancy_found";
+
+export type AdmissionDecision =
+  | "not_decided"
+  | "approved"
+  | "not_approved"
+  | "waitlisted";
+
+export type CopyReviewStatus =
+  | "upload_pending"
+  | "uploaded"
+  | "under_review"
+  | "accepted"
+  | "replacement_requested";
+
+export type OriginalDocVerificationStatus =
+  | "not_started"
+  | "pending"
+  | "verified"
+  | "discrepancy_found";
+
+export type RefundStatus =
+  | "none"
+  | "requested"
+  | "approved"
+  | "processed"
+  | "rejected";
+
 export interface AdmissionApplicationDocument {
   id: string;
-  application_id: string;
+  application_id: string | null;
+  payment_order_id?: string | null;
+  requirement_key?: string;
   document_type: AdmissionDocType;
   storage_bucket: string;
   storage_path: string;
+  original_file_name?: string;
+  mime_type?: string;
+  file_size_bytes?: number;
+  is_active?: boolean;
+  replaced_by_document_id?: string | null;
+  copy_review_status?: CopyReviewStatus;
+  copy_reviewed_by?: string | null;
+  copy_reviewed_at?: string | null;
+  copy_review_notes?: string;
+  original_presented?: boolean;
+  original_verification_status?: OriginalDocVerificationStatus;
+  discrepancy_reason?: string;
+  physical_verified_by?: string | null;
+  physical_verified_at?: string | null;
+  physical_verification_notes?: string;
   verification_status: AdmissionDocVerificationStatus;
   verified_by?: string | null;
   verified_at?: string | null;
   notes: string;
+  created_at: string;
+}
+
+export interface AdmissionDocumentRequirement {
+  id: string;
+  requirement_key: string;
+  document_type: AdmissionDocType;
+  label: string;
+  description: string;
+  applicable_classes: AllowedClass[];
+  is_required: boolean;
+  allow_manual_review_alternative: boolean;
+  max_file_size_mb: number;
+  display_order: number;
+  is_active: boolean;
+}
+
+export interface AdmissionFormDraft {
+  id: string;
+  payment_order_id: string;
+  academic_session: string;
+  applying_class: AllowedClass;
+  draft_payload: Record<string, unknown>;
+  form_status: "form_purchased" | "draft" | "submitted";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdmissionVerificationAuditLog {
+  id: string;
+  application_id: string | null;
+  document_id: string | null;
+  actor_user_id: string | null;
+  actor_role: string;
+  action: string;
+  old_value: string;
+  new_value: string;
+  notes: string;
+  metadata: Record<string, unknown>;
   created_at: string;
 }
 
@@ -279,6 +380,16 @@ export interface AdmissionApplication {
     | "PENDING_OFFICE_VERIFICATION"
     | "VERIFIED_AT_OFFICE";
   status: ApplicationStatus;
+  payment_order_id?: string | null;
+  form_status?: AdmissionFormStatus;
+  physical_verification_status?: PhysicalVerificationStatus;
+  admission_decision?: AdmissionDecision;
+  admission_decision_by?: string | null;
+  admission_decision_at?: string | null;
+  admission_decision_notes?: string;
+  clarification_message?: string;
+  age_proof_alternative_requested?: boolean;
+  age_proof_alternative_note?: string;
   admin_notes: string;
   utm_source: string;
   utm_medium: string;
@@ -328,6 +439,15 @@ export interface AdmissionPaymentOrder {
   expires_at: string | null;
   paid_at: string | null;
   verified_at: string | null;
+  duplicate_debit_flagged?: boolean;
+  duplicate_of_order_id?: string | null;
+  investigation_notes?: string;
+  refund_status?: RefundStatus;
+  refund_reference?: string;
+  refund_amount_paise?: number;
+  refund_recorded_by?: string | null;
+  refund_recorded_at?: string | null;
+  refund_notes?: string;
   created_at: string;
   updated_at: string;
 }
