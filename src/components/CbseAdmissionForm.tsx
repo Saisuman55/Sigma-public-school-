@@ -27,6 +27,7 @@ import type {
   UnlockedPurchaseReceipt,
   UploadedDocumentItem,
 } from "@/components/AdmissionFeeGate";
+import { SinglePageA4PrintForm } from "@/components/admissions/SinglePageA4PrintForm";
 import { Button } from "@/components/ui/button";
 import {
   DEFAULT_DOCUMENT_REQUIREMENTS,
@@ -947,6 +948,55 @@ export function CbseAdmissionForm({
     "To be updated by School Office"
   );
 
+  const singlePagePrintProps = {
+    schoolName,
+    logoUrl: settings.logo_url || "/school-assets/logo.jpg",
+    establishedYear: settings.established_year || 1994,
+    addressLine: settings.address_line,
+    affiliationNo,
+    schoolCode,
+    activeSession,
+    applyingClass,
+    studentName,
+    dateOfBirth,
+    gender,
+    socialCategory,
+    nationality,
+    motherTongue,
+    bloodGroup,
+    requiresSupport,
+    fatherName,
+    fatherOccupation,
+    motherName,
+    motherOccupation,
+    guardianName,
+    guardianRelationship,
+    primaryMobile,
+    alternateMobile,
+    email,
+    address: addressLine,
+    city,
+    stateName,
+    pinCode,
+    previousSchool,
+    previousSchoolAddress,
+    previousSchoolRecognition,
+    previousBoard,
+    lastClassAttended,
+    lastClassPassed,
+    previousAcademicSession,
+    previousResultSummary,
+    yearOfPassing,
+    tcStatus,
+    tcNumber,
+    tcIssueDate,
+    transferReason,
+    previousBoardRegNo,
+    rule73Reason,
+    mediaPublicityConsent,
+    documentRequirements: applicableRequirements,
+  };
+
   // Admissions Closed Banner (when toggled off in school_settings)
   if (!admissionsOpen) {
     return (
@@ -1127,8 +1177,11 @@ export function CbseAdmissionForm({
           </div>
         </div>
 
-        {/* Printable Filled A4 Summary Sheet */}
-        <div className="rounded-xl border-2 border-[#102B52] bg-white p-5 sm:p-6 text-[#1E2A3A] space-y-4">
+        {/* Single-Page A4 Print Sheet */}
+        <SinglePageA4PrintForm {...singlePagePrintProps} referenceNo={referenceNo} />
+
+        {/* Screen-only Filled Summary Sheet */}
+        <div className="no-print rounded-xl border-2 border-[#102B52] bg-white p-5 sm:p-6 text-[#1E2A3A] space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#102B52] pb-4">
             <div className="flex items-center gap-3">
               <Image
@@ -1259,10 +1312,12 @@ export function CbseAdmissionForm({
   }
 
   return (
+    <>
+    <SinglePageA4PrintForm {...singlePagePrintProps} />
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-6 text-[#1E2A3A]"
+      className="no-print space-y-6 text-[#1E2A3A]"
       aria-label="Sigma Public School Admission Application Form"
     >
       {/* Hidden Spam Honeypot */}
@@ -2781,5 +2836,6 @@ export function CbseAdmissionForm({
         </div>
       </div>
     </form>
+    </>
   );
 }
