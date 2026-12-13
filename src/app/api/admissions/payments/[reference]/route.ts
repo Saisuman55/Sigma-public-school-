@@ -5,6 +5,12 @@ import {
   setFormAccessCookie,
   verifyApplicationAccessToken,
 } from "@/lib/payments/access-token";
+import { activateFormEntitlementAndQueueEmail } from "@/lib/payments/entitlement-service";
+import {
+  getYoupiConfig,
+  getYoupiPaymentStatus,
+  isYoupiConfigured,
+} from "@/lib/payments/youpi-pg";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 
 export async function GET(
@@ -30,7 +36,7 @@ export async function GET(
   const { data: order, error } = await supabaseAdmin
     .from("admission_payment_orders")
     .select(
-      "id, payment_reference, gateway_order_id, utr_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, paid_at, verified_at, admission_application_id"
+      "id, payment_reference, gateway_order_id, utr_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, paid_at, verified_at, admission_application_id, parent_email, parent_email_normalized"
     )
     .eq("payment_reference", reference)
     .maybeSingle();
@@ -40,6 +46,77 @@ export async function GET(
       { error: "Payment record not found." },
       { status: 404 }
     );
+  }
+
+  // Automatic status sync with YouPI-PG when configured and order is not yet terminal
+  const youpiCfg = getYoupiConfig();
+  if (
+    isYoupiConfigured(youpiCfg) &&
+    order.gateway_order_id &&
+    !order.gateway_order_id.startsWith("DIRECT-") &&
+    !order.gateway_order_id.startsWith("MOCK-") &&
+    order.payment_status !== "paid" &&
+    order.payment_status !== "failed" &&
+    order.payment_status !== "expired"
+  ) {
+    const syncRes = await getYoupiPaymentStatus(order.gateway_order_id);
+    if (syncRes.ok) {
+      const d = syncRes.data;
+      const rawStatus = d.status.toUpperCase();
+      const isReconciled =
+        rawStatus === "RECONCILED" ||
+        d.settlementState === "RECONCILED" ||
+        (rawStatus === "SUCCESS" &&
+          (!youpiCfg.manualReviewRequired || (d.verificationLevel ?? 0) >= 2));
+
+      if (isReconciled) {
+        const nowIso = new Date().toISOString();
+        const verifiedAt = d.completedAt || nowIso;
+        await supabaseAdmin
+          .from("admission_payment_orders")
+          .update({
+            payment_status: "paid",
+            verification_type: "AUTOMATIC_PG",
+            utr_reference: d.utr || order.utr_reference || "",
+            paid_at: order.paid_at || verifiedAt,
+            verified_at: order.verified_at || verifiedAt,
+            gateway_last_checked_at: nowIso,
+          })
+          .eq("id", order.id);
+
+        order.payment_status = "paid";
+        order.verification_type = "AUTOMATIC_PG";
+        order.paid_at = order.paid_at || verifiedAt;
+        order.verified_at = order.verified_at || verifiedAt;
+        if (d.utr) order.utr_reference = d.utr;
+
+        await activateFormEntitlementAndQueueEmail(
+          supabaseAdmin,
+          order,
+          verifiedAt
+        );
+      } else if (rawStatus === "FAILED" || rawStatus === "CANCELLED") {
+        await supabaseAdmin
+          .from("admission_payment_orders")
+          .update({
+            payment_status: "failed",
+            verification_type: "REJECTED",
+            gateway_last_checked_at: new Date().toISOString(),
+          })
+          .eq("id", order.id);
+        order.payment_status = "failed";
+        order.verification_type = "REJECTED";
+      } else if (rawStatus === "EXPIRED") {
+        await supabaseAdmin
+          .from("admission_payment_orders")
+          .update({
+            payment_status: "expired",
+            gateway_last_checked_at: new Date().toISOString(),
+          })
+          .eq("id", order.id);
+        order.payment_status = "expired";
+      }
+    }
   }
 
   const [{ data: outboxRow }, { data: draftRow }] = await Promise.all([

@@ -82,7 +82,14 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
 
   useEffect(() => {
     if (!data) return;
-    if (data.status !== "created" && data.status !== "pending") return;
+    if (
+      data.status !== "created" &&
+      data.status !== "pending" &&
+      data.status !== "under_review" &&
+      data.status !== "manual_verification_required"
+    ) {
+      return;
+    }
     const timer = window.setInterval(fetchStatus, 5000);
     return () => window.clearInterval(timer);
   }, [data, fetchStatus]);
