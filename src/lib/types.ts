@@ -390,6 +390,12 @@ export interface AdmissionApplication {
   clarification_message?: string;
   age_proof_alternative_requested?: boolean;
   age_proof_alternative_note?: string;
+  age_eligibility_status?: string;
+  age_eligibility_review_requested?: boolean;
+  age_eligibility_review_note?: string;
+  media_publicity_consent?: boolean;
+  allotted_class?: string;
+  allotted_admission_no?: string;
   admin_notes: string;
   utm_source: string;
   utm_medium: string;

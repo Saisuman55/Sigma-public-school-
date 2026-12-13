@@ -44,6 +44,7 @@ import {
 import {
   CLASS_AGE_ADVISORY_YEARS,
   computeAgeOnCutoffDate,
+  evaluateClassAgeEligibility,
 } from "@/lib/validation/admission-application";
 
 const TURNSTILE_SITE_KEY =
@@ -187,14 +188,32 @@ export function CbseAdmissionForm({
 
   // Section C
   const [previousSchool, setPreviousSchool] = useState(() => dStr("previous_school"));
+  const [previousSchoolAddress, setPreviousSchoolAddress] = useState(() =>
+    dStr("previous_school_address")
+  );
+  const [previousSchoolRecognition, setPreviousSchoolRecognition] = useState(() =>
+    dStr("previous_school_recognition")
+  );
   const [previousBoard, setPreviousBoard] = useState(() => dStr("previous_board", "CBSE"));
   const [lastClassAttended, setLastClassAttended] = useState(() =>
     dStr("last_class_attended")
+  );
+  const [lastClassPassed, setLastClassPassed] = useState(() =>
+    dStr("last_class_passed")
+  );
+  const [previousAcademicSession, setPreviousAcademicSession] = useState(() =>
+    dStr("previous_academic_session")
+  );
+  const [previousResultSummary, setPreviousResultSummary] = useState(() =>
+    dStr("previous_result_summary")
   );
   const [yearOfPassing, setYearOfPassing] = useState(() => dStr("year_of_passing"));
   const [tcStatus, setTcStatus] = useState<TcStatus | "">(
     () => (dStr("tc_status") as TcStatus | "") || ""
   );
+  const [tcNumber, setTcNumber] = useState(() => dStr("tc_number"));
+  const [tcIssueDate, setTcIssueDate] = useState(() => dStr("tc_issue_date"));
+  const [transferReason, setTransferReason] = useState(() => dStr("transfer_reason"));
   const [previousBoardRegNo, setPreviousBoardRegNo] = useState(() =>
     dStr("previous_board_reg_no")
   );
@@ -203,6 +222,11 @@ export function CbseAdmissionForm({
   );
   const [rule65PostCutoff, setRule65PostCutoff] = useState(() =>
     dBool("rule_6_5_post_cutoff")
+  );
+  const [ageEligibilityReviewRequested, setAgeEligibilityReviewRequested] =
+    useState(() => dBool("age_eligibility_review_requested"));
+  const [ageEligibilityReviewNote, setAgeEligibilityReviewNote] = useState(() =>
+    dStr("age_eligibility_review_note")
   );
 
   // Section D: Digital document uploads & age-proof legal review fallback
@@ -222,6 +246,9 @@ export function CbseAdmissionForm({
   const [cbseDeclaration, setCbseDeclaration] = useState(false);
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [parentAdultConfirmed, setParentAdultConfirmed] = useState(false);
+  const [mediaPublicityConsent, setMediaPublicityConsent] = useState(() =>
+    dBool("media_publicity_consent")
+  );
   const [honeypot, setHoneypot] = useState("");
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -268,6 +295,18 @@ export function CbseAdmissionForm({
   const ageNormYears = applyingClass
     ? CLASS_AGE_ADVISORY_YEARS[applyingClass]
     : null;
+
+  const ageEligibility = useMemo(
+    () =>
+      evaluateClassAgeEligibility({
+        applyingClass,
+        dateOfBirth,
+        academicSession: activeSession,
+        cutoffMonth,
+        cutoffDay,
+      }),
+    [applyingClass, dateOfBirth, activeSession, cutoffMonth, cutoffDay]
+  );
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || typeof window === "undefined" || !admissionsOpen)
@@ -358,6 +397,15 @@ export function CbseAdmissionForm({
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
       next.dateOfBirth = "Enter student's Date of Birth.";
+    } else if (ageEligibility.status === "ineligible") {
+      next.dateOfBirth = ageEligibility.message;
+    } else if (
+      ageEligibility.status === "borderline" &&
+      (!ageEligibilityReviewRequested ||
+        ageEligibilityReviewNote.trim().length < 5)
+    ) {
+      next.ageEligibilityReview =
+        "Check the manual age-eligibility review request and provide a brief reason.";
     }
     if (!gender) {
       next.gender = "Select gender.";
@@ -368,6 +416,11 @@ export function CbseAdmissionForm({
     const hasGuardian =
       guardianName.trim().length >= 2 &&
       guardianRelationship.trim().length >= 2;
+
+    if (guardianName.trim().length >= 2 && guardianRelationship.trim().length < 2) {
+      next.guardianRelationship =
+        "Specify the lawful guardian's relationship to the student.";
+    }
 
     if (!hasFather && !hasMother && !hasGuardian) {
       next.parentOrGuardian =
@@ -410,9 +463,15 @@ export function CbseAdmissionForm({
       }
     }
 
-    if (applyingClass === "Class X" && rule73Reason.trim().length < 5) {
-      next.rule73Reason =
-        "Specify transfer/relocation reason for Class X Principal eligibility review (CBSE Rule 7.3).";
+    if (applyingClass === "Class X") {
+      if (previousBoardRegNo.trim().length < 3) {
+        next.previousBoardRegNo =
+          "Enter the student's Class IX CBSE / Board Registration Number for Rule 7.3 verification.";
+      }
+      if (rule73Reason.trim().length < 5) {
+        next.rule73Reason =
+          "Specify transfer/relocation reason for Class X Principal eligibility review (CBSE Rule 7.3).";
+      }
     }
 
     if (!cbseDeclaration) {
@@ -541,13 +600,25 @@ export function CbseAdmissionForm({
           state: stateName.trim() || "Odisha",
           pin_code: pinCode.trim(),
           previous_school: previousSchool.trim(),
+          previous_school_address: previousSchoolAddress.trim(),
+          previous_school_recognition: previousSchoolRecognition.trim(),
           previous_board: previousBoard.trim(),
           last_class_attended: lastClassAttended.trim(),
+          last_class_passed: lastClassPassed.trim(),
+          previous_academic_session: previousAcademicSession.trim(),
+          previous_result_summary: previousResultSummary.trim(),
           year_of_passing: yearOfPassing.trim(),
           tc_status: tcStatus,
+          tc_number: tcNumber.trim(),
+          tc_issue_date: tcIssueDate.trim(),
+          transfer_reason: transferReason.trim(),
           previous_board_reg_no: previousBoardRegNo.trim(),
           rule_7_3_transfer_reason: rule73Reason.trim(),
           rule_6_5_post_cutoff: rule65PostCutoff,
+          age_eligibility_review_requested: ageEligibilityReviewRequested,
+          age_eligibility_review_note: ageEligibilityReviewRequested
+            ? ageEligibilityReviewNote.trim()
+            : "",
           age_proof_alternative_requested: ageProofAltRequested,
           age_proof_alternative_note: ageProofAltRequested
             ? ageProofAltNote.trim()
@@ -555,6 +626,7 @@ export function CbseAdmissionForm({
           cbse_declaration: cbseDeclaration,
           dpdp_consent: dpdpConsent,
           parent_adult_confirmed: parentAdultConfirmed,
+          media_publicity_consent: mediaPublicityConsent,
           payment_access_token: paymentAccessToken,
           website_url: honeypot,
           turnstile_token: turnstileToken,
@@ -621,16 +693,27 @@ export function CbseAdmissionForm({
     setStateName("Odisha");
     setPinCode("");
     setPreviousSchool("");
+    setPreviousSchoolAddress("");
+    setPreviousSchoolRecognition("");
     setPreviousBoard("CBSE");
     setLastClassAttended("");
+    setLastClassPassed("");
+    setPreviousAcademicSession("");
+    setPreviousResultSummary("");
     setYearOfPassing("");
     setTcStatus("");
+    setTcNumber("");
+    setTcIssueDate("");
+    setTransferReason("");
     setPreviousBoardRegNo("");
     setRule73Reason("");
     setRule65PostCutoff(false);
+    setAgeEligibilityReviewRequested(false);
+    setAgeEligibilityReviewNote("");
     setCbseDeclaration(false);
     setDpdpConsent(false);
     setParentAdultConfirmed(false);
+    setMediaPublicityConsent(false);
     setHoneypot("");
     setErrors({});
     setServerError("");
@@ -687,15 +770,26 @@ export function CbseAdmissionForm({
           state: stateName,
           pin_code: pinCode,
           previous_school: previousSchool,
+          previous_school_address: previousSchoolAddress,
+          previous_school_recognition: previousSchoolRecognition,
           previous_board: previousBoard,
           last_class_attended: lastClassAttended,
+          last_class_passed: lastClassPassed,
+          previous_academic_session: previousAcademicSession,
+          previous_result_summary: previousResultSummary,
           year_of_passing: yearOfPassing,
           tc_status: tcStatus,
+          tc_number: tcNumber,
+          tc_issue_date: tcIssueDate,
+          transfer_reason: transferReason,
           previous_board_reg_no: previousBoardRegNo,
           rule_7_3_transfer_reason: rule73Reason,
           rule_6_5_post_cutoff: rule65PostCutoff,
+          age_eligibility_review_requested: ageEligibilityReviewRequested,
+          age_eligibility_review_note: ageEligibilityReviewNote,
           age_proof_alternative_requested: ageProofAltRequested,
           age_proof_alternative_note: ageProofAltNote,
+          media_publicity_consent: mediaPublicityConsent,
         }),
       });
       if (res.ok) {
@@ -1258,7 +1352,7 @@ export function CbseAdmissionForm({
       </div>
 
       {/* SECTION A */}
-      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+      <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
         <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
           Section A — Admission &amp; Student Particulars
         </div>
@@ -1397,14 +1491,65 @@ export function CbseAdmissionForm({
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
               />
               {computedAge && (
-                <p className="mt-1 text-[11px] font-semibold text-[#1D4F91]">
-                  Age as of {cutoffLabel}:{" "}
-                  <strong>
-                    {computedAge.years} yrs {computedAge.months} mos
-                  </strong>
-                  {ageNormYears !== null &&
-                    ` (Indicative norm for ${applyingClass}: ${ageNormYears}+ yrs; School Office verifies applicable Odisha/CBSE age criteria)`}
-                </p>
+                <div className="mt-1.5 space-y-1.5">
+                  <p className="text-[11px] font-semibold text-[#1D4F91]">
+                    Age as of {cutoffLabel}:{" "}
+                    <strong>
+                      {computedAge.years} yrs {computedAge.months} mos
+                    </strong>
+                    {ageNormYears !== null &&
+                      ` (Guideline for ${applyingClass}: ${ageEligibility.expectedBandLabel})`}
+                  </p>
+                  {ageEligibility.status === "eligible" && (
+                    <p className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Meets indicative age range for {applyingClass}</span>
+                    </p>
+                  )}
+                  {ageEligibility.status === "borderline" && (
+                    <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-[11px] text-amber-950 space-y-2">
+                      <p className="font-semibold">{ageEligibility.message}</p>
+                      <label className="flex items-start gap-2 cursor-pointer font-semibold">
+                        <input
+                          type="checkbox"
+                          checked={ageEligibilityReviewRequested}
+                          onChange={(e) => {
+                            setAgeEligibilityReviewRequested(e.target.checked);
+                            clearErr("ageEligibilityReview");
+                          }}
+                          className="mt-0.5 h-4 w-4 rounded border-amber-700"
+                        />
+                        <span>
+                          Request School Office manual age-eligibility review
+                        </span>
+                      </label>
+                      {ageEligibilityReviewRequested && (
+                        <input
+                          type="text"
+                          maxLength={400}
+                          value={ageEligibilityReviewNote}
+                          onChange={(e) => {
+                            setAgeEligibilityReviewNote(e.target.value);
+                            clearErr("ageEligibilityReview");
+                          }}
+                          placeholder="Reason for age-eligibility exception review..."
+                          aria-label="Reason for manual age-eligibility review"
+                          className="min-h-10 w-full rounded-lg border border-amber-400 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                      )}
+                      {errors.ageEligibilityReview && (
+                        <p className="font-medium text-red-700">
+                          {errors.ageEligibilityReview}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {ageEligibility.status === "ineligible" && (
+                    <p className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-semibold text-red-800">
+                      {ageEligibility.message}
+                    </p>
+                  )}
+                </div>
               )}
               {errors.dateOfBirth && (
                 <p className="mt-1 text-xs font-medium text-red-700">
@@ -1594,16 +1739,26 @@ export function CbseAdmissionForm({
                   htmlFor="adm_reg_no"
                   className="block font-bold text-[#102B52]"
                 >
-                  Class IX CBSE / Board Registration No. (Optional)
+                  Class IX CBSE / Board Registration No.{" "}
+                  <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="adm_reg_no"
                   type="text"
                   maxLength={60}
                   value={previousBoardRegNo}
-                  onChange={(e) => setPreviousBoardRegNo(e.target.value)}
+                  onChange={(e) => {
+                    setPreviousBoardRegNo(e.target.value);
+                    clearErr("previousBoardRegNo");
+                  }}
+                  placeholder="Enter CBSE Class IX Registration / Roll ID"
                   className="mt-1 min-h-11 w-full rounded-xl border border-amber-400 bg-white px-3 py-2 text-base sm:text-sm"
                 />
+                {errors.previousBoardRegNo && (
+                  <p className="mt-1 font-medium text-red-700">
+                    {errors.previousBoardRegNo}
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -1611,7 +1766,7 @@ export function CbseAdmissionForm({
       </section>
 
       {/* SECTION B */}
-      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+      <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
         <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
           Section B — Parent / Lawful Guardian Particulars
         </div>
@@ -1804,7 +1959,10 @@ export function CbseAdmissionForm({
                 htmlFor="adm_email"
                 className="block text-xs font-bold text-[#102B52]"
               >
-                Parent Email (Optional)
+                Parent Email{" "}
+                <span className="font-normal text-[#4A586E]">
+                  (Verified for OTP session &amp; confirmation)
+                </span>
               </label>
               <input
                 id="adm_email"
@@ -1919,11 +2077,25 @@ export function CbseAdmissionForm({
       </section>
 
       {/* SECTION C */}
+      {!showSectionC && applyingClass && (
+        <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+          <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
+            Section C — Previous Schooling (First-Time Entry)
+          </div>
+          <div className="p-4 sm:p-5 text-xs sm:text-sm text-[#2B384A]">
+            No previous school record or Transfer Certificate (TC) is required for{" "}
+            <strong>{applyingClass}</strong> first-time school applicants. Please
+            proceed to Section D to upload the Birth Certificate (or request manual
+            age-proof review) and photographs.
+          </div>
+        </section>
+      )}
+
       {showSectionC && (
-        <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+        <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
           <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
             Section C — Previous Academic Record{" "}
-            {requireSectionC ? "(Required for Classes II–X)" : "(If Applicable)"}
+            {requireSectionC ? "(Required for Classes II–X)" : "(If Applicable — Optional for First-Time Class I Entrants)"}
           </div>
           <div className="p-4 sm:p-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="sm:col-span-2 lg:col-span-1">
@@ -1951,6 +2123,42 @@ export function CbseAdmissionForm({
                   {errors.previousSchool}
                 </p>
               )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_prev_school_addr"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Previous School Address (Optional)
+              </label>
+              <input
+                id="adm_prev_school_addr"
+                type="text"
+                maxLength={250}
+                value={previousSchoolAddress}
+                onChange={(e) => setPreviousSchoolAddress(e.target.value)}
+                placeholder="City / District, State"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_prev_school_recog"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Recognition / Affiliation No. (Optional)
+              </label>
+              <input
+                id="adm_prev_school_recog"
+                type="text"
+                maxLength={120}
+                value={previousSchoolRecognition}
+                onChange={(e) => setPreviousSchoolRecognition(e.target.value)}
+                placeholder="e.g., CBSE Affln No. / State Recog."
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
             </div>
 
             <div>
@@ -2002,6 +2210,60 @@ export function CbseAdmissionForm({
 
             <div>
               <label
+                htmlFor="adm_last_class_passed"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Last Class Passed (Optional)
+              </label>
+              <input
+                id="adm_last_class_passed"
+                type="text"
+                maxLength={40}
+                value={lastClassPassed}
+                onChange={(e) => setLastClassPassed(e.target.value)}
+                placeholder="e.g., Class IV"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_prev_session"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Previous Academic Session (Optional)
+              </label>
+              <input
+                id="adm_prev_session"
+                type="text"
+                maxLength={20}
+                value={previousAcademicSession}
+                onChange={(e) => setPreviousAcademicSession(e.target.value)}
+                placeholder="e.g., 2026-27"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_prev_result"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Annual Exam Result / % (Optional)
+              </label>
+              <input
+                id="adm_prev_result"
+                type="text"
+                maxLength={80}
+                value={previousResultSummary}
+                onChange={(e) => setPreviousResultSummary(e.target.value)}
+                placeholder="e.g., Passed / 84%"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
                 htmlFor="adm_pass_year"
                 className="block text-xs font-bold text-[#102B52]"
               >
@@ -2019,7 +2281,7 @@ export function CbseAdmissionForm({
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label
                 htmlFor="adm_tc"
                 className="block text-xs font-bold text-[#102B52]"
@@ -2049,12 +2311,64 @@ export function CbseAdmissionForm({
                 </p>
               )}
             </div>
+
+            <div>
+              <label
+                htmlFor="adm_tc_no"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                TC Number (If Issued)
+              </label>
+              <input
+                id="adm_tc_no"
+                type="text"
+                maxLength={60}
+                value={tcNumber}
+                onChange={(e) => setTcNumber(e.target.value)}
+                placeholder="TC Serial / Number"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="adm_tc_date"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                TC Date of Issue (If Issued)
+              </label>
+              <input
+                id="adm_tc_date"
+                type="date"
+                value={tcIssueDate}
+                onChange={(e) => setTcIssueDate(e.target.value)}
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
+
+            <div className="sm:col-span-2 lg:col-span-3">
+              <label
+                htmlFor="adm_transfer_reason"
+                className="block text-xs font-bold text-[#102B52]"
+              >
+                Reason for Transfer (Optional)
+              </label>
+              <input
+                id="adm_transfer_reason"
+                type="text"
+                maxLength={300}
+                value={transferReason}
+                onChange={(e) => setTransferReason(e.target.value)}
+                placeholder="e.g., Family relocation / Parent transfer / Seeking CBSE curriculum"
+                className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#E4DDD0] px-3 py-2 text-base sm:text-sm"
+              />
+            </div>
           </div>
         </section>
       )}
 
       {/* SECTION D */}
-      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+      <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
         <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
           Section D — Document Uploads and Original Document Verification
         </div>
@@ -2225,11 +2539,43 @@ export function CbseAdmissionForm({
       </section>
 
       {/* SECTION E */}
-      <section className="cbse-print-section rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
+      <section className="cbse-print-block rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] overflow-hidden">
         <div className="bg-[#102B52] px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wide text-white">
-          Section E — Declarations, DPDP Verifiable Parental Consent &amp; Submit
+          Section E — Declarations, Privacy Notice &amp; Submit
         </div>
         <div className="p-4 sm:p-6 space-y-3.5">
+          {/* Plain-Language Privacy & Admission Decision Notice */}
+          <div className="rounded-xl border border-[#B3AA96] bg-white p-3.5 text-xs leading-relaxed text-[#2B384A] space-y-1.5">
+            <p className="font-bold text-[#102B52]">
+              Plain-Language Privacy &amp; Admission Notice (DPDP Act, 2023)
+            </p>
+            <p>
+              <strong>What we collect &amp; why:</strong> Student, parent/guardian,
+              academic history, and supporting document copies strictly to evaluate
+              admission eligibility, verify originals, and contact you.
+            </p>
+            <p>
+              <strong>Access &amp; retention:</strong> Stored in private,
+              role-restricted school storage accessible only to authorized School Office
+              administrators and the Principal (accessibility notes are restricted to
+              Principal/Counsellor review). Records are retained for the admission cycle
+              and statutory student-register period if enrolled. Contact{" "}
+              <span className="font-semibold text-[#102B52]">
+                {settings.email || "the School Office"}
+              </span>{" "}
+              to exercise correction or erasure rights.{" "}
+              <Link href="/privacy-policy" className="font-semibold text-[#1D4F91] underline">
+                Read full Privacy Policy
+              </Link>
+              .
+            </p>
+            <p className="text-[#102B52] font-semibold">
+              Admission Disclaimer: Submitting this application does not guarantee
+              admission. Final admission depends on eligibility verification, original
+              document inspection, and seat availability.
+            </p>
+          </div>
+
           <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#DBD5C9] bg-[#EFECE4] p-3.5 text-xs sm:text-sm text-[#1E2A3A] cursor-pointer">
             <input
               ref={cbseDeclRef}
@@ -2242,8 +2588,9 @@ export function CbseAdmissionForm({
               className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#9E947E] text-[#102B52]"
             />
             <span>
-              <strong>Truthfulness Declaration:</strong> I declare that the
-              student&apos;s Name and Date of Birth above match the Birth Certificate /
+              <strong>Accuracy &amp; Truthfulness Declaration:</strong> I declare that
+              all information and uploaded document copies are accurate, and the
+              student&apos;s Name and Date of Birth match the Birth Certificate /
               Transfer Certificate (essential for CBSE Class IX/X registration).{" "}
               <span className="text-red-600">*</span>
             </span>
@@ -2297,8 +2644,8 @@ export function CbseAdmissionForm({
               <ShieldCheck className="mr-1 inline h-4 w-4 text-[#1D4F91]" />
               <strong>Verifiable Adult Parent / Guardian Confirmation (DPDP Rules 2025):</strong>{" "}
               I confirm that I am an adult (18+ years) parent or lawful guardian of this
-              child, and I understand my adult identity will be verified in person at the
-              School Office prior to final enrolment.{" "}
+              child. My email OTP verification and in-person adult ID verification at the
+              School Office prior to enrolment complete verifiable parental consent.{" "}
               <span className="text-red-600">*</span>
             </span>
           </label>
@@ -2307,6 +2654,21 @@ export function CbseAdmissionForm({
               {errors.parentAdultConfirmed}
             </p>
           )}
+
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#DBD5C9] bg-white p-3.5 text-xs sm:text-sm text-[#2B384A] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={mediaPublicityConsent}
+              onChange={(e) => setMediaPublicityConsent(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#9E947E] text-[#102B52]"
+            />
+            <span>
+              <strong>Separate Optional School Media Consent (Optional):</strong> If
+              enrolled, I permit the school to include my child&apos;s photograph or
+              event video in official school newsletters or campus gallery (this is{" "}
+              <strong>optional</strong> and not required for admission).
+            </span>
+          </label>
 
           {TURNSTILE_SITE_KEY && (
             <div className="no-print w-full overflow-x-auto pt-1">
@@ -2404,7 +2766,7 @@ export function CbseAdmissionForm({
       </section>
 
       {/* Print-Only Signature & Office Use Block */}
-      <div className="print-only-block border-t-2 border-[#102B52] pt-4 text-xs">
+      <div className="print-only-block cbse-print-section border-t-2 border-[#102B52] pt-4 text-xs">
         <div className="grid grid-cols-2 gap-6">
           <div className="pt-8 border-b border-[#475569] pb-1">
             <strong>Parent / Lawful Guardian Signature &amp; Date</strong>

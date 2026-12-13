@@ -13,6 +13,7 @@ import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import {
   admissionApplicationSchema,
+  evaluateClassAgeEligibility,
   MAX_ADMISSION_BODY_BYTES,
 } from "@/lib/validation/admission-application";
 import {
@@ -58,6 +59,37 @@ export async function POST(request: NextRequest) {
   }
 
   const data = parsed.data;
+
+  // Server-side class-wise age eligibility check (cannot be bypassed by API tampering)
+  const resolvedSession =
+    data.academic_session || settings.active_academic_session || "2027-28";
+  const ageEligibility = evaluateClassAgeEligibility({
+    applyingClass: data.applying_class,
+    dateOfBirth: data.date_of_birth,
+    academicSession: resolvedSession,
+    cutoffMonth: settings.admission_age_cutoff_month ?? 9,
+    cutoffDay: settings.admission_age_cutoff_day ?? 1,
+  });
+
+  if (ageEligibility.status === "ineligible") {
+    return NextResponse.json(
+      { error: ageEligibility.message },
+      { status: 400 }
+    );
+  }
+  if (
+    ageEligibility.status === "borderline" &&
+    !data.age_eligibility_review_requested
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          ageEligibility.message ||
+          "Please request a School Office manual age-eligibility review to submit a borderline-age application.",
+      },
+      { status: 400 }
+    );
+  }
 
   // Honeypot check
   if (data.website_url.trim() !== "") {
@@ -249,22 +281,34 @@ export async function POST(request: NextRequest) {
         state: data.state,
         pin_code: data.pin_code,
         previous_school: data.previous_school,
+        previous_school_address: data.previous_school_address,
+        previous_school_recognition: data.previous_school_recognition,
         previous_board: data.previous_board,
         last_class_attended: data.last_class_attended,
+        last_class_passed: data.last_class_passed,
+        previous_academic_session: data.previous_academic_session,
+        previous_result_summary: data.previous_result_summary,
         year_of_passing: data.year_of_passing,
         tc_status: data.tc_status,
+        tc_number: data.tc_number,
+        tc_issue_date: data.tc_issue_date,
+        transfer_reason: data.transfer_reason,
         previous_board_reg_no: data.previous_board_reg_no,
         rule_7_3_transfer_reason: data.rule_7_3_transfer_reason,
         rule_6_5_post_cutoff: data.rule_6_5_post_cutoff,
+        age_eligibility_status: ageEligibility.status.toUpperCase(),
+        age_eligibility_review_requested: data.age_eligibility_review_requested,
+        age_eligibility_review_note: data.age_eligibility_review_note,
         age_proof_alternative_requested: data.age_proof_alternative_requested,
         age_proof_alternative_note: data.age_proof_alternative_note,
         cbse_declaration: data.cbse_declaration,
         dpdp_consent: data.dpdp_consent,
-        dpdp_consent_version: "DPDP-2023-R2025-v1",
+        dpdp_consent_version: "DPDP-2023-R2025-v2",
         dpdp_consent_at: new Date().toISOString(),
         parent_adult_confirmed: data.parent_adult_confirmed,
         parent_adult_verification_method:
-          "SELF_ATTESTED_ADULT_DECLARATION_AND_OFFICE_ID",
+          "EMAIL_OTP_AND_IN_PERSON_OFFICE_ID",
+        media_publicity_consent: data.media_publicity_consent,
         utm_source: data.utm_source,
         utm_medium: data.utm_medium,
         utm_campaign: data.utm_campaign,

@@ -7,18 +7,18 @@ import type { AdmissionApplication } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export interface AdmissionDashboardStats {
-  totalPurchased: number;
-  paidPurchased: number;
   formsStarted: number;
   formsSubmitted: number;
   incompleteForms: number;
   docsAwaitingReview: number;
   origVerificationPending: number;
   origVerificationCompleted: number;
+  eligibilityReviewPending: number;
+  awaitingPrincipalReview: number;
+  approvedApplications: number;
+  rejectedApplications: number;
   awaitingDecision: number;
-  liveFormFeePaise: number;
-  sandboxFormFeePaise: number;
-  activeEnv: "sandbox" | "live";
+  classCounts: { className: string; count: number }[];
 }
 
 export default async function AdminAdmissionsPage() {
@@ -35,7 +35,6 @@ export default async function AdminAdmissionsPage() {
 
   const [
     { data: appsData },
-    { data: ordersData },
     { data: draftsData },
     { data: docsData },
     settings,
@@ -46,10 +45,6 @@ export default async function AdminAdmissionsPage() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(200),
-    auth.supabase
-      .from("admission_payment_orders")
-      .select("id, amount_paise, payment_status, payment_environment, admission_application_id")
-      .limit(1000),
     auth.supabase
       .from("admission_form_drafts")
       .select("id, form_status")
@@ -64,21 +59,15 @@ export default async function AdminAdmissionsPage() {
   ]);
 
   const apps = (appsData ?? []) as AdmissionApplication[];
-  const orders = ordersData ?? [];
   const drafts = draftsData ?? [];
   const docs = docsData ?? [];
 
-  const paidOrders = orders.filter((o) => o.payment_status === "paid");
-  const liveFormFeePaise = paidOrders
-    .filter((o) => o.payment_environment === "live")
-    .reduce((s, o) => s + (o.amount_paise || 0), 0);
-  const sandboxFormFeePaise = paidOrders
-    .filter((o) => o.payment_environment === "sandbox")
-    .reduce((s, o) => s + (o.amount_paise || 0), 0);
+  const classMap = new Map<string, number>();
+  for (const a of apps) {
+    classMap.set(a.applying_class, (classMap.get(a.applying_class) ?? 0) + 1);
+  }
 
   const stats: AdmissionDashboardStats = {
-    totalPurchased: orders.length,
-    paidPurchased: paidOrders.length,
     formsStarted: drafts.length,
     formsSubmitted: apps.length,
     incompleteForms: drafts.filter((d) => d.form_status !== "submitted").length,
@@ -94,12 +83,28 @@ export default async function AdminAdmissionsPage() {
     origVerificationCompleted: apps.filter(
       (a) => a.physical_verification_status === "verified"
     ).length,
+    eligibilityReviewPending: apps.filter(
+      (a) =>
+        a.age_eligibility_review_requested ||
+        a.age_proof_alternative_requested ||
+        a.rule_6_5_post_cutoff
+    ).filter((a) => a.principal_review_status === "PENDING_REVIEW").length,
+    awaitingPrincipalReview: apps.filter(
+      (a) => a.principal_review_status === "PENDING_REVIEW"
+    ).length,
+    approvedApplications: apps.filter(
+      (a) => a.admission_decision === "approved" || a.status === "ADMITTED"
+    ).length,
+    rejectedApplications: apps.filter(
+      (a) => a.admission_decision === "not_approved"
+    ).length,
     awaitingDecision: apps.filter(
       (a) => !a.admission_decision || a.admission_decision === "not_decided"
     ).length,
-    liveFormFeePaise,
-    sandboxFormFeePaise,
-    activeEnv: "sandbox",
+    classCounts: Array.from(classMap.entries()).map(([className, count]) => ({
+      className,
+      count,
+    })),
   };
 
   return (

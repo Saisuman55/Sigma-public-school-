@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ALLOWED_CLASSES, type AllowedClass } from "@/lib/types";
 
-export const MAX_ADMISSION_BODY_BYTES = 24 * 1024; // 24 KB
+export const MAX_ADMISSION_BODY_BYTES = 32 * 1024; // 32 KB
 
 const CLASSES_REQUIRING_PREVIOUS_SCHOOL: ReadonlySet<AllowedClass> = new Set([
   "Class II",
@@ -35,6 +35,146 @@ export const CLASS_AGE_ADVISORY_YEARS: Record<AllowedClass, number> = {
   "Class IX": 14,
   "Class X": 15,
 };
+
+/**
+ * Class-wise age bands in total months on the configured cut-off date.
+ * Odisha S&ME / NEP 2020 sets 6+ years for Class I (cut-off 1 September).
+ */
+export const CLASS_AGE_BAND_MONTHS: Record<
+  AllowedClass,
+  { minMonths: number; maxMonths: number; label: string }
+> = {
+  "Pre-Nursery": { minMonths: 30, maxMonths: 54, label: "2.5 – 4.5 years" },
+  Nursery: { minMonths: 36, maxMonths: 60, label: "3 – 5 years" },
+  LKG: { minMonths: 48, maxMonths: 72, label: "4 – 6 years" },
+  UKG: { minMonths: 60, maxMonths: 84, label: "5 – 7 years" },
+  "Class I": { minMonths: 72, maxMonths: 96, label: "6 – 8 years" },
+  "Class II": { minMonths: 84, maxMonths: 108, label: "7 – 9 years" },
+  "Class III": { minMonths: 96, maxMonths: 120, label: "8 – 10 years" },
+  "Class IV": { minMonths: 108, maxMonths: 132, label: "9 – 11 years" },
+  "Class V": { minMonths: 120, maxMonths: 144, label: "10 – 12 years" },
+  "Class VI": { minMonths: 132, maxMonths: 156, label: "11 – 13 years" },
+  "Class VII": { minMonths: 144, maxMonths: 168, label: "12 – 14 years" },
+  "Class VIII": { minMonths: 156, maxMonths: 180, label: "13 – 15 years" },
+  "Class IX": { minMonths: 168, maxMonths: 192, label: "14 – 16 years" },
+  "Class X": { minMonths: 180, maxMonths: 204, label: "15 – 17 years" },
+};
+
+export type ClassAgeEligibilityStatus =
+  | "eligible"
+  | "borderline"
+  | "ineligible"
+  | "unknown";
+
+export interface ClassAgeEligibilityResult {
+  status: ClassAgeEligibilityStatus;
+  ageYears: number | null;
+  ageMonths: number | null;
+  totalMonths: number | null;
+  expectedBandLabel: string;
+  cutoffYear: number;
+  message: string;
+  requiresManualReview: boolean;
+}
+
+export function extractSessionStartYear(academicSession?: string): number {
+  const match = academicSession?.trim().match(/^(\d{4})/);
+  return match ? Number.parseInt(match[1], 10) : 2027;
+}
+
+export function evaluateClassAgeEligibility(params: {
+  applyingClass: AllowedClass | "";
+  dateOfBirth: string;
+  academicSession?: string;
+  cutoffMonth?: number;
+  cutoffDay?: number;
+}): ClassAgeEligibilityResult {
+  const cutoffYear = extractSessionStartYear(params.academicSession);
+  const cutoffMonth = params.cutoffMonth ?? 9;
+  const cutoffDay = params.cutoffDay ?? 1;
+
+  if (!params.applyingClass || !params.dateOfBirth) {
+    return {
+      status: "unknown",
+      ageYears: null,
+      ageMonths: null,
+      totalMonths: null,
+      expectedBandLabel: params.applyingClass
+        ? CLASS_AGE_BAND_MONTHS[params.applyingClass].label
+        : "",
+      cutoffYear,
+      message: "",
+      requiresManualReview: false,
+    };
+  }
+
+  const band = CLASS_AGE_BAND_MONTHS[params.applyingClass];
+  const age = computeAgeOnCutoffDate(
+    params.dateOfBirth,
+    cutoffYear,
+    cutoffMonth,
+    cutoffDay
+  );
+
+  if (!age) {
+    return {
+      status: "ineligible",
+      ageYears: null,
+      ageMonths: null,
+      totalMonths: null,
+      expectedBandLabel: band.label,
+      cutoffYear,
+      message:
+        "Date of birth is invalid or falls after the academic session cut-off date.",
+      requiresManualReview: false,
+    };
+  }
+
+  const totalMonths = age.years * 12 + age.months;
+  if (totalMonths >= band.minMonths && totalMonths <= band.maxMonths) {
+    return {
+      status: "eligible",
+      ageYears: age.years,
+      ageMonths: age.months,
+      totalMonths,
+      expectedBandLabel: band.label,
+      cutoffYear,
+      message: `Age (${age.years} yrs ${age.months} mos) is within the ${band.label} guideline for ${params.applyingClass}.`,
+      requiresManualReview: false,
+    };
+  }
+
+  const diffMonths =
+    totalMonths < band.minMonths
+      ? band.minMonths - totalMonths
+      : totalMonths - band.maxMonths;
+
+  // Borderline within 18 months can request School Office manual eligibility review
+  if (diffMonths <= 18 && totalMonths >= 24) {
+    const direction = totalMonths < band.minMonths ? "below" : "above";
+    return {
+      status: "borderline",
+      ageYears: age.years,
+      ageMonths: age.months,
+      totalMonths,
+      expectedBandLabel: band.label,
+      cutoffYear,
+      message: `Calculated age (${age.years} yrs ${age.months} mos) is ${diffMonths} month(s) ${direction} the ${band.label} guideline for ${params.applyingClass}. You may request a School Office manual age-eligibility review below.`,
+      requiresManualReview: true,
+    };
+  }
+
+  return {
+    status: "ineligible",
+    ageYears: age.years,
+    ageMonths: age.months,
+    totalMonths,
+    expectedBandLabel: band.label,
+    cutoffYear,
+    message: `Calculated age (${age.years} yrs ${age.months} mos) is outside the eligible range (${band.label}) for ${params.applyingClass}. Please select the appropriate class or contact the School Office.`,
+    requiresManualReview: false,
+  };
+}
 
 export function computeAgeOnCutoffDate(
   dobIso: string,
@@ -153,13 +293,23 @@ export const admissionApplicationSchema = z
 
     // Previous Academic Record & Rule 7.3 / 6.5
     previous_school: z.string().trim().max(200).optional().default(""),
+    previous_school_address: z.string().trim().max(250).optional().default(""),
+    previous_school_recognition: z.string().trim().max(120).optional().default(""),
     previous_board: z.string().trim().max(80).optional().default(""),
     last_class_attended: z.string().trim().max(40).optional().default(""),
+    last_class_passed: z.string().trim().max(40).optional().default(""),
+    previous_academic_session: z.string().trim().max(20).optional().default(""),
+    previous_result_summary: z.string().trim().max(80).optional().default(""),
     year_of_passing: z.string().trim().max(10).optional().default(""),
     tc_status: z.string().trim().max(80).optional().default(""),
+    tc_number: z.string().trim().max(60).optional().default(""),
+    tc_issue_date: z.string().trim().max(20).optional().default(""),
+    transfer_reason: z.string().trim().max(300).optional().default(""),
     previous_board_reg_no: z.string().trim().max(60).optional().default(""),
     rule_7_3_transfer_reason: z.string().trim().max(500).optional().default(""),
     rule_6_5_post_cutoff: z.boolean().optional().default(false),
+    age_eligibility_review_requested: z.boolean().optional().default(false),
+    age_eligibility_review_note: z.string().trim().max(400).optional().default(""),
     age_proof_alternative_requested: z.boolean().optional().default(false),
     age_proof_alternative_note: z.string().trim().max(400).optional().default(""),
 
@@ -174,6 +324,8 @@ export const admissionApplicationSchema = z
       message:
         "Confirm that you are an adult (18+) parent or lawful guardian of the child.",
     }),
+    // Separate optional media / publicity consent (never bundled with admission consent)
+    media_publicity_consent: z.boolean().optional().default(false),
 
     // Anti-bot, payment token & idempotency
     payment_access_token: z.string().trim().max(128).optional().default(""),
@@ -215,12 +367,32 @@ export const admissionApplicationSchema = z
     const hasGuardian =
       data.guardian_name.length >= 2 && data.guardian_relationship.length >= 2;
 
+    if (data.guardian_name.length >= 2 && data.guardian_relationship.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["guardian_relationship"],
+        message: "Please specify the lawful guardian's relationship to the student.",
+      });
+    }
+
     if (!hasFather && !hasMother && !hasGuardian) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["father_name"],
         message:
           "Provide at least one parent's name (Father or Mother) or a Lawful Guardian with relationship.",
+      });
+    }
+
+    if (
+      data.age_eligibility_review_requested &&
+      data.age_eligibility_review_note.length < 5
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["age_eligibility_review_note"],
+        message:
+          "Please provide a brief reason for requesting manual age-eligibility review.",
       });
     }
 
@@ -268,17 +440,24 @@ export const admissionApplicationSchema = z
       }
     }
 
-    // 6. CBSE Rule 7.3 transfer reason required for Class X Principal review
-    if (
-      data.applying_class === "Class X" &&
-      data.rule_7_3_transfer_reason.length < 5
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["rule_7_3_transfer_reason"],
-        message:
-          "Under CBSE Rule 7.3, please specify the transfer/relocation reason for Class X Principal-level eligibility review.",
-      });
+    // 6. CBSE Rule 7.3 transfer reason & Class IX Reg No required for Class X Principal review
+    if (data.applying_class === "Class X") {
+      if (data.previous_board_reg_no.length < 3) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["previous_board_reg_no"],
+          message:
+            "Under CBSE Rule 7.3, please enter the student's CBSE Class IX Registration Number (or previous board roll/registration ID).",
+        });
+      }
+      if (data.rule_7_3_transfer_reason.length < 5) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["rule_7_3_transfer_reason"],
+          message:
+            "Under CBSE Rule 7.3, please specify the transfer/relocation reason for Class X Principal-level eligibility review.",
+        });
+      }
     }
   });
 

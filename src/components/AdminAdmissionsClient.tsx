@@ -213,11 +213,14 @@ export function AdminAdmissionsClient({
             {[
               { label: "Total Applications", val: applications.length, href: "/admin/admissions/submitted" },
               { label: "Submitted Applications", val: dashboardStats.formsSubmitted, href: "/admin/admissions/submitted" },
-              { label: "Incomplete Forms", val: dashboardStats.incompleteForms, href: "/admin/admissions/purchased" },
+              { label: "Incomplete Drafts", val: dashboardStats.incompleteForms, href: "/admin/admissions/purchased" },
               { label: "Docs Awaiting Review", val: dashboardStats.docsAwaitingReview, href: "/admin/admissions/documents" },
-              { label: "Original Verif. Pending", val: dashboardStats.origVerificationPending, href: "/admin/admissions/verification" },
-              { label: "Original Verif. Done", val: dashboardStats.origVerificationCompleted, href: "/admin/admissions/verification" },
-              { label: "Awaiting School Decision", val: dashboardStats.awaitingDecision, href: "/admin/admissions/decisions" },
+              { label: "Original Docs Pending", val: dashboardStats.origVerificationPending, href: "/admin/admissions/verification" },
+              { label: "Original Docs Verified", val: dashboardStats.origVerificationCompleted, href: "/admin/admissions/verification" },
+              { label: "Eligibility Review Pending", val: dashboardStats.eligibilityReviewPending, href: "/admin/admissions/submitted" },
+              { label: "Awaiting Principal Review", val: dashboardStats.awaitingPrincipalReview, href: "/admin/admissions/submitted" },
+              { label: "Approved Applications", val: dashboardStats.approvedApplications, href: "/admin/admissions/decisions" },
+              { label: "Rejected Applications", val: dashboardStats.rejectedApplications, href: "/admin/admissions/decisions" },
             ].map((card) => (
               <Link
                 key={card.label}
@@ -228,19 +231,20 @@ export function AdminAdmissionsClient({
                 <div className="mt-1 text-xl font-bold text-[#102B52]">{card.val}</div>
               </Link>
             ))}
-
-            <div className="rounded-xl border-2 border-[#D9A441] bg-[#EFECE4] p-3.5">
-              <div className="text-[11px] font-bold uppercase text-[#102B52]">
-                Admission Form Fee Collection
-              </div>
-              <div className="mt-1 text-lg font-bold text-[#102B52]">
-                ₹{(dashboardStats.liveFormFeePaise / 100).toFixed(0)} Live
-              </div>
-              <div className="text-[11px] text-[#4A586E]">
-                Sandbox: ₹{(dashboardStats.sandboxFormFeePaise / 100).toFixed(0)}
-              </div>
-            </div>
           </div>
+          {dashboardStats.classCounts.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DBD5C9] bg-[#FAF8F4] px-3.5 py-2.5 text-xs">
+              <span className="font-bold text-[#102B52]">Class-wise Counts:</span>
+              {dashboardStats.classCounts.map((c) => (
+                <span
+                  key={c.className}
+                  className="rounded-full border border-[#B3AA96] bg-[#EFECE4] px-2.5 py-0.5 font-semibold text-[#102B52]"
+                >
+                  {c.className}: {c.count}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
 
