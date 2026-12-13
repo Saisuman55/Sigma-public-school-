@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Clock, ExternalLink, PlayCircle } from "lucide-react";
+import { FeeStructureTable } from "@/components/FeeStructureTable";
 import { PageBanner } from "@/components/PageBanner";
 import { PrintDisclosureButton } from "@/components/PrintDisclosureButton";
 import { getDisclosureInfo, getSchoolSettings } from "@/lib/data";
@@ -327,6 +328,10 @@ export default async function MandatoryPublicDisclosurePage() {
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <div className="mt-8">
+            <FeeStructureTable id="fee-structure" />
           </div>
 
           <h3 className="mt-8 font-heading text-base font-bold text-[#1E2A3A]">
