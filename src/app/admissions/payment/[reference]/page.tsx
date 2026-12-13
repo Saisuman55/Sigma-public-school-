@@ -18,7 +18,7 @@ export default async function PaymentReferenceStatusPage({
         subtitle="Check server-verified confirmation for your admission processing fee."
       />
       <section className="py-12">
-        <div className="mx-auto max-w-2xl px-4 sm:px-6">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <PaymentStatusClient reference={decodeURIComponent(reference)} />
         </div>
       </section>

@@ -12,6 +12,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
+import AdmissionPaymentScreen from "@/components/admissions/AdmissionPaymentScreen";
 import { Button } from "@/components/ui/button";
 import { MANDATORY_FORM_PURCHASE_DISCLAIMER } from "@/lib/admissions/document-security";
 
@@ -156,6 +157,55 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
     data.status === "manual_verification_required";
   const isFailedOrExpired =
     data.status === "failed" || data.status === "expired";
+
+  // When Direct UPI QR payment is pending & configured, render the full dynamic QR payment screen
+  if (
+    !isPaid &&
+    !isReview &&
+    !isFailedOrExpired &&
+    data.isDirectUpi &&
+    data.directUpi?.configured &&
+    data.directUpi.vpa &&
+    data.directUpi.upiIntentUrl
+  ) {
+    return (
+      <AdmissionPaymentScreen
+        amountPaise={data.amountPaise}
+        currency={data.currency}
+        academicSession={data.academicSession}
+        paymentReference={data.paymentReference}
+        upiId={data.directUpi.vpa}
+        payeeName={data.directUpi.payeeName}
+        upiUri={data.directUpi.upiIntentUrl}
+        sandboxMode={data.environment === "sandbox"}
+        paymentStatus="pending"
+        onRefreshStatus={fetchStatus}
+        onSubmitUtr={async (cleanedUtr) => {
+          try {
+            const res = await fetch(
+              `/api/admissions/payments/${encodeURIComponent(reference)}/submit-utr`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ utr_reference: cleanedUtr }),
+              }
+            );
+            const json = (await res.json().catch(() => null)) as {
+              ok?: boolean;
+              error?: string;
+            } | null;
+            if (!res.ok || !json?.ok) {
+              return { ok: false, error: json?.error || "Unable to submit UTR reference." };
+            }
+            await fetchStatus();
+            return { ok: true };
+          } catch {
+            return { ok: false, error: "Network error submitting UTR reference." };
+          }
+        }}
+      />
+    );
+  }
 
   return (
     <div className="rounded-2xl border-2 border-[#102B52] bg-[#FAF8F4] p-6 sm:p-8 space-y-5">
