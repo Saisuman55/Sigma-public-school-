@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
+  Clock,
   KeyRound,
   Loader2,
   Mail,
+  RefreshCw,
 } from "lucide-react";
 import { CbseAdmissionForm } from "@/components/CbseAdmissionForm";
 import { Button } from "@/components/ui/button";
@@ -76,6 +78,8 @@ export function AdmissionFeeGate({
   const [otpEmail, setOtpEmail] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpMessage, setOtpMessage] = useState("");
   const [otpError, setOtpError] = useState("");
@@ -127,8 +131,17 @@ export function AdmissionFeeGate({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleRequestOtp = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    if (!otpSent || (secondsLeft <= 0 && resendCooldown <= 0)) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [otpSent, secondsLeft, resendCooldown]);
+
+  const requestOtpCode = async () => {
+    if (otpBusy || !otpEmail.trim()) return;
     setOtpError("");
     setOtpMessage("");
     setOtpBusy(true);
@@ -153,6 +166,9 @@ export function AdmissionFeeGate({
         setOtpError(data?.error || "Unable to send the verification code.");
       } else {
         setOtpSent(true);
+        setOtpCode("");
+        setSecondsLeft(120);
+        setResendCooldown(30);
         setOtpMessage(
           data?.message ||
             "A 6-digit verification code has been sent to your email address."
@@ -163,6 +179,11 @@ export function AdmissionFeeGate({
     } finally {
       setOtpBusy(false);
     }
+  };
+
+  const handleRequestOtp = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await requestOtpCode();
   };
 
   const handleVerifyOtp = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -311,27 +332,64 @@ export function AdmissionFeeGate({
           </form>
 
           {otpSent && (
-            <form onSubmit={handleVerifyOtp} className="flex flex-col sm:flex-row gap-2 border-t border-[#DBD5C9] pt-4">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                required
-                value={otpCode}
-                onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="Enter 6-digit email code"
-                aria-label="6-digit email verification code"
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#9E947E] bg-white px-3 py-2 text-base sm:text-sm font-mono text-[#102B52]"
-              />
-              <Button
-                type="submit"
-                disabled={otpBusy || otpCode.length !== 6}
-                className="min-h-11"
-              >
-                <KeyRound className="h-4 w-4" />
-                <span>Verify &amp; Open Admission Form</span>
-              </Button>
-            </form>
+            <div className="space-y-3 border-t border-[#DBD5C9] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div
+                  className={`inline-flex items-center gap-1.5 font-semibold ${
+                    secondsLeft > 0 ? "text-[#102B52]" : "text-red-700"
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {secondsLeft > 0 ? (
+                    <span>
+                      Code expires in{" "}
+                      <span className="font-mono font-bold">
+                        {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                        {String(secondsLeft % 60).padStart(2, "0")}
+                      </span>
+                    </span>
+                  ) : (
+                    <span>Code expired. Please resend a new verification code.</span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void requestOtpCode()}
+                  disabled={otpBusy || resendCooldown > 0}
+                  className="sps-btn inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#102B52] bg-white px-3 py-1.5 text-xs font-bold text-[#102B52] hover:bg-[#102B52] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${otpBusy ? "animate-spin" : ""}`} />
+                  <span>
+                    {resendCooldown > 0
+                      ? `Resend in ${resendCooldown}s`
+                      : "Resend Code"}
+                  </span>
+                </button>
+              </div>
+
+              <form onSubmit={handleVerifyOtp} className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="Enter 6-digit email code"
+                  aria-label="6-digit email verification code"
+                  className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#9E947E] bg-white px-3 py-2 text-base sm:text-sm font-mono text-[#102B52]"
+                />
+                <Button
+                  type="submit"
+                  disabled={otpBusy || otpCode.length !== 6 || secondsLeft <= 0}
+                  className="min-h-11"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  <span>Verify &amp; Open Admission Form</span>
+                </Button>
+              </form>
+            </div>
           )}
 
           {otpMessage && <p className="text-xs font-medium text-[#102B52]">{otpMessage}</p>}
