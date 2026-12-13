@@ -320,12 +320,22 @@ export function AdminAdmissionsClient({
                     {app.reference_no}
                   </span>
                   <h2 className="font-heading text-base font-bold text-[#102B52]">
-                    {app.student_name} — {app.applying_class}
+                    <Link
+                      href={`/admin/admissions/${app.id}`}
+                      className="hover:text-[#1D4F91] hover:underline"
+                    >
+                      {app.student_name} — {app.applying_class}
+                    </Link>
                   </h2>
                   <p className="text-xs text-[#2B384A]">
                     Parent/Guardian:{" "}
-                    {app.father_name || app.mother_name || app.guardian_name} • +91{" "}
-                    {app.primary_mobile}
+                    <Link
+                      href={`/admin/admissions/${app.id}`}
+                      className="font-semibold text-[#102B52] hover:text-[#1D4F91] hover:underline"
+                    >
+                      {app.father_name || app.mother_name || app.guardian_name}
+                    </Link>{" "}
+                    • +91 {app.primary_mobile}
                   </p>
                 </div>
                 {app.principal_review_required && (
@@ -390,13 +400,23 @@ export function AdminAdmissionsClient({
                   {app.reference_no}
                 </td>
                 <td className="px-4 py-3">
-                  <div className="font-bold text-[#102B52]">{app.student_name}</div>
+                  <Link
+                    href={`/admin/admissions/${app.id}`}
+                    className="font-bold text-[#102B52] hover:text-[#1D4F91] hover:underline"
+                  >
+                    {app.student_name}
+                  </Link>
                   <div className="text-[#4A586E]">
                     {app.applying_class} • DOB {app.date_of_birth}
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <div>{app.father_name || app.mother_name || app.guardian_name}</div>
+                  <Link
+                    href={`/admin/admissions/${app.id}`}
+                    className="font-medium text-[#102B52] hover:text-[#1D4F91] hover:underline"
+                  >
+                    {app.father_name || app.mother_name || app.guardian_name}
+                  </Link>
                   <div className="text-[#4A586E]">+91 {app.primary_mobile}</div>
                 </td>
                 <td className="px-4 py-3">

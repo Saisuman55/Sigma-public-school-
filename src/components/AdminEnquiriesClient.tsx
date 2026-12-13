@@ -1,10 +1,42 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, Download, Loader2, MessageCircle, Phone, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  FileText,
+  Loader2,
+  MessageCircle,
+  Phone,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
+
+export interface LinkedAdmissionDocumentSummary {
+  id: string;
+  document_type: string;
+  original_file_name: string;
+  copy_review_status: string;
+  original_verification_status: string;
+}
+
+export interface LinkedAdmissionSummary {
+  id: string;
+  reference_no: string;
+  student_name: string;
+  applying_class: string;
+  status: string;
+  physical_verification_status?: string;
+  admission_decision?: string;
+  created_at: string;
+  documents: LinkedAdmissionDocumentSummary[];
+}
 
 const STATUS_OPTIONS: EnquiryStatus[] = [
   "NEW",
@@ -18,17 +50,42 @@ export function AdminEnquiriesClient({
   initialEnquiries,
   initialTotalCount,
   initialError,
+  linkedByEnquiryId = {},
 }: {
   initialEnquiries: AdmissionEnquiry[];
   initialTotalCount?: number;
   initialError?: string;
+  linkedByEnquiryId?: Record<string, LinkedAdmissionSummary[]>;
 }) {
   const [enquiries, setEnquiries] = useState<AdmissionEnquiry[]>(initialEnquiries);
   const [statusFilter, setStatusFilter] = useState<"ALL" | EnquiryStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [detailEnquiry, setDetailEnquiry] = useState<AdmissionEnquiry | null>(null);
+  const [docDownloadBusyId, setDocDownloadBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(initialError || "");
+
+  const openDocument = async (docId: string) => {
+    setDocDownloadBusyId(docId);
+    try {
+      const res = await fetch(
+        `/api/admin/admissions/documents/${encodeURIComponent(docId)}/download`,
+        { cache: "no-store", credentials: "same-origin" }
+      );
+      const data = (await res.json().catch(() => null)) as {
+        signedUrl?: string;
+        error?: string;
+      } | null;
+      if (res.ok && data?.signedUrl) {
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+      } else {
+        setFeedback(data?.error || "Unable to open document.");
+      }
+    } finally {
+      setDocDownloadBusyId(null);
+    }
+  };
 
   const filtered = useMemo(() => {
     return enquiries.filter((item) => {
@@ -647,15 +704,43 @@ export function AdminEnquiriesClient({
                     />
                   </label>
                   <div className="min-w-0 flex-1">
-                    <span className="font-mono text-xs font-bold text-[#1D4F91]">
-                      {item.reference_number}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#1D4F91]">
+                        {item.reference_number}
+                      </span>
+                      {(linkedByEnquiryId[item.id]?.length ?? 0) > 0 && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                          Also Submitted Admission Form ({linkedByEnquiryId[item.id].length})
+                        </span>
+                      )}
+                    </div>
                     <h2 className="mt-1 font-heading text-base font-bold text-[#102B52] break-words">
-                      {item.student_name} — {item.interested_class}
+                      <button
+                        type="button"
+                        onClick={() => setDetailEnquiry(item)}
+                        className="text-left hover:text-[#1D4F91] hover:underline cursor-pointer"
+                      >
+                        {item.student_name} — {item.interested_class}
+                      </button>
                     </h2>
                     <p className="text-xs text-[#2B384A] break-words">
-                      Parent: <strong>{item.parent_name}</strong>
+                      Parent:{" "}
+                      <button
+                        type="button"
+                        onClick={() => setDetailEnquiry(item)}
+                        className="font-bold text-[#102B52] hover:text-[#1D4F91] hover:underline cursor-pointer"
+                      >
+                        {item.parent_name}
+                      </button>
                       {item.email ? ` • ${item.email}` : ""}
+                      {" • "}
+                      <button
+                        type="button"
+                        onClick={() => setDetailEnquiry(item)}
+                        className="font-semibold text-[#1D4F91] underline cursor-pointer"
+                      >
+                        View Full Details &amp; Docs
+                      </button>
                     </p>
                     <div className="mt-2.5 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
                       <a
@@ -777,6 +862,145 @@ export function AdminEnquiriesClient({
           </div>
         )}
       </div>
+      {/* Parent / Student Full Details & Linked Documents Modal */}
+      {detailEnquiry && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Details for ${detailEnquiry.student_name}`}
+        >
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#B3AA96] bg-[#FAF8F4] p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-4 border-b border-[#DBD5C9] pb-3">
+              <div>
+                <p className="font-mono text-xs font-bold text-[#1D4F91]">
+                  {detailEnquiry.reference_number}
+                </p>
+                <h2 className="font-heading text-xl font-bold text-[#102B52]">
+                  {detailEnquiry.student_name} — {detailEnquiry.interested_class}
+                </h2>
+                <p className="text-xs text-[#4A586E]">
+                  Parent / Guardian: <strong>{detailEnquiry.parent_name}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetailEnquiry(null)}
+                aria-label="Close details"
+                className="sps-btn-icon rounded-lg border border-[#B3AA96] bg-white p-2 text-[#102B52] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid gap-3 rounded-xl border border-[#DBD5C9] bg-white p-4 text-xs sm:grid-cols-2">
+              <div>
+                <strong>Primary Mobile:</strong> {detailEnquiry.mobile}
+              </div>
+              <div>
+                <strong>Email:</strong> {detailEnquiry.email || "—"}
+              </div>
+              <div>
+                <strong>Callback Preference:</strong> {detailEnquiry.preferred_callback_method} (
+                {detailEnquiry.preferred_callback_time || "Anytime"})
+              </div>
+              <div>
+                <strong>Enquiry Status:</strong> {detailEnquiry.status}
+              </div>
+              <div>
+                <strong>Submitted:</strong>{" "}
+                {new Date(detailEnquiry.created_at).toLocaleString("en-IN")}
+              </div>
+              <div>
+                <strong>Source:</strong> {detailEnquiry.utm_source || "Direct / Organic"}
+              </div>
+              {detailEnquiry.message && (
+                <div className="sm:col-span-2 rounded-lg bg-[#EFECE4] p-2.5">
+                  <strong>Parent Message:</strong> {detailEnquiry.message}
+                </div>
+              )}
+              {detailEnquiry.follow_up_notes && (
+                <div className="sm:col-span-2">
+                  <strong>Office Follow-up Notes:</strong> {detailEnquiry.follow_up_notes}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="font-heading text-sm font-bold text-[#102B52]">
+                Linked Admission Form Applications &amp; Uploaded Documents
+              </h3>
+              {(linkedByEnquiryId[detailEnquiry.id]?.length ?? 0) === 0 ? (
+                <p className="rounded-xl border border-dashed border-[#B3AA96] bg-[#EFECE4] p-4 text-xs text-[#4A586E]">
+                  Enquiry Only — This parent has not submitted an online admission form yet.
+                </p>
+              ) : (
+                linkedByEnquiryId[detailEnquiry.id].map((app) => (
+                  <div
+                    key={app.id}
+                    className="rounded-xl border border-[#B3AA96] bg-white p-4 space-y-3 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-mono font-bold text-[#1D4F91]">
+                          {app.reference_no}
+                        </span>
+                        <span className="ml-2 font-bold text-[#102B52]">
+                          {app.student_name} ({app.applying_class})
+                        </span>
+                        <p className="text-[#4A586E]">
+                          Status: {app.status} • Originals:{" "}
+                          {app.physical_verification_status || "pending"} • Decision:{" "}
+                          {app.admission_decision || "not_decided"}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/admin/admissions/${app.id}`}
+                        className="sps-btn inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#102B52] px-3 py-1.5 font-bold text-white hover:bg-[#1D4F91]"
+                      >
+                        <span>Open Full Application</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+
+                    {app.documents.length > 0 ? (
+                      <div className="space-y-1.5 border-t border-[#DBD5C9] pt-2.5">
+                        <p className="font-bold text-[#102B52]">Uploaded Documents:</p>
+                        {app.documents.map((doc) => (
+                          <div
+                            key={doc.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FAF8F4] px-3 py-2 border border-[#DBD5C9]"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <FileText className="h-3.5 w-3.5 shrink-0 text-[#1D4F91]" />
+                              <span className="font-semibold text-[#102B52]">
+                                {doc.document_type}
+                              </span>
+                              <span className="truncate text-[#4A586E]">
+                                ({doc.original_file_name})
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={docDownloadBusyId === doc.id}
+                              onClick={() => void openDocument(doc.id)}
+                              className="sps-btn inline-flex items-center gap-1 rounded-md border border-[#102B52] bg-white px-2.5 py-1 text-[11px] font-bold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer"
+                            >
+                              {docDownloadBusyId === doc.id ? "Opening…" : "View / Download"}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[#64748B]">No documents uploaded on this application.</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
