@@ -65,6 +65,7 @@ interface AdmissionFeeGateProps {
   telHref: string;
   whatsappUrl: string;
   documentRequirements?: AdmissionDocumentRequirement[];
+  gatewayReady?: boolean;
 }
 
 export function AdmissionFeeGate({
@@ -73,6 +74,7 @@ export function AdmissionFeeGate({
   telHref,
   whatsappUrl,
   documentRequirements = DEFAULT_DOCUMENT_REQUIREMENTS,
+  gatewayReady = true,
 }: AdmissionFeeGateProps) {
   const feePaise = settings.admission_fee_paise ?? 10000;
   const feeInr = (feePaise / 100).toFixed(0);
@@ -162,9 +164,17 @@ export function AdmissionFeeGate({
     );
   }
 
-  if (feePaise <= 0 || unlockedReceipt) {
+  if (feePaise <= 0 || !gatewayReady || unlockedReceipt) {
     return (
       <div className="space-y-5">
+        {feePaise > 0 && !gatewayReady && !unlockedReceipt && (
+          <div className="no-print flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-xs sm:text-sm text-amber-950">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <span>
+              <strong>Online UPI Payment Pending Setup:</strong> Complete and submit your Admission Application Form below. The ₹{feeInr} Admission Form Fee may be paid at the School Office during original document verification.
+            </span>
+          </div>
+        )}
         {unlockedReceipt && (
           <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

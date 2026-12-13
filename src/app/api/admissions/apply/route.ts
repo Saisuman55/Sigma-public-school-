@@ -8,6 +8,7 @@ import {
   readFormAccessToken,
   verifyApplicationAccessToken,
 } from "@/lib/payments/access-token";
+import { assertGatewayReady, getGatewayConfig } from "@/lib/payments/upi-gateway";
 import { checkEnquiryRateLimit, extractTrustedClientIp } from "@/lib/rate-limit";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { verifyTurnstileToken } from "@/lib/turnstile";
@@ -107,12 +108,13 @@ export async function POST(request: NextRequest) {
   }
 
   const feePaise = settings.admission_fee_paise ?? 10000;
+  const gatewayReady = assertGatewayReady(getGatewayConfig()).ok;
   let verifiedToken: {
     tokenId: string;
     paymentOrderId: string;
   } | null = null;
 
-  if (feePaise > 0) {
+  if (feePaise > 0 && gatewayReady) {
     const rawAccessToken = readFormAccessToken(request, data.payment_access_token);
     const tokenCheck = await verifyApplicationAccessToken(supabaseAdmin, {
       rawToken: rawAccessToken,

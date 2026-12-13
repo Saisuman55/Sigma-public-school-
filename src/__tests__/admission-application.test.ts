@@ -233,6 +233,7 @@ describe("Admission application schema & POST /api/admissions/apply", () => {
       active_academic_session: "2027-28",
       admission_fee_paise: 10000,
     });
+    process.env.UPI_GATEWAY_MODE = "mock";
     const { POST } = await import("@/app/api/admissions/apply/route");
     const req = new NextRequest("http://localhost:3000/api/admissions/apply", {
       method: "POST",
