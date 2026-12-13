@@ -6,12 +6,16 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertTriangle,
+  ArrowRight,
+  AtSign,
   Check,
   Copy,
   ExternalLink,
   Lock,
   QrCode,
   RefreshCw,
+  ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 import { MANDATORY_FORM_PURCHASE_DISCLAIMER } from "@/lib/admissions/document-security";
 
@@ -22,10 +26,13 @@ export type ScreenPaymentStatus =
   | "failed"
   | "expired";
 
+export type CheckoutMethod = "upi_qr" | "upi_apps" | "upi_id";
+
 export interface AdmissionPaymentScreenProps {
   amountPaise: number;
   currency?: string;
   academicSession: string;
+  applyingClass?: string;
   paymentReference: string;
   upiId: string;
   payeeName: string;
@@ -44,10 +51,18 @@ const STATUS_LABELS: Record<ScreenPaymentStatus, string> = {
   expired: "Payment session expired",
 };
 
+const UPI_APPS = [
+  { id: "gpay", name: "Google Pay", badge: "GPay", accent: "border-blue-200 bg-blue-50/70 text-[#102B52]" },
+  { id: "phonepe", name: "PhonePe", badge: "PhonePe", accent: "border-purple-200 bg-purple-50/70 text-[#102B52]" },
+  { id: "paytm", name: "Paytm", badge: "Paytm", accent: "border-sky-200 bg-sky-50/70 text-[#102B52]" },
+  { id: "bhim", name: "BHIM UPI", badge: "BHIM", accent: "border-amber-200 bg-amber-50/70 text-[#102B52]" },
+] as const;
+
 export default function AdmissionPaymentScreen({
   amountPaise,
   currency = "INR",
   academicSession,
+  applyingClass,
   paymentReference,
   upiId,
   payeeName,
@@ -57,6 +72,7 @@ export default function AdmissionPaymentScreen({
   onRefreshStatus,
   onSubmitUtr,
 }: AdmissionPaymentScreenProps) {
+  const [selectedMethod, setSelectedMethod] = useState<CheckoutMethod>("upi_qr");
   const [copied, setCopied] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [utrInput, setUtrInput] = useState("");
@@ -111,67 +127,96 @@ export default function AdmissionPaymentScreen({
 
   return (
     <div className="w-full text-[#102B52]">
+      {/* Compact Mobile Order Summary Bar */}
+      <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#DBD5C9] bg-white px-4 py-3 shadow-xs md:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-bold text-[#102B52]">
+            {payeeName} • Admission Form
+          </p>
+          <p className="truncate font-mono text-[11px] text-[#4A586E]">
+            {paymentReference}
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="text-lg font-extrabold text-[#102B52]">{formattedAmount}</p>
+          <span className="inline-block rounded-full bg-[#EFECE4] px-2 py-0.5 text-[10px] font-bold text-[#102B52]">
+            {STATUS_LABELS[paymentStatus]}
+          </span>
+        </div>
+      </div>
+
       <section className="overflow-hidden rounded-3xl border border-[#D9D2C5] bg-white shadow-[0_18px_55px_rgba(16,43,82,0.13)]">
-        {/* Navy & Gold Header */}
-        <header className="relative overflow-hidden bg-[#102B52] px-5 py-6 text-center text-white sm:px-10 sm:py-7">
+        {/* Top Checkout Header */}
+        <header className="relative overflow-hidden bg-[#102B52] px-5 py-5 text-white sm:px-8 sm:py-6">
           <div
             aria-hidden="true"
-            className="absolute -bottom-16 -right-10 h-32 w-72 rotate-[-12deg] rounded-full bg-[#D9A441]"
+            className="absolute -bottom-16 -right-10 h-32 w-72 rotate-[-12deg] rounded-full bg-[#D9A441]/90"
           />
-          <div className="relative z-10">
-            <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#F6D58E]">
-              <Lock className="h-5 w-5" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 border border-[#D9A441]/50">
+                <Lock className="h-5 w-5 text-[#D9A441]" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#D9A441]">
+                  Secure Checkout
+                </p>
+                <h1 className="font-heading text-lg sm:text-2xl font-bold tracking-tight">
+                  Admission Form Purchase — {formattedAmount}
+                </h1>
+              </div>
             </div>
-            <h1 className="font-heading text-xl font-bold tracking-tight sm:text-3xl">
-              Secure Payment – Admission Form
-            </h1>
-            <p className="mt-1.5 text-xs text-blue-100 sm:text-base">
-              Pay the Admission Form Fee of {formattedAmount} to continue your application
-            </p>
+            <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-blue-50">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#D9A441]" aria-hidden="true" />
+              <span>{sandboxMode ? "Sandbox Mode" : "Official School Payment"}</span>
+            </div>
           </div>
         </header>
 
         <div className="p-4 sm:p-8">
           {sandboxMode ? (
-            <div className="mb-5 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-950">
+            <div className="mb-6 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-semibold text-amber-950">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
               <span>Sandbox test mode — do not make a real payment.</span>
             </div>
           ) : (
-            <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-950">
+            <div className="mb-6 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-950">
               <Lock className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
-              <span>Official School Payment — Payee configured for Sigma Public School, Khordha. Payment status is confirmed only after server verification.</span>
+              <span>
+                Payee configured for {payeeName}, Khordha. Form access unlocks only after authoritative payment verification.
+              </span>
             </div>
           )}
 
-          <div className="grid gap-8 md:grid-cols-2">
-            {/* Left: Payment Details */}
-            <section className="space-y-4">
-              <div className="flex items-center gap-3 border-b border-[#E8E3DA] pb-5">
+          {/* Two-Column Razorpay-Inspired Checkout Body */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* LEFT — ORDER SUMMARY */}
+            <aside className="lg:col-span-5 space-y-5 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5">
+              <div className="flex items-center gap-3 border-b border-[#E8E3DA] pb-4">
                 <Image
                   src="/school-assets/logo.jpg"
                   alt="Sigma Public School Crest"
-                  width={56}
-                  height={56}
-                  className="h-14 w-14 rounded-xl border border-[#D9A441] bg-[#FAF8F4] object-contain p-1"
+                  width={52}
+                  height={52}
+                  className="h-13 w-13 rounded-xl border border-[#D9A441] bg-white object-contain p-1"
                 />
                 <div>
-                  <h2 className="font-heading text-lg sm:text-xl font-bold text-[#102B52]">
-                    Sigma Public School
+                  <h2 className="font-heading text-base sm:text-lg font-bold text-[#102B52]">
+                    {payeeName}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-600">
-                    Khordha, Odisha
+                  <p className="text-xs text-slate-600">
+                    Verified Payee • Khordha, Odisha
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-end justify-between gap-3 py-2">
+              <div className="flex items-end justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-lg sm:text-xl font-bold text-[#102B52]">
-                    Admission Form Fee
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-600">
-                    For Online Admission Form – Not a Confirmation of Admission
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#4A586E]">
+                    Payable Amount
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Admission Form Purchase Only
                   </p>
                 </div>
                 <p className="whitespace-nowrap text-3xl font-extrabold text-[#102B52]">
@@ -179,153 +224,251 @@ export default function AdmissionPaymentScreen({
                 </p>
               </div>
 
-              <div className="space-y-3.5 rounded-2xl bg-[#F8F6F0] p-4 sm:p-5 text-xs sm:text-sm">
+              <dl className="space-y-3 rounded-xl border border-[#E8E3DA] bg-white p-4 text-xs sm:text-sm">
+                <Detail label="Purpose" value="Admission Form Purchase" />
                 <Detail label="Academic Session" value={academicSession} />
-                <Detail label="Form Type" value="Admission Form Purchase" />
+                {applyingClass && (
+                  <Detail label="Class Applying For" value={applyingClass} />
+                )}
                 <Detail label="Payment Reference" value={paymentReference} mono />
-                <Detail label="Payment Mode" value="UPI (Server Verified)" />
                 <Detail
-                  label="Payment Status"
+                  label="Order Status"
                   value={STATUS_LABELS[paymentStatus]}
                 />
+              </dl>
+
+              <div className="rounded-xl border border-[#E9DFC9] bg-[#F8F3E9] p-3.5 text-xs leading-5 text-slate-700">
+                <strong className="text-[#102B52]">What you are paying for: </strong>
+                ₹100 unlocks one Sigma Public School Online Admission Form for {academicSession}. Switching payment methods below keeps this same order reference.
               </div>
-            </section>
+            </aside>
 
-            {/* Right: Dynamic Order-Bound QR Code */}
-            <section className="flex flex-col items-center border-t border-[#E8E3DA] pt-7 text-center md:border-l md:border-t-0 md:pl-8 md:pt-0">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FAF8F4] text-[#102B52]">
-                <QrCode className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h2 className="mt-2 font-heading text-lg sm:text-xl font-bold text-[#102B52]">
-                Scan &amp; Pay with UPI
-              </h2>
-              <p className="mt-1.5 max-w-sm text-xs sm:text-sm leading-6 text-slate-600">
-                Open any UPI app (PhonePe, Google Pay, Paytm, BHIM), scan this QR code and pay {formattedAmount}.
-              </p>
+            {/* RIGHT — SELECTABLE PAYMENT METHODS */}
+            <section
+              aria-label="Payment methods"
+              className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-[#E8E3DA] bg-white p-4 sm:p-6 space-y-5"
+            >
+              <div>
+                <h2 className="font-heading text-base sm:text-lg font-bold text-[#102B52]">
+                  Choose Payment Method
+                </h2>
+                <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                  All UPI options use your same order reference ({paymentReference}).
+                </p>
 
-              <div className="mt-5 rounded-2xl border-2 border-[#D9A441] bg-white p-3.5 shadow-xs">
-                <QRCodeSVG
-                  value={upiUri}
-                  size={220}
-                  level="H"
-                  includeMargin
-                  title={`Admission form UPI payment QR code for ${paymentReference}`}
-                />
-              </div>
-
-              <p className="mt-3 text-xs text-slate-600">
-                Amount: <strong>{formattedAmount}</strong> · Payee:{" "}
-                <strong>{payeeName}</strong>
-              </p>
-
-              <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs font-semibold text-slate-600">
-                {["BHIM UPI", "Google Pay", "PhonePe", "Paytm"].map((app) => (
-                  <span
-                    key={app}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5"
+                {/* Method Tabs */}
+                <div
+                  role="tablist"
+                  aria-label="UPI payment options"
+                  className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[#EFECE4] p-1.5"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedMethod === "upi_qr"}
+                    onClick={() => setSelectedMethod("upi_qr")}
+                    className={`sps-btn flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      selectedMethod === "upi_qr"
+                        ? "bg-[#102B52] text-white shadow-xs"
+                        : "text-[#102B52] hover:bg-white/70"
+                    }`}
                   >
-                    {app}
-                  </span>
-                ))}
+                    <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>UPI QR</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedMethod === "upi_apps"}
+                    onClick={() => setSelectedMethod("upi_apps")}
+                    className={`sps-btn flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      selectedMethod === "upi_apps"
+                        ? "bg-[#102B52] text-white shadow-xs"
+                        : "text-[#102B52] hover:bg-white/70"
+                    }`}
+                  >
+                    <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>UPI Apps</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedMethod === "upi_id"}
+                    onClick={() => setSelectedMethod("upi_id")}
+                    className={`sps-btn flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      selectedMethod === "upi_id"
+                        ? "bg-[#102B52] text-white shadow-xs"
+                        : "text-[#102B52] hover:bg-white/70"
+                    }`}
+                  >
+                    <AtSign className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>UPI ID</span>
+                  </button>
+                </div>
+
+                {/* Panel 1: UPI QR Code */}
+                {selectedMethod === "upi_qr" && (
+                  <div
+                    role="tabpanel"
+                    className="mt-5 flex flex-col items-center rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 text-center"
+                  >
+                    <p className="text-xs sm:text-sm font-semibold text-[#102B52]">
+                      Scan with Google Pay, PhonePe, Paytm, or BHIM and pay {formattedAmount}
+                    </p>
+                    <div className="mt-4 rounded-2xl border-2 border-[#D9A441] bg-white p-3.5 shadow-xs">
+                      <QRCodeSVG
+                        value={upiUri}
+                        size={210}
+                        level="H"
+                        includeMargin
+                        title={`Admission form UPI payment QR code for ${paymentReference}`}
+                      />
+                    </div>
+                    <p className="mt-3 text-xs text-slate-600">
+                      Amount: <strong>{formattedAmount}</strong> · Payee:{" "}
+                      <strong>{payeeName}</strong>
+                    </p>
+                    <p className="mt-1 font-mono text-[11px] text-[#4A586E]">
+                      Order Ref: {paymentReference}
+                    </p>
+                  </div>
+                )}
+
+                {/* Panel 2: UPI Applications */}
+                {selectedMethod === "upi_apps" && (
+                  <div
+                    role="tabpanel"
+                    className="mt-5 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 space-y-4"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-[#102B52]">
+                        Pay using your installed UPI App
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Best on mobile phones. Tapping any app opens the same {formattedAmount} order intent for {payeeName}.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {UPI_APPS.map((app) => (
+                        <a
+                          key={app.id}
+                          href={upiUri}
+                          className={`sps-btn flex min-h-12 items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-bold transition hover:border-[#102B52] hover:shadow-xs ${app.accent}`}
+                        >
+                          <span>{app.name}</span>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#102B52]" aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                    <a
+                      href={upiUri}
+                      className="sps-btn sps-btn-primary inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#173D70]"
+                    >
+                      <span>Open Default UPI App ({formattedAmount})</span>
+                      <ArrowRight className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
+
+                {/* Panel 3: UPI ID */}
+                {selectedMethod === "upi_id" && (
+                  <div
+                    role="tabpanel"
+                    className="mt-5 rounded-2xl border border-[#E8E3DA] bg-[#FAF8F4] p-5 space-y-4"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-[#102B52]">
+                        Pay directly to School UPI ID
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        Copy the UPI ID below, send {formattedAmount} from your UPI app, and enter the 12-digit UTR reference below.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <div className="flex min-h-11 flex-1 items-center rounded-xl border border-[#D5CDBE] bg-white px-3.5 py-2 font-mono text-sm font-bold text-[#102B52] break-all">
+                        {upiId}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={copyUpiId}
+                        className="sps-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#102B52] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#102B52] hover:bg-[#102B52] hover:text-white cursor-pointer"
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="h-4 w-4 text-emerald-600" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-4 w-4" />
+                            <span>Copy UPI ID</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {/* UTR Submission Form (Same Order) */}
+              {onSubmitUtr && paymentStatus === "pending" && (
+                <form
+                  onSubmit={handleUtrFormSubmit}
+                  className="rounded-2xl border border-[#E8E3DA] bg-[#FAFAF8] p-4 space-y-2.5"
+                >
+                  <label
+                    htmlFor="screen_utr_input"
+                    className="block text-xs font-bold text-[#102B52]"
+                  >
+                    Completed payment? Enter your 12-digit UPI UTR / Transaction Reference:
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="screen_utr_input"
+                      type="text"
+                      required
+                      minLength={8}
+                      maxLength={24}
+                      value={utrInput}
+                      onChange={(e) => {
+                        setUtrInput(e.target.value.toUpperCase());
+                        setUtrError("");
+                      }}
+                      placeholder="e.g. 434812345678"
+                      className="min-h-11 flex-1 rounded-xl border border-[#B3AA96] bg-white px-3.5 py-2 text-base sm:text-sm font-mono text-[#102B52]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={utrBusy}
+                      className="sps-btn min-h-11 rounded-xl bg-[#D9A441] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#102B52] hover:bg-[#E5B354] disabled:opacity-50 cursor-pointer"
+                    >
+                      {utrBusy ? "Submitting…" : "Submit UTR for Verification"}
+                    </button>
+                  </div>
+                  {utrError && (
+                    <p role="alert" className="text-xs font-semibold text-red-700">
+                      {utrError}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-slate-600">
+                    Submitting a UTR records your claim for School Office verification; it does not unlock the form until the transaction is verified.
+                  </p>
+                </form>
+              )}
             </section>
           </div>
 
-          {/* Alternative UPI ID & App Deep-Link */}
-          <section className="mt-8 rounded-2xl border border-[#E8E3DA] bg-[#FAFAF8] p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-base sm:text-lg font-bold text-[#102B52]">
-                  Pay using UPI ID
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Copy the verified UPI ID or open your UPI app directly.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <button
-                  type="button"
-                  onClick={copyUpiId}
-                  className="sps-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#102B52] bg-white px-4 py-2.5 text-xs sm:text-sm font-bold text-[#102B52] hover:bg-[#102B52] hover:text-white cursor-pointer"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-4 w-4 text-emerald-600" />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-4 w-4" />
-                      <span className="font-mono">{upiId}</span>
-                    </>
-                  )}
-                </button>
-
-                <a
-                  href={upiUri}
-                  className="sps-btn sps-btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102B52] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#173D70]"
-                >
-                  <span>Open UPI App to Pay</span>
-                  <ExternalLink className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            {onSubmitUtr && paymentStatus === "pending" && (
-              <form
-                onSubmit={handleUtrFormSubmit}
-                className="border-t border-[#E8E3DA] pt-4 space-y-2.5"
-              >
-                <label
-                  htmlFor="screen_utr_input"
-                  className="block text-xs font-bold text-[#102B52]"
-                >
-                  Already paid via QR or UPI App? Enter your 12-digit UTR / Transaction Reference:
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="screen_utr_input"
-                    type="text"
-                    required
-                    minLength={8}
-                    maxLength={24}
-                    value={utrInput}
-                    onChange={(e) => {
-                      setUtrInput(e.target.value.toUpperCase());
-                      setUtrError("");
-                    }}
-                    placeholder="e.g. 434812345678"
-                    className="min-h-11 flex-1 rounded-xl border border-[#B3AA96] bg-white px-3.5 py-2 text-base sm:text-sm font-mono text-[#102B52]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={utrBusy}
-                    className="sps-btn min-h-11 rounded-xl bg-[#D9A441] px-5 py-2.5 text-xs sm:text-sm font-bold text-[#102B52] hover:bg-[#E5B354] disabled:opacity-50 cursor-pointer"
-                  >
-                    {utrBusy ? "Submitting…" : "Submit UTR for Verification"}
-                  </button>
-                </div>
-                {utrError && (
-                  <p role="alert" className="text-xs font-semibold text-red-700">
-                    {utrError}
-                  </p>
-                )}
-                <p className="text-[11px] text-slate-600">
-                  Submitting a UTR records your claim for School Office bank verification; it does not unlock the form until verified.
-                </p>
-              </form>
-            )}
-          </section>
-
-          {/* Important Disclaimer */}
-          <aside className="mt-5 rounded-xl border border-[#E9DFC9] bg-[#F8F3E9] p-4 text-xs sm:text-sm leading-6 text-slate-700">
+          {/* Mandatory Disclaimer */}
+          <aside className="mt-6 rounded-xl border border-[#E9DFC9] bg-[#F8F3E9] p-4 text-xs sm:text-sm leading-6 text-slate-700">
             <strong className="text-[#102B52]">Important: </strong>
             {MANDATORY_FORM_PURCHASE_DISCLAIMER}
           </aside>
 
           {/* Footer */}
-          <footer className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <footer className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={refreshStatus}
@@ -363,15 +506,15 @@ function Detail({
   mono?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:gap-4">
-      <span className="font-semibold text-slate-600">{label}</span>
-      <span
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+      <dt className="font-semibold text-slate-600">{label}</dt>
+      <dd
         className={`break-all font-bold text-[#102B52] sm:text-right ${
           mono ? "font-mono" : ""
         }`}
       >
         {value}
-      </span>
+      </dd>
     </div>
   );
 }

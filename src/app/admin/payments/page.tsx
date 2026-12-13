@@ -10,7 +10,7 @@ import {
   fetchAdminPaymentAlerts,
   fetchAdminPaymentOrders,
 } from "@/lib/payments/admin-payments";
-import { getGatewayConfig } from "@/lib/payments/upi-gateway";
+import { resolveActivePaymentRuntime } from "@/lib/payments/upi-gateway";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export default async function AdminPaymentsDashboardPage() {
     fetchAdminPaymentAlerts(guard.auth.supabase, 50),
   ]);
 
-  const cfg = getGatewayConfig();
+  const runtime = resolveActivePaymentRuntime();
   const canManageAlerts = PAYMENT_ADMIN_ROLES.includes(guard.auth.role);
 
   return (
@@ -31,7 +31,7 @@ export default async function AdminPaymentsDashboardPage() {
       <AdminPaymentDashboardClient
         orders={orders}
         alerts={alerts}
-        defaultEnv={cfg.environment}
+        defaultEnv={runtime.environment}
         canManageAlerts={canManageAlerts}
       />
     </AdminShell>

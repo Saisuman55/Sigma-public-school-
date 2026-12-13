@@ -145,3 +145,60 @@ export function resolveAuthoritativePaymentState(params: {
   }
   return { status: "pending", verificationType: "PENDING" };
 }
+
+/**
+ * Computes environment-isolated financial metrics using integer paise.
+ * Only verified (`paid`) transactions count toward collected revenue.
+ */
+export function computeEnvironmentMetrics(
+  orders: Array<{
+    payment_environment: "live" | "sandbox";
+    payment_status: PaymentStatus;
+    amount_paise: number;
+  }>,
+  environment: "live" | "sandbox"
+): {
+  totalAttempts: number;
+  verifiedCount: number;
+  collectedPaise: number;
+  pendingCount: number;
+  underReviewCount: number;
+  failedCount: number;
+  expiredCount: number;
+} {
+  const scoped = orders.filter((o) => o.payment_environment === environment);
+  let verifiedCount = 0;
+  let collectedPaise = 0;
+  let pendingCount = 0;
+  let underReviewCount = 0;
+  let failedCount = 0;
+  let expiredCount = 0;
+
+  for (const o of scoped) {
+    if (o.payment_status === "paid") {
+      verifiedCount += 1;
+      collectedPaise += Math.trunc(o.amount_paise);
+    } else if (o.payment_status === "created" || o.payment_status === "pending") {
+      pendingCount += 1;
+    } else if (
+      o.payment_status === "under_review" ||
+      o.payment_status === "manual_verification_required"
+    ) {
+      underReviewCount += 1;
+    } else if (o.payment_status === "failed") {
+      failedCount += 1;
+    } else if (o.payment_status === "expired") {
+      expiredCount += 1;
+    }
+  }
+
+  return {
+    totalAttempts: scoped.length,
+    verifiedCount,
+    collectedPaise,
+    pendingCount,
+    underReviewCount,
+    failedCount,
+    expiredCount,
+  };
+}

@@ -1,9 +1,57 @@
 import "server-only";
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const FORM_ACCESS_COOKIE_NAME = "sps_form_access";
+export const CHECKOUT_REF_COOKIE_NAME = "sps_checkout_ref";
+
+function getCheckoutCookieSecret(): string {
+  return (
+    process.env.PAYMENT_TOKEN_PEPPER?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    "sigma-dev-checkout-secret"
+  );
+}
+
+export function signCheckoutReference(paymentReference: string): string {
+  const ref = paymentReference.trim().toUpperCase();
+  const sig = createHmac("sha256", getCheckoutCookieSecret())
+    .update(ref, "utf8")
+    .digest("hex");
+  return `${ref}.${sig}`;
+}
+
+export function setCheckoutRefCookie(
+  response: NextResponse,
+  paymentReference: string
+): void {
+  response.cookies.set(CHECKOUT_REF_COOKIE_NAME, signCheckoutReference(paymentReference), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 24,
+  });
+}
+
+export function hasValidCheckoutRefCookie(
+  request: NextRequest,
+  paymentReference: string
+): boolean {
+  const raw = request.cookies.get(CHECKOUT_REF_COOKIE_NAME)?.value?.trim() || "";
+  if (!raw) return false;
+  const dotIdx = raw.lastIndexOf(".");
+  if (dotIdx <= 0) return false;
+  const ref = raw.slice(0, dotIdx);
+  const sig = raw.slice(dotIdx + 1);
+  if (ref !== paymentReference.trim().toUpperCase()) return false;
+  if (!/^[a-fA-F0-9]{64}$/.test(sig)) return false;
+  const expected = createHmac("sha256", getCheckoutCookieSecret())
+    .update(ref, "utf8")
+    .digest("hex");
+  return timingSafeEqual(Buffer.from(sig.toLowerCase(), "hex"), Buffer.from(expected, "hex"));
+}
 
 export function hashAccessToken(rawToken: string): string {
   return createHash("sha256").update(rawToken, "utf8").digest("hex");

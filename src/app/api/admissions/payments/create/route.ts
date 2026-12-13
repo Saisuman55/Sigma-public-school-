@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getSchoolSettings } from "@/lib/data";
-import { hashPayerMobile } from "@/lib/payments/access-token";
+import { hashPayerMobile, setCheckoutRefCookie } from "@/lib/payments/access-token";
 import { normalizeParentEmail } from "@/lib/payments/entitlement-service";
 import { recordPaymentAudit } from "@/lib/payments/payment-service";
 import {
@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (existing && existing.payment_url) {
-      return NextResponse.json(
+      const res = NextResponse.json(
         {
           paymentReference: existing.payment_reference,
           paymentUrl: existing.payment_url,
@@ -157,6 +157,8 @@ export async function POST(request: NextRequest) {
         },
         { status: 200 }
       );
+      setCheckoutRefCookie(res, existing.payment_reference);
+      return res;
     }
   }
 
@@ -284,7 +286,7 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  return NextResponse.json(
+  const res = NextResponse.json(
     {
       paymentReference,
       paymentUrl: gatewayRes.data.payment_url,
@@ -295,4 +297,6 @@ export async function POST(request: NextRequest) {
     },
     { status: 201 }
   );
+  setCheckoutRefCookie(res, paymentReference);
+  return res;
 }

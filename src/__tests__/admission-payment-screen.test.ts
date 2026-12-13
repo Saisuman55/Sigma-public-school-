@@ -48,6 +48,13 @@ vi.mock("@/lib/supabase/admin", () => ({
           }),
         };
       }
+      if (table === "payment_audit_logs") {
+        return {
+          select: () => ({
+            eq: () => ({ order: async () => ({ data: [] }) }),
+          }),
+        };
+      }
       return {};
     },
   }),
@@ -93,11 +100,20 @@ describe("Dynamic UPI QR URI & UTR submission safety", () => {
       error: null,
     });
 
+    const { signCheckoutReference, CHECKOUT_REF_COOKIE_NAME } = await import(
+      "@/lib/payments/access-token"
+    );
     const { GET } = await import(
       "@/app/api/admissions/payments/[reference]/route"
     );
+    const signedCookie = signCheckoutReference("SPS-ADM-PAY-123456ABCDEF");
     const req = new NextRequest(
-      "http://localhost:3000/api/admissions/payments/SPS-ADM-PAY-123456ABCDEF"
+      "http://localhost:3000/api/admissions/payments/SPS-ADM-PAY-123456ABCDEF",
+      {
+        headers: {
+          cookie: `${CHECKOUT_REF_COOKIE_NAME}=${signedCookie}`,
+        },
+      }
     );
     const res = await GET(req, {
       params: Promise.resolve({ reference: "SPS-ADM-PAY-123456ABCDEF" }),

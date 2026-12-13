@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  hasValidCheckoutRefCookie,
   issueApplicationAccessToken,
   readFormAccessToken,
   setFormAccessCookie,
@@ -12,6 +13,17 @@ import {
   isYoupiConfigured,
 } from "@/lib/payments/youpi-pg";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
+
+function maskParentEmail(email: string | null | undefined): string | null {
+  if (!email) return null;
+  const trimmed = email.trim();
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 1) return trimmed ? "***" : null;
+  const local = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  const prefix = local.slice(0, Math.min(2, local.length));
+  return `${prefix}***@${domain}`;
+}
 
 export async function GET(
   request: NextRequest,
@@ -36,7 +48,7 @@ export async function GET(
   const { data: order, error } = await supabaseAdmin
     .from("admission_payment_orders")
     .select(
-      "id, payment_reference, gateway_order_id, utr_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, paid_at, verified_at, admission_application_id, parent_email, parent_email_normalized"
+      "id, payment_reference, gateway_provider, gateway_order_id, payment_method, utr_reference, academic_session, applying_class, amount_paise, currency, payment_environment, payment_status, verification_type, expires_at, created_at, paid_at, verified_at, admission_application_id, parent_email, parent_email_normalized"
     )
     .eq("payment_reference", reference)
     .maybeSingle();
@@ -45,6 +57,32 @@ export async function GET(
     return NextResponse.json(
       { error: "Payment record not found." },
       { status: 404 }
+    );
+  }
+
+  // Verify authorization before exposing any parent-specific payment info or receipt
+  const existingCookieToken = readFormAccessToken(request);
+  let hasValidFormAccess = false;
+  if (existingCookieToken) {
+    const check = await verifyApplicationAccessToken(supabaseAdmin, {
+      rawToken: existingCookieToken,
+    });
+    if (check.ok && check.paymentOrderId === order.id) {
+      hasValidFormAccess = true;
+    }
+  }
+  const hasCheckoutCookie = hasValidCheckoutRefCookie(
+    request,
+    order.payment_reference
+  );
+
+  if (!hasValidFormAccess && !hasCheckoutCookie) {
+    return NextResponse.json(
+      {
+        error:
+          "Unauthorized. Please verify your registered email address to access this payment or receipt.",
+      },
+      { status: 401 }
     );
   }
 
@@ -119,19 +157,107 @@ export async function GET(
     }
   }
 
-  const [{ data: outboxRow }, { data: draftRow }] = await Promise.all([
-    supabaseAdmin
-      .from("email_outbox")
-      .select("status")
-      .eq("payment_order_id", order.id)
-      .eq("email_kind", "ADMISSION_FORM_PAYMENT_CONFIRMED")
-      .maybeSingle(),
-    supabaseAdmin
-      .from("admission_form_drafts")
-      .select("form_status")
-      .eq("payment_order_id", order.id)
-      .maybeSingle(),
-  ]);
+  const [{ data: outboxRow }, { data: draftRow }, { data: auditRows }] =
+    await Promise.all([
+      supabaseAdmin
+        .from("email_outbox")
+        .select("status")
+        .eq("payment_order_id", order.id)
+        .eq("email_kind", "ADMISSION_FORM_PAYMENT_CONFIRMED")
+        .maybeSingle(),
+      supabaseAdmin
+        .from("admission_form_drafts")
+        .select("form_status, created_at")
+        .eq("payment_order_id", order.id)
+        .maybeSingle(),
+      supabaseAdmin
+        .from("payment_audit_logs")
+        .select("action, created_at")
+        .eq("payment_order_id", order.id)
+        .order("created_at", { ascending: true }),
+    ]);
+
+  const auditMap = new Map<string, string>();
+  for (const row of (auditRows ?? []) as Array<{
+    action?: string;
+    created_at?: string;
+  }>) {
+    if (row.action && row.created_at && !auditMap.has(row.action)) {
+      auditMap.set(row.action, row.created_at);
+    }
+  }
+
+  const createdAt = (order as { created_at?: string | null }).created_at ?? null;
+  const isReview =
+    order.payment_status === "under_review" ||
+    order.payment_status === "manual_verification_required";
+  const isPaid = order.payment_status === "paid";
+  const isFailedOrExpired =
+    order.payment_status === "failed" || order.payment_status === "expired";
+
+  const initiatedAt =
+    auditMap.get("GATEWAY_ORDER_CREATED") ??
+    (order.gateway_order_id ? createdAt : null);
+  const underVerificationAt =
+    auditMap.get("PARENT_UTR_SUBMITTED") ??
+    auditMap.get("YOUPI_WEBHOOK_OBSERVED_SUCCESS") ??
+    auditMap.get("YOUPI_WEBHOOK_MANUAL_REVIEW") ??
+    null;
+  const verifiedAt = isPaid ? order.verified_at || order.paid_at || null : null;
+  const draftCreatedAt = (draftRow as { created_at?: string | null } | null)
+    ?.created_at;
+  const formUnlockedAt = isPaid ? draftCreatedAt || verifiedAt : null;
+
+  const timeline = [
+    {
+      key: "order_created",
+      label: "Order created",
+      completed: Boolean(createdAt),
+      active: order.payment_status === "created",
+      error: false,
+      timestamp: createdAt,
+    },
+    {
+      key: "payment_initiated",
+      label: "Payment initiated",
+      completed: Boolean(initiatedAt),
+      active: false,
+      error: false,
+      timestamp: initiatedAt,
+    },
+    {
+      key: "awaiting_payment",
+      label: "Awaiting payment",
+      completed: isReview || isPaid,
+      active: order.payment_status === "pending",
+      error: isFailedOrExpired,
+      timestamp: order.payment_status === "pending" ? initiatedAt : null,
+    },
+    {
+      key: "under_verification",
+      label: "Under verification",
+      completed: isPaid && Boolean(underVerificationAt || order.utr_reference),
+      active: isReview,
+      error: false,
+      timestamp: underVerificationAt,
+    },
+    {
+      key: "payment_verified",
+      label: "Payment verified",
+      completed: isPaid,
+      active: false,
+      error: false,
+      timestamp: verifiedAt,
+    },
+    {
+      key: "form_unlocked",
+      label: "Admission form unlocked",
+      completed: isPaid && Boolean(formUnlockedAt),
+      active: false,
+      error: false,
+      timestamp: formUnlockedAt,
+    },
+  ];
 
   const isDirectUpi = Boolean(order.gateway_order_id?.startsWith("DIRECT-"));
   const directVpa = process.env.DIRECT_UPI_VPA?.trim() || "";
@@ -154,6 +280,13 @@ export async function GET(
 
   const responsePayload = {
     paymentReference: order.payment_reference,
+    gatewayProvider:
+      (order as { gateway_provider?: string }).gateway_provider ??
+      (isDirectUpi ? "direct_upi" : "upi_gateway"),
+    paymentMethod:
+      (order as { payment_method?: string }).payment_method ??
+      (isDirectUpi ? "direct_upi" : "upi_generic"),
+    maskedParentEmail: maskParentEmail(order.parent_email),
     academicSession: order.academic_session,
     applyingClass: order.applying_class,
     amountPaise: order.amount_paise,
@@ -162,6 +295,7 @@ export async function GET(
     status: order.payment_status,
     verificationType: order.verification_type,
     expiresAt: order.expires_at,
+    createdAt: (order as { created_at?: string | null }).created_at ?? null,
     paidAt: order.paid_at,
     verifiedAt: order.verified_at,
     applicationSubmitted: Boolean(order.admission_application_id),
@@ -169,6 +303,9 @@ export async function GET(
     draftStatus: draftRow?.form_status ?? "form_purchased",
     isDirectUpi,
     utrReference: order.utr_reference || null,
+    gatewayTransactionRef:
+      !isDirectUpi && isPaid ? order.gateway_order_id || null : null,
+    timeline,
     directUpi: isDirectUpi
       ? {
           configured: Boolean(directVpa),
@@ -193,23 +330,12 @@ export async function GET(
       { onConflict: "payment_order_id", ignoreDuplicates: true }
     );
 
-    const existingCookieToken = readFormAccessToken(request);
-    let alreadyValid = false;
-    if (existingCookieToken) {
-      const check = await verifyApplicationAccessToken(supabaseAdmin, {
-        rawToken: existingCookieToken,
-      });
-      if (check.ok && check.paymentOrderId === order.id) {
-        alreadyValid = true;
-      }
-    }
-
     const res = NextResponse.json({
       ...responsePayload,
       hasActiveSession: true,
     });
 
-    if (!alreadyValid) {
+    if (!hasValidFormAccess) {
       const issued = await issueApplicationAccessToken(supabaseAdmin, {
         paymentOrderId: order.id,
         academicSession: order.academic_session,

@@ -16,8 +16,20 @@ import AdmissionPaymentScreen from "@/components/admissions/AdmissionPaymentScre
 import { Button } from "@/components/ui/button";
 import { MANDATORY_FORM_PURCHASE_DISCLAIMER } from "@/lib/admissions/document-security";
 
+interface TimelineEventItem {
+  key: string;
+  label: string;
+  completed: boolean;
+  active: boolean;
+  error: boolean;
+  timestamp: string | null;
+}
+
 interface PaymentStatusResponse {
   paymentReference: string;
+  gatewayProvider?: string;
+  paymentMethod?: string;
+  maskedParentEmail?: string | null;
   academicSession: string;
   applyingClass: string;
   amountPaise: number;
@@ -26,6 +38,7 @@ interface PaymentStatusResponse {
   status: string;
   verificationType: string;
   expiresAt: string | null;
+  createdAt?: string | null;
   paidAt: string | null;
   verifiedAt: string | null;
   applicationSubmitted: boolean;
@@ -33,6 +46,8 @@ interface PaymentStatusResponse {
   draftStatus?: string | null;
   isDirectUpi?: boolean;
   utrReference?: string | null;
+  gatewayTransactionRef?: string | null;
+  timeline?: TimelineEventItem[];
   directUpi?: {
     configured: boolean;
     vpa: string | null;
@@ -180,6 +195,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
         amountPaise={data.amountPaise}
         currency={data.currency}
         academicSession={data.academicSession}
+        applyingClass={data.applyingClass}
         paymentReference={data.paymentReference}
         upiId={data.directUpi.vpa}
         payeeName={data.directUpi.payeeName}
@@ -241,7 +257,7 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
         </div>
       </div>
 
-      {isPaid && (
+      {isPaid && data.hasActiveSession && (
         <div className="space-y-4">
           <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50 p-5 space-y-3">
             <div className="flex items-center gap-2.5 text-emerald-900">
@@ -266,33 +282,63 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
               </p>
             )}
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg border border-emerald-200 bg-white p-3.5 text-xs text-[#102B52]">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-emerald-200 bg-white p-4 text-xs text-[#102B52] print:border-[#102B52]">
+              <div>
+                <dt className="text-[#4A586E]">Institution</dt>
+                <dd className="font-bold">Sigma Public School, Khordha</dd>
+              </div>
               <div>
                 <dt className="text-[#4A586E]">Item</dt>
                 <dd className="font-bold">Admission Form Fee ({data.applyingClass})</dd>
               </div>
               <div>
-                <dt className="text-[#4A586E]">Amount</dt>
-                <dd className="font-bold">₹{amountInr}</dd>
-              </div>
-              <div>
-                <dt className="text-[#4A586E]">Payment reference</dt>
+                <dt className="text-[#4A586E]">Form Purchase Reference</dt>
                 <dd className="font-mono font-bold">{data.paymentReference}</dd>
               </div>
               <div>
-                <dt className="text-[#4A586E]">Academic session</dt>
+                <dt className="text-[#4A586E]">
+                  {data.verificationType === "MANUAL_BANK_VERIFIED"
+                    ? "Bank-Verified UTR / Reference"
+                    : data.verificationType === "AUTOMATIC_PG"
+                      ? "Gateway Transaction Reference"
+                      : "Verified Reference"}
+                </dt>
+                <dd className="font-mono font-bold">
+                  {data.verificationType === "MANUAL_BANK_VERIFIED"
+                    ? data.utrReference || "Bank Verified"
+                    : data.gatewayTransactionRef || data.utrReference || "Gateway Verified"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Amount Paid</dt>
+                <dd className="font-bold">₹{amountInr} {data.currency}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Verified Payment Method</dt>
+                <dd className="font-bold uppercase">
+                  {data.paymentMethod === "direct_upi" ? "UPI (Direct Bank Verified)" : "UPI"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Academic Session</dt>
                 <dd className="font-bold">{data.academicSession}</dd>
               </div>
               <div>
-                <dt className="text-[#4A586E]">Payment status</dt>
+                <dt className="text-[#4A586E]">Parent Email</dt>
+                <dd className="font-mono font-medium">{data.maskedParentEmail || "Registered Email"}</dd>
+              </div>
+              <div>
+                <dt className="text-[#4A586E]">Payment Status</dt>
                 <dd className="font-bold text-emerald-800">Verified</dd>
               </div>
               <div>
-                <dt className="text-[#4A586E]">Verified at</dt>
+                <dt className="text-[#4A586E]">Payment / Verification Date</dt>
                 <dd className="font-medium">
                   {data.verifiedAt
                     ? new Date(data.verifiedAt).toLocaleString("en-IN")
-                    : "Verified"}
+                    : data.paidAt
+                      ? new Date(data.paidAt).toLocaleString("en-IN")
+                      : "Verified"}
                 </dd>
               </div>
             </dl>
@@ -342,6 +388,11 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
             Your submitted UPI reference is awaiting bank-record verification by the
             School Office. The Online Admission Form unlocks automatically once verified.
           </p>
+          {data.utrReference && (
+            <p className="text-xs font-mono text-amber-950">
+              Parent-Submitted UTR (Unverified Claim): <strong>{data.utrReference}</strong>
+            </p>
+          )}
         </div>
       )}
 
@@ -454,6 +505,56 @@ export function PaymentStatusClient({ reference }: { reference: string }) {
             <span>Return to Purchase Admission Form</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
+        </div>
+      )}
+
+      {/* Event-Based 6-Step Payment Lifecycle Timeline */}
+      {data.timeline && data.timeline.length > 0 && (
+        <div className="no-print rounded-xl border border-[#DBD5C9] bg-white p-4 sm:p-5">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#4A586E] mb-3">
+            Payment Verification Timeline
+          </p>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {data.timeline.map((step, idx) => (
+              <li
+                key={step.key}
+                className={`flex flex-col justify-between gap-1 rounded-lg border px-3 py-2.5 text-xs ${
+                  step.error
+                    ? "border-red-200 bg-red-50 text-red-900"
+                    : step.completed
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : step.active
+                        ? "border-amber-300 bg-amber-50 text-amber-950"
+                        : "border-[#E8E3DA] bg-[#FAF8F4] text-[#64748B]"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-semibold">
+                  <span
+                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                      step.error
+                        ? "bg-red-600 text-white"
+                        : step.completed
+                          ? "bg-emerald-600 text-white"
+                          : step.active
+                            ? "bg-[#D9A441] text-[#102B52]"
+                            : "bg-[#DBD5C9] text-[#475569]"
+                    }`}
+                  >
+                    {step.completed ? "✓" : idx + 1}
+                  </span>
+                  <span>{step.label}</span>
+                </div>
+                {step.timestamp && (
+                  <span className="pl-7 text-[10px] opacity-80">
+                    {new Date(step.timestamp).toLocaleString("en-IN", {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
         </div>
       )}
 
