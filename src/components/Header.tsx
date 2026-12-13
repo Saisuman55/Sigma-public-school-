@@ -169,8 +169,11 @@ export function Header({ settings }: { settings: SchoolSettings }) {
       </div>
 
       {/* Main Translucent Navbar */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-        <Link href="/" className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl sm:gap-3.5 lg:flex-initial">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-6 xl:px-8">
+        <Link
+          href="/"
+          className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-xl sm:gap-3 lg:flex-initial lg:shrink-0"
+        >
           <SchoolLogo
             logoUrl={settings.logo_url}
             schoolName={settings.school_name}
@@ -179,19 +182,19 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="min-w-0">
             <span
               translate="no"
-              className="block truncate font-heading text-lg font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-3xl lg:text-[34px]"
+              className="block truncate font-heading text-lg font-extrabold tracking-tight leading-tight text-white transition-colors group-hover:text-[#F6D58E] sm:text-2xl lg:overflow-visible lg:whitespace-nowrap lg:text-[22px] xl:text-[26px]"
             >
               {settings.school_name}
             </span>
-            <span className="mt-0.5 block truncate text-[11px] font-semibold tracking-wide text-[#F4D08A] sm:text-[13px]">
+            <span className="mt-0.5 block truncate text-[11px] font-semibold tracking-wide text-[#F4D08A] sm:text-xs lg:overflow-visible lg:whitespace-nowrap xl:text-[13px]">
               Affiliated to CBSE, New Delhi • Est. {settings.established_year}
             </span>
           </div>
         </Link>
 
         {/* Desktop Nav + Admissions CTA */}
-        <div className="hidden items-center gap-5 lg:flex">
-          <nav aria-label="Main navigation" className="flex items-center gap-5">
+        <div className="hidden items-center gap-3 xl:gap-5 lg:flex">
+          <nav aria-label="Main navigation" className="flex items-center gap-3 xl:gap-4">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href;
               return (
@@ -200,7 +203,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "py-2 text-sm transition-colors duration-150",
+                    "whitespace-nowrap py-2 text-[13px] xl:text-sm transition-colors duration-150",
                     active
                       ? "border-b-2 border-[#D9A441] font-semibold text-[#F6D58E]"
                       : "border-b-2 border-transparent font-medium text-slate-100 hover:border-[#D9A441]/50 hover:text-white"
@@ -215,7 +218,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/admissions/apply"
-              className="group sps-btn sps-btn-primary inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-3.5 py-2 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
+              className="group sps-btn sps-btn-primary inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#F4D08A] bg-[#D9A441] px-2.5 xl:px-3.5 py-2 text-xs xl:text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#E5B354] hover:shadow-md"
             >
               <FileCheck2
                 className="h-3.5 w-3.5 text-[#102B52] transition-transform duration-150 motion-safe:group-hover:scale-110"
@@ -226,7 +229,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
 
             <Link
               href="/admissions"
-              className="group sps-btn inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-3.5 py-2 text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
+              className="group sps-btn inline-flex min-h-[42px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#F4D08A]/75 bg-[#1D4F91] px-2.5 xl:px-3.5 py-2 text-xs xl:text-sm font-bold text-white shadow-xs hover:border-[#F4D08A] hover:bg-[#235BA6]"
             >
               <span>Admission Enquiry</span>
               <ArrowRight
