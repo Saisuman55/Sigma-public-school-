@@ -20,11 +20,13 @@ export default async function AdminNoticesPage() {
     supabase
       .from("notices_events")
       .select("*")
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .limit(200),
     supabase
       .from("gallery_items")
       .select("*")
-      .order("created_at", { ascending: false }),
+      .order("created_at", { ascending: false })
+      .limit(200),
   ]);
 
   if (nRes.data) notices = nRes.data as NoticeEvent[];

@@ -20,11 +20,29 @@ export interface DashboardEnquiryRow {
   created_at: string;
 }
 
+export interface DashboardApplicationRow {
+  id: string;
+  reference_no: string;
+  student_name: string;
+  applying_class: string;
+  father_name: string;
+  mother_name: string;
+  guardian_name: string;
+  primary_mobile: string;
+  form_status?: string;
+  physical_verification_status?: string;
+  admission_decision?: string;
+  created_at: string;
+}
+
 export function AdminDashboardEnquirySearch({
   enquiries,
+  applications = [],
 }: {
   enquiries: DashboardEnquiryRow[];
+  applications?: DashboardApplicationRow[];
 }) {
+  const [view, setView] = useState<"enquiries" | "applications">("enquiries");
   const [query, setQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -47,16 +65,53 @@ export function AdminDashboardEnquirySearch({
       .slice(0, 20);
   }, [enquiries, normalized]);
 
+  const appMatches = useMemo(() => {
+    if (!normalized) {
+      return applications.slice(0, 5);
+    }
+    return applications
+      .filter((app) => {
+        const parent = `${app.father_name} ${app.mother_name} ${app.guardian_name}`.toLowerCase();
+        return (
+          app.student_name.toLowerCase().includes(normalized) ||
+          app.reference_no.toLowerCase().includes(normalized) ||
+          app.primary_mobile.includes(normalized) ||
+          app.applying_class.toLowerCase().includes(normalized) ||
+          parent.includes(normalized)
+        );
+      })
+      .slice(0, 20);
+  }, [applications, normalized]);
+
   return (
     <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5CDBE] pb-3">
-        <h2 className="font-heading text-base font-bold text-[#102B52]">
-          {normalized
-            ? `Matching Enquiries (${matches.length})`
-            : "Recent Admission Enquiries"}
-        </h2>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setView("enquiries")}
+            className={`sps-btn min-h-9 rounded-lg px-3 text-xs font-bold cursor-pointer ${
+              view === "enquiries"
+                ? "bg-[#102B52] text-white"
+                : "bg-[#EFECE4] text-[#102B52] hover:bg-[#D4CCB9]"
+            }`}
+          >
+            Enquiries ({normalized ? matches.length : enquiries.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("applications")}
+            className={`sps-btn min-h-9 rounded-lg px-3 text-xs font-bold cursor-pointer ${
+              view === "applications"
+                ? "bg-[#102B52] text-white"
+                : "bg-[#EFECE4] text-[#102B52] hover:bg-[#D4CCB9]"
+            }`}
+          >
+            Admission Forms ({normalized ? appMatches.length : applications.length})
+          </button>
+        </div>
         <Link
-          href="/admin/enquiries"
+          href={view === "applications" ? "/admin/admissions" : "/admin/enquiries"}
           className="sps-btn inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-bold text-[#1D4F91] hover:underline"
         >
           View all →
@@ -89,7 +144,43 @@ export function AdminDashboardEnquirySearch({
         )}
       </div>
 
-      {matches.length === 0 ? (
+      {view === "applications" ? (
+        appMatches.length === 0 ? (
+          <p className="py-6 text-sm text-[#4A586E]">
+            {normalized
+              ? `No admission forms matched "${query.trim()}".`
+              : "No admission forms submitted yet."}
+          </p>
+        ) : (
+          <ul className="divide-y divide-[#E4DDD0]">
+            {appMatches.map((app) => (
+              <li key={app.id} className="py-2.5">
+                <Link
+                  href={`/admin/admissions/${app.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg p-1.5 text-xs hover:bg-[#EFECE4] transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#102B52] truncate">
+                      {app.student_name} — {app.applying_class}
+                    </p>
+                    <p className="text-[#4A586E] truncate">
+                      {app.reference_no} •{" "}
+                      {app.father_name || app.mother_name || app.guardian_name || "Parent"} •{" "}
+                      {app.primary_mobile}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-[#102B52]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#102B52] capitalize">
+                    {(app.admission_decision && app.admission_decision !== "not_decided"
+                      ? app.admission_decision
+                      : app.physical_verification_status || "submitted"
+                    ).replaceAll("_", " ")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : matches.length === 0 ? (
         <p className="py-6 text-sm text-[#4A586E]">
           {normalized
             ? `No enquiries matched "${query}".`

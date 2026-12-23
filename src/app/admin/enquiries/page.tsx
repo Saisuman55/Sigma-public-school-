@@ -7,13 +7,25 @@ import type { AdmissionEnquiry } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminEnquiriesPage() {
+const PAGE_SIZE = 25;
+
+export default async function AdminEnquiriesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ page?: string }>;
+}) {
   const { role, supabase } = await requireAdminPage([
     "SUPER_ADMIN",
     "SCHOOL_ADMIN",
     "ADMISSION_OFFICER",
     "VIEWER",
   ]);
+
+  const resolvedParams = searchParams ? await searchParams : {};
+  const rawPage = Number.parseInt(resolvedParams.page || "1", 10);
+  const currentPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+  const fromIdx = (currentPage - 1) * PAGE_SIZE;
+  const toIdx = fromIdx + PAGE_SIZE - 1;
 
   let enquiries: AdmissionEnquiry[] = [];
   let totalCount = 0;
@@ -27,7 +39,7 @@ export default async function AdminEnquiriesPage() {
       { count: "exact" }
     )
     .order("created_at", { ascending: false })
-    .range(0, 24);
+    .range(fromIdx, toIdx);
 
   if (error) {
     loadError = "Unable to load admission enquiries. Please try refreshing.";
@@ -118,6 +130,8 @@ export default async function AdminEnquiriesPage() {
     <AdminEnquiriesClient
       initialEnquiries={enquiries}
       initialTotalCount={totalCount}
+      currentPage={currentPage}
+      pageSize={PAGE_SIZE}
       initialError={loadError}
       linkedByEnquiryId={linkedByEnquiryId}
     />

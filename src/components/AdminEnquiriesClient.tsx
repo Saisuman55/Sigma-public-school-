@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   CheckCircle2,
   Download,
@@ -47,15 +48,26 @@ const STATUS_OPTIONS: EnquiryStatus[] = [
 export function AdminEnquiriesClient({
   initialEnquiries,
   initialTotalCount,
+  currentPage = 1,
+  pageSize = 25,
   initialError,
   linkedByEnquiryId = {},
 }: {
   initialEnquiries: AdmissionEnquiry[];
   initialTotalCount?: number;
+  currentPage?: number;
+  pageSize?: number;
   initialError?: string;
   linkedByEnquiryId?: Record<string, LinkedAdmissionSummary[]>;
 }) {
   const [enquiries, setEnquiries] = useState<AdmissionEnquiry[]>(initialEnquiries);
+
+  useEffect(() => {
+    setEnquiries(initialEnquiries);
+  }, [initialEnquiries]);
+
+  const totalCount = initialTotalCount ?? enquiries.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
   const [statusFilter, setStatusFilter] = useState<"ALL" | EnquiryStatus>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -860,6 +872,41 @@ export function AdminEnquiriesClient({
           </div>
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3AA96] bg-[#FAF8F4] px-4 py-3 text-xs">
+          <span className="font-semibold text-[#4A586E]">
+            Page {currentPage} of {totalPages} ({totalCount} total enquiries)
+          </span>
+          <div className="flex items-center gap-2">
+            {currentPage > 1 ? (
+              <Link
+                href={`/admin/enquiries?page=${currentPage - 1}`}
+                className="sps-btn inline-flex min-h-11 items-center rounded-lg border border-[#9E947E] bg-white px-3.5 font-bold text-[#102B52] hover:bg-[#EFECE4]"
+              >
+                ← Previous
+              </Link>
+            ) : (
+              <span className="inline-flex min-h-11 items-center rounded-lg border border-[#DBD5C9] bg-[#EFECE4] px-3.5 font-semibold text-[#94A3B8]">
+                ← Previous
+              </span>
+            )}
+            {currentPage < totalPages ? (
+              <Link
+                href={`/admin/enquiries?page=${currentPage + 1}`}
+                className="sps-btn inline-flex min-h-11 items-center rounded-lg bg-[#102B52] px-3.5 font-bold text-white hover:bg-[#1D4F91]"
+              >
+                Next →
+              </Link>
+            ) : (
+              <span className="inline-flex min-h-11 items-center rounded-lg border border-[#DBD5C9] bg-[#EFECE4] px-3.5 font-semibold text-[#94A3B8]">
+                Next →
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Parent / Student Full Details & Linked Documents Modal */}
       {detailEnquiry && (
         <div
