@@ -3,6 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Mail, Phone, Search, X } from "lucide-react";
+import {
+  formatEnquiryStatus,
+  getEnquiryStatusBadgeClass,
+} from "@/lib/admin-labels";
 
 export interface DashboardEnquiryRow {
   id: string;
@@ -119,8 +123,12 @@ export function AdminDashboardEnquirySearch({
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="rounded-md bg-[#E4DDD0] px-2 py-0.5 text-[11px] font-bold text-[#102B52]">
-                      {enq.status}
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${getEnquiryStatusBadgeClass(
+                        enq.status
+                      )}`}
+                    >
+                      {formatEnquiryStatus(enq.status)}
                     </span>
                     <ChevronDown
                       className={`h-4 w-4 text-[#4A586E] transition-transform duration-150 ${

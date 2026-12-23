@@ -11,6 +11,11 @@ import {
 } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/admin-guard";
 import {
+  formatAdminRole,
+  formatAuditAction,
+  formatResourceType,
+} from "@/lib/admin-labels";
+import {
   AdminDashboardEnquirySearch,
   type DashboardEnquiryRow,
 } from "@/components/AdminDashboardEnquirySearch";
@@ -92,7 +97,7 @@ export default async function AdminDashboardPage() {
           <p className="mt-1 text-sm text-[#4A586E]">
             Signed in with role{" "}
             <span className="inline-flex rounded-md bg-[#102B52] px-2 py-0.5 text-xs font-bold text-[#F4D08A]">
-              {role}
+              {formatAdminRole(role)}
             </span>
           </p>
         </div>
@@ -245,9 +250,12 @@ export default async function AdminDashboardPage() {
                   className="flex items-center justify-between gap-3 py-3 text-xs"
                 >
                   <div>
-                    <p className="font-bold text-[#102B52]">{log.action}</p>
+                    <p className="font-bold text-[#102B52]">
+                      {formatAuditAction(log.action)}
+                    </p>
                     <p className="text-[#4A586E]">
-                      {log.actor_role} • {log.resource_type}
+                      {formatAdminRole(log.actor_role)} •{" "}
+                      {formatResourceType(log.resource_type)}
                     </p>
                   </div>
                   <span className="text-[#4A586E]">

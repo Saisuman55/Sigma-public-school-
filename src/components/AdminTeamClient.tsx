@@ -10,6 +10,12 @@ import {
   UserPlus,
 } from "lucide-react";
 import type { AdminRole } from "@/lib/auth/admin-guard";
+import {
+  formatAdminRole,
+  formatAuditAction,
+  formatOutboxStatus,
+  formatResourceType,
+} from "@/lib/admin-labels";
 
 export interface AdminUserRow {
   id: string;
@@ -504,7 +510,7 @@ export function AdminTeamClient({
                               : "bg-red-100 text-red-900"
                         }`}
                       >
-                        {job.status}
+                        {formatOutboxStatus(job.status)}
                       </span>
                     </td>
                     <td className="py-2 pr-3 text-[#4A586E]">
@@ -553,13 +559,13 @@ export function AdminTeamClient({
                       })}
                     </td>
                     <td className="py-2 pr-3 font-semibold text-[#102B52]">
-                      {log.actor_role}
+                      {formatAdminRole(log.actor_role)}
                     </td>
                     <td className="py-2 pr-3 font-bold text-[#1D4F91]">
-                      {log.action}
+                      {formatAuditAction(log.action)}
                     </td>
                     <td className="py-2 text-[#1E2A3A]">
-                      {log.resource_type}
+                      {formatResourceType(log.resource_type)}
                       {log.resource_id ? ` (${log.resource_id.slice(0, 12)})` : ""}
                     </td>
                   </tr>

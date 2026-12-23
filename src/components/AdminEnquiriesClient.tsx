@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Download,
-  FileText,
   Loader2,
   MessageCircle,
   Phone,
@@ -13,29 +12,13 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import {
+  formatEnquiryStatus,
+  getEnquiryStatusBadgeClass,
+} from "@/lib/admin-labels";
 import { buildSafeCsv } from "@/lib/csv";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { AdmissionEnquiry, EnquiryStatus } from "@/lib/types";
-
-export interface LinkedAdmissionDocumentSummary {
-  id: string;
-  document_type: string;
-  original_file_name: string;
-  copy_review_status: string;
-  original_verification_status: string;
-}
-
-export interface LinkedAdmissionSummary {
-  id: string;
-  reference_no: string;
-  student_name: string;
-  applying_class: string;
-  status: string;
-  physical_verification_status?: string;
-  admission_decision?: string;
-  created_at: string;
-  documents: LinkedAdmissionDocumentSummary[];
-}
 
 const STATUS_OPTIONS: EnquiryStatus[] = [
   "NEW",
@@ -51,14 +34,12 @@ export function AdminEnquiriesClient({
   currentPage = 1,
   pageSize = 25,
   initialError,
-  linkedByEnquiryId = {},
 }: {
   initialEnquiries: AdmissionEnquiry[];
   initialTotalCount?: number;
   currentPage?: number;
   pageSize?: number;
   initialError?: string;
-  linkedByEnquiryId?: Record<string, LinkedAdmissionSummary[]>;
 }) {
   const [enquiries, setEnquiries] = useState<AdmissionEnquiry[]>(initialEnquiries);
 
@@ -73,29 +54,16 @@ export function AdminEnquiriesClient({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [detailEnquiry, setDetailEnquiry] = useState<AdmissionEnquiry | null>(null);
-  const [docDownloadBusyId, setDocDownloadBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(initialError || "");
 
-  const openDocument = async (docId: string) => {
-    setDocDownloadBusyId(docId);
-    try {
-      const res = await fetch(
-        `/api/admin/admissions/documents/${encodeURIComponent(docId)}/download`,
-        { cache: "no-store", credentials: "same-origin" }
-      );
-      const data = (await res.json().catch(() => null)) as {
-        signedUrl?: string;
-        error?: string;
-      } | null;
-      if (res.ok && data?.signedUrl) {
-        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
-      } else {
-        setFeedback(data?.error || "Unable to open document.");
-      }
-    } finally {
-      setDocDownloadBusyId(null);
-    }
-  };
+  useEffect(() => {
+    if (!detailEnquiry) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDetailEnquiry(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailEnquiry]);
 
   const filtered = useMemo(() => {
     return enquiries.filter((item) => {
@@ -529,7 +497,7 @@ export function AdminEnquiriesClient({
           <option value="ALL">All Statuses</option>
           {STATUS_OPTIONS.map((st) => (
             <option key={st} value={st}>
-              {st}
+              {formatEnquiryStatus(st)}
             </option>
           ))}
         </select>
@@ -580,7 +548,7 @@ export function AdminEnquiriesClient({
                 >
                   {STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
-                      {st}
+                      {formatEnquiryStatus(st)}
                     </option>
                   ))}
                 </select>
@@ -718,11 +686,13 @@ export function AdminEnquiriesClient({
                       <span className="font-mono text-xs font-bold text-[#1D4F91]">
                         {item.reference_number}
                       </span>
-                      {(linkedByEnquiryId[item.id]?.length ?? 0) > 0 && (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
-                          Also Submitted Admission Form ({linkedByEnquiryId[item.id].length})
-                        </span>
-                      )}
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${getEnquiryStatusBadgeClass(
+                          item.status
+                        )}`}
+                      >
+                        {formatEnquiryStatus(item.status)}
+                      </span>
                     </div>
                     <h2 className="mt-1 font-heading text-base font-bold text-[#102B52] break-words">
                       <button
@@ -749,7 +719,7 @@ export function AdminEnquiriesClient({
                         onClick={() => setDetailEnquiry(item)}
                         className="font-semibold text-[#1D4F91] underline cursor-pointer"
                       >
-                        View Full Details &amp; Docs
+                        View Details
                       </button>
                     </p>
                     <div className="mt-2.5 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -787,7 +757,7 @@ export function AdminEnquiriesClient({
                   >
                     {STATUS_OPTIONS.map((st) => (
                       <option key={st} value={st}>
-                        {st}
+                        {formatEnquiryStatus(st)}
                       </option>
                     ))}
                   </select>
@@ -971,70 +941,14 @@ export function AdminEnquiriesClient({
               )}
             </div>
 
-            <div className="space-y-3">
-              <h3 className="font-heading text-sm font-bold text-[#102B52]">
-                Linked Admission Form Applications &amp; Uploaded Documents
-              </h3>
-              {(linkedByEnquiryId[detailEnquiry.id]?.length ?? 0) === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#B3AA96] bg-[#EFECE4] p-4 text-xs text-[#4A586E]">
-                  Enquiry Only — This parent has not submitted an online admission form yet.
-                </p>
-              ) : (
-                linkedByEnquiryId[detailEnquiry.id].map((app) => (
-                  <div
-                    key={app.id}
-                    className="rounded-xl border border-[#B3AA96] bg-white p-4 space-y-3 text-xs"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-mono font-bold text-[#1D4F91]">
-                          {app.reference_no}
-                        </span>
-                        <span className="ml-2 font-bold text-[#102B52]">
-                          {app.student_name} ({app.applying_class})
-                        </span>
-                        <p className="text-[#4A586E]">
-                          Status: {app.status} • Originals:{" "}
-                          {app.physical_verification_status || "pending"} • Decision:{" "}
-                          {app.admission_decision || "not_decided"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {app.documents.length > 0 ? (
-                      <div className="space-y-1.5 border-t border-[#DBD5C9] pt-2.5">
-                        <p className="font-bold text-[#102B52]">Uploaded Documents:</p>
-                        {app.documents.map((doc) => (
-                          <div
-                            key={doc.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FAF8F4] px-3 py-2 border border-[#DBD5C9]"
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              <FileText className="h-3.5 w-3.5 shrink-0 text-[#1D4F91]" />
-                              <span className="font-semibold text-[#102B52]">
-                                {doc.document_type}
-                              </span>
-                              <span className="truncate text-[#4A586E]">
-                                ({doc.original_file_name})
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              disabled={docDownloadBusyId === doc.id}
-                              onClick={() => void openDocument(doc.id)}
-                              className="sps-btn inline-flex items-center gap-1 rounded-md border border-[#102B52] bg-white px-2.5 py-1 text-[11px] font-bold text-[#102B52] hover:bg-[#EFECE4] cursor-pointer"
-                            >
-                              {docDownloadBusyId === doc.id ? "Opening…" : "View / Download"}
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-[#64748B]">No documents uploaded on this application.</p>
-                    )}
-                  </div>
-                ))
-              )}
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#DDD7CA] pt-3">
+              <button
+                type="button"
+                onClick={() => setDetailEnquiry(null)}
+                className="sps-btn inline-flex min-h-10 items-center rounded-lg border border-[#9E947E] bg-[#E4DDD0] px-4 py-2 text-xs font-bold text-[#102B52] hover:bg-[#D4CCB9] cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>
