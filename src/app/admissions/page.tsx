@@ -108,16 +108,24 @@ export default async function AdmissionsPage() {
         breadcrumb="Admissions"
         subtitle="Enquire for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X) admissions in Khordha."
       >
-        <a
-          href="#enquiry-form"
-          className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
-        >
-          <span>Open Online Enquiry Form</span>
-          <ArrowRight
-            className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </a>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="#enquiry-form"
+            className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
+          >
+            <span>Open Online Enquiry Form</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </a>
+          <Link
+            href="/admissions/status"
+            className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
+          >
+            <span>Track Application Status</span>
+          </Link>
+        </div>
       </PageBanner>
 
       {/* Process Band */}

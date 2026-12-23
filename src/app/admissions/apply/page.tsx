@@ -69,6 +69,12 @@ export default async function AdmissionsApplyPage() {
           >
             <span>RTE Section 12(1)(c) Info</span>
           </Link>
+          <Link
+            href="/admissions/status"
+            className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+          >
+            <span>Track Application Status</span>
+          </Link>
         </div>
       </PageBanner>
 
