@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bell,
-  ClipboardList,
   FileCheck2,
   Image as ImageIcon,
   Inbox,
@@ -13,7 +12,6 @@ import {
 import { requireAdminPage } from "@/lib/auth/admin-guard";
 import {
   AdminDashboardEnquirySearch,
-  type DashboardApplicationRow,
   type DashboardEnquiryRow,
 } from "@/components/AdminDashboardEnquirySearch";
 
@@ -21,22 +19,16 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   const { role, supabase } = await requireAdminPage();
-  const canViewAdmissions = ["SUPER_ADMIN", "SCHOOL_ADMIN", "ADMISSION_OFFICER"].includes(
-    role
-  );
 
   const [
     enquiriesAll,
     enquiriesNew,
-    applicationsAll,
-    applicationsPendingDocs,
     noticesPublished,
     galleryVerified,
     galleryPending,
     outboxSent,
     outboxAttention,
     recentEnquiriesRes,
-    recentAppsRes,
     recentAuditRes,
   ] = await Promise.all([
     supabase.from("admission_enquiries").select("id", { count: "exact", head: true }),
@@ -44,15 +36,6 @@ export default async function AdminDashboardPage() {
       .from("admission_enquiries")
       .select("id", { count: "exact", head: true })
       .eq("status", "NEW"),
-    canViewAdmissions
-      ? supabase.from("admission_applications").select("id", { count: "exact", head: true })
-      : Promise.resolve({ count: 0 }),
-    canViewAdmissions
-      ? supabase
-          .from("admission_applications")
-          .select("id", { count: "exact", head: true })
-          .in("physical_verification_status", ["pending", "not_started", "partially_verified"])
-      : Promise.resolve({ count: 0 }),
     supabase
       .from("notices_events")
       .select("id", { count: "exact", head: true })
@@ -81,15 +64,6 @@ export default async function AdminDashboardPage() {
       )
       .order("created_at", { ascending: false })
       .limit(50),
-    canViewAdmissions
-      ? supabase
-          .from("admission_applications")
-          .select(
-            "id, reference_no, student_name, applying_class, father_name, mother_name, guardian_name, primary_mobile, form_status, physical_verification_status, admission_decision, created_at"
-          )
-          .order("created_at", { ascending: false })
-          .limit(25)
-      : Promise.resolve({ data: [] }),
     supabase
       .from("admin_audit_logs")
       .select("id, actor_role, action, resource_type, created_at")
@@ -99,8 +73,6 @@ export default async function AdminDashboardPage() {
 
   const totalEnquiries = enquiriesAll.count ?? 0;
   const newEnquiries = enquiriesNew.count ?? 0;
-  const totalApplications = applicationsAll.count ?? 0;
-  const pendingDocsApplications = applicationsPendingDocs.count ?? 0;
   const publishedNotices = noticesPublished.count ?? 0;
   const verifiedGallery = galleryVerified.count ?? 0;
   const pendingGallery = galleryPending.count ?? 0;
@@ -108,7 +80,6 @@ export default async function AdminDashboardPage() {
   const failedEmails = outboxAttention.count ?? 0;
 
   const recentEnquiries = (recentEnquiriesRes.data ?? []) as DashboardEnquiryRow[];
-  const recentApplications = (recentAppsRes.data ?? []) as DashboardApplicationRow[];
   const recentAudits = recentAuditRes.data ?? [];
 
   return (
@@ -135,13 +106,13 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           href="/admin/enquiries"
           className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-5 hover:border-[#102B52] transition-colors"
         >
           <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#4A586E]">
-            <span>Enquiries Only</span>
+            <span>Admission Enquiries</span>
             <Inbox className="h-4 w-4 text-[#1D4F91]" />
           </div>
           <p className="mt-2 font-heading text-3xl font-extrabold text-[#102B52]">
@@ -149,22 +120,6 @@ export default async function AdminDashboardPage() {
           </p>
           <p className="mt-1 text-xs font-semibold text-amber-800">
             {newEnquiries} awaiting first follow-up
-          </p>
-        </Link>
-
-        <Link
-          href="/admin/admissions"
-          className="rounded-xl border-2 border-[#D9A441] bg-[#FAF8F4] p-5 hover:border-[#102B52] transition-colors"
-        >
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#102B52]">
-            <span>Admission Forms</span>
-            <ClipboardList className="h-4 w-4 text-[#102B52]" />
-          </div>
-          <p className="mt-2 font-heading text-3xl font-extrabold text-[#102B52]">
-            {totalApplications}
-          </p>
-          <p className="mt-1 text-xs font-semibold text-[#1D4F91]">
-            {pendingDocsApplications} pending verification
           </p>
         </Link>
 
@@ -264,10 +219,7 @@ export default async function AdminDashboardPage() {
 
       {/* Enquiry Search & Details + Recent Audit Activity */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <AdminDashboardEnquirySearch
-          enquiries={recentEnquiries}
-          applications={recentApplications}
-        />
+        <AdminDashboardEnquirySearch enquiries={recentEnquiries} />
 
         <div className="rounded-xl border border-[#B3AA96] bg-[#FAF8F4] p-5">
           <div className="flex items-center justify-between border-b border-[#D5CDBE] pb-3">
