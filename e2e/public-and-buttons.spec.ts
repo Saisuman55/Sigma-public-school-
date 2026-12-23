@@ -6,6 +6,9 @@ const PUBLIC_ROUTES = [
   "/academics",
   "/activities",
   "/admissions",
+  "/admissions/enquiry",
+  "/admissions/status",
+  "/calendar",
   "/contact",
   "/facilities",
   "/gallery",
@@ -63,7 +66,7 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     // FloatingQuickActions
     const enquiryDock = page.getByRole("link", { name: /new admission enquiry/i });
     await expect(enquiryDock).toBeVisible();
-    await expect(enquiryDock).toHaveAttribute("href", "/admissions#enquiry-form");
+    await expect(enquiryDock).toHaveAttribute("href", "/admissions/enquiry");
 
     // Scroll down -> ScrollToTopButton appears and scrolls back to top
     await page.evaluate(() => window.scrollTo(0, 1200));
@@ -114,11 +117,11 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     await page.goto("/admissions", { waitUntil: "load" });
 
     // BilingualAdmissionSummary toggle
-    const odiaBtn = page.getByRole("tab", { name: /ଓଡ଼ିଆ/i });
+    const odiaBtn = page.getByRole("tab", { name: "ଓଡ଼ିଆ (Odia)" });
     await expect(odiaBtn).toBeVisible();
     await odiaBtn.click();
     await expect(page.getByText(/ନାମଲେଖା ସୂଚନା/i)).toBeVisible();
-    await page.getByRole("tab", { name: /English/i }).click();
+    await page.getByRole("tab", { name: "English", exact: true }).first().click();
 
     // ParentFaqAccordion search + clear
     const faqSearch = page.getByPlaceholder(/search admission questions/i);
@@ -128,7 +131,9 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     await clearBtn.click();
     await expect(faqSearch).toHaveValue("");
 
-    // AdmissionEnquiryForm native HTML5 required constraint on empty submit
+    // Navigate to dedicated Admission Enquiry page and verify HTML5 required constraint
+    await page.getByRole("link", { name: /go to enquiry form/i }).click();
+    await expect(page).toHaveURL(/\/admissions\/enquiry/);
     await page.getByRole("button", { name: /submit admission enquiry/i }).click();
     const isParentMissing = await page
       .locator("#parent_name")
