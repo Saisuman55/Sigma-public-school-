@@ -98,7 +98,6 @@ export function Footer({ settings }: { settings: SchoolSettings }) {
                 { href: "/calendar", label: "Academic Calendar" },
                 { href: "/admissions", label: "Admissions" },
                 { href: "/admissions/enquiry", label: "Admission Enquiry" },
-                { href: "/admissions/status", label: "Track Application" },
                 { href: "/contact", label: "Contact Us" },
               ].map((item) => (
                 <li key={item.href}>

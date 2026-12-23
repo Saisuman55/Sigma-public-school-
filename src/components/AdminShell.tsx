@@ -4,22 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  AlertCircle,
   Bell,
-  ClipboardList,
   ExternalLink,
   FileCheck2,
-  FileSearch,
-  FolderCheck,
   Inbox,
   LayoutDashboard,
   Loader2,
   LogOut,
   Menu,
-  Receipt,
   Settings,
   Shield,
-  UserCheck,
 } from "lucide-react";
 import { Sheet } from "@/components/ui/sheet";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
@@ -31,16 +25,6 @@ const ADMIN_LINKS = [
   { href: "/admin/disclosure", label: "Public Disclosure", icon: FileCheck2 },
   { href: "/admin/settings", label: "School Settings", icon: Settings },
   { href: "/admin/team", label: "Team, Outbox & Audit", icon: Shield },
-];
-
-const ADMISSION_LINKS = [
-  { href: "/admin/admissions", label: "Admission Dashboard", icon: ClipboardList },
-  { href: "/admin/admissions/purchased", label: "Incomplete / Draft Forms", icon: Receipt },
-  { href: "/admin/admissions/submitted", label: "Submitted Applications", icon: FileCheck2 },
-  { href: "/admin/admissions/documents", label: "Uploaded Documents", icon: FileSearch },
-  { href: "/admin/admissions/verification", label: "Original Verification", icon: FolderCheck },
-  { href: "/admin/admissions/clarification", label: "Awaiting Clarification", icon: AlertCircle },
-  { href: "/admin/admissions/decisions", label: "Admission Decisions", icon: UserCheck },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -78,37 +62,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={`sps-btn flex min-h-[46px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
-                active
-                  ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
-                  : isMobileDrawer
-                    ? "text-[#1E2A3A] hover:bg-[#D4CCB9]"
-                    : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-
-        <div className="pt-4 pb-1 px-3">
-          <p
-            className={`text-[10px] font-bold uppercase tracking-wider ${
-              isMobileDrawer ? "text-[#4A586E]" : "text-[#E8C57B]"
-            }`}
-          >
-            Admission Management
-          </p>
-        </div>
-
-        {ADMISSION_LINKS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`sps-btn flex min-h-[42px] items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium ${
                 active
                   ? "bg-[#D9A441] text-[#102B52] font-bold shadow-xs"
                   : isMobileDrawer

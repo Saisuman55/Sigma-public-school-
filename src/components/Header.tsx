@@ -150,17 +150,6 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               </a>
             ))}
 
-            <Link
-              href="/admissions/apply"
-              className="group sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs hover:bg-[#E5B354] sm:text-xs"
-            >
-              <FileCheck2
-                className="h-3.5 w-3.5 shrink-0 text-[#102B52] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
-                aria-hidden="true"
-              />
-              <span>Admission Form</span>
-            </Link>
-
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
@@ -307,17 +296,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
               <span>Mandatory Public Disclosure</span>
             </Link>
             <Link
-              href="/admissions/apply"
-              className="group sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#102B52] bg-[#1D4F91] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#102B52]"
-            >
-              <FileCheck2
-                className="h-4 w-4 text-[#F4D08A]"
-                aria-hidden="true"
-              />
-              <span>Admission Form</span>
-            </Link>
-            <Link
-              href="/admissions"
+              href="/admissions/enquiry"
               className="sps-btn sps-btn-primary flex min-h-[48px] items-center justify-center rounded-xl bg-[#102B52] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#1D4F91]"
             >
               Admission Enquiry
@@ -348,18 +327,7 @@ export function Header({ settings }: { settings: SchoolSettings }) {
                       <span>Call Office</span>
                     </a>
                   )}
-                <Link
-              href="/admissions/apply"
-              className="group sps-btn sps-btn-primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#F4D08A] bg-[#D9A441] px-2.5 py-1 text-[11px] font-bold text-[#102B52] shadow-xs hover:bg-[#E5B354] sm:text-xs"
-            >
-              <FileCheck2
-                className="h-3.5 w-3.5 shrink-0 text-[#102B52] transition-transform duration-150 ease-[var(--ease-out)] motion-safe:group-hover:scale-110"
-                aria-hidden="true"
-              />
-              <span>Admission Form</span>
-            </Link>
-
-            {whatsappUrl && (
+                {whatsappUrl && (
                   <a
                     href={whatsappUrl}
                     target="_blank"

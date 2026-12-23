@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bell,
-  ClipboardList,
   FileCheck2,
   Image as ImageIcon,
   Inbox,
@@ -24,8 +23,6 @@ export default async function AdminDashboardPage() {
   const [
     enquiriesAll,
     enquiriesNew,
-    applicationsAll,
-    applicationsPendingDocs,
     noticesPublished,
     galleryVerified,
     galleryPending,
@@ -39,11 +36,6 @@ export default async function AdminDashboardPage() {
       .from("admission_enquiries")
       .select("id", { count: "exact", head: true })
       .eq("status", "NEW"),
-    supabase.from("admission_applications").select("id", { count: "exact", head: true }),
-    supabase
-      .from("admission_applications")
-      .select("id", { count: "exact", head: true })
-      .in("physical_verification_status", ["pending", "not_started", "partially_verified"]),
     supabase
       .from("notices_events")
       .select("id", { count: "exact", head: true })
@@ -81,8 +73,6 @@ export default async function AdminDashboardPage() {
 
   const totalEnquiries = enquiriesAll.count ?? 0;
   const newEnquiries = enquiriesNew.count ?? 0;
-  const totalApplications = applicationsAll.count ?? 0;
-  const pendingDocsApplications = applicationsPendingDocs.count ?? 0;
   const publishedNotices = noticesPublished.count ?? 0;
   const verifiedGallery = galleryVerified.count ?? 0;
   const pendingGallery = galleryPending.count ?? 0;
@@ -130,22 +120,6 @@ export default async function AdminDashboardPage() {
           </p>
           <p className="mt-1 text-xs font-semibold text-amber-800">
             {newEnquiries} awaiting first follow-up
-          </p>
-        </Link>
-
-        <Link
-          href="/admin/admissions"
-          className="rounded-xl border-2 border-[#D9A441] bg-[#FAF8F4] p-5 hover:border-[#102B52] transition-colors"
-        >
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#102B52]">
-            <span>Admission Forms</span>
-            <ClipboardList className="h-4 w-4 text-[#102B52]" />
-          </div>
-          <p className="mt-2 font-heading text-3xl font-extrabold text-[#102B52]">
-            {totalApplications}
-          </p>
-          <p className="mt-1 text-xs font-semibold text-[#1D4F91]">
-            {pendingDocsApplications} pending verification
           </p>
         </Link>
 
@@ -200,15 +174,9 @@ export default async function AdminDashboardPage() {
         {[
           {
             href: "/admin/enquiries",
-            title: "Enquiry-Only Parents",
-            desc: "Callback requests & enquiries (separate from forms)",
+            title: "Admission Enquiries",
+            desc: "Callback requests & parent enquiries",
             icon: Inbox,
-          },
-          {
-            href: "/admin/admissions",
-            title: "Admission Form Applicants",
-            desc: "Submitted forms, uploaded docs & original verification",
-            icon: ClipboardList,
           },
           {
             href: "/admin/notices",

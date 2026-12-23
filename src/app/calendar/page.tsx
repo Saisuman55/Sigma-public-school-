@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FileCheck2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AcademicCalendarClient } from "@/components/AcademicCalendarClient";
 import { MobileQuickActionBar } from "@/components/MobileQuickActionBar";
 import { PageBanner } from "@/components/PageBanner";
@@ -34,22 +34,13 @@ export default async function CalendarPage() {
         breadcrumb="Calendar"
         subtitle="Session 2027–28 indicative milestones, assessment windows, PTMs, and quick access to key school documents."
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/news"
-            className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
-          >
-            <span>Latest Official Notices</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/admissions/status"
-            className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#F4D08A]/60 bg-[#102B52]/60 px-4 py-2 text-sm font-semibold text-[#F4D08A] hover:bg-[#102B52]"
-          >
-            <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-            <span>Track Admission Status</span>
-          </Link>
-        </div>
+        <Link
+          href="/news"
+          className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+        >
+          <span>Latest Official Notices</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </PageBanner>
 
       <section className="py-12">

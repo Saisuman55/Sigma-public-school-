@@ -157,11 +157,11 @@ export default async function RteAdmissionsPage() {
             </a>
 
             <Link
-              href="/admissions/apply"
+              href="/admissions/enquiry"
               className="sps-btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#102B52] bg-white px-4 py-2.5 text-sm font-bold text-[#102B52] hover:bg-[#EFECE4]"
             >
               <FileCheck2 className="h-4 w-4 text-[#1D4F91]" aria-hidden="true" />
-              <span>General Admission Form (Pre-Nursery – Class X)</span>
+              <span>Submit Admission Enquiry</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

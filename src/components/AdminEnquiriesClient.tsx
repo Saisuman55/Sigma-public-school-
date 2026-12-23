@@ -1,11 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   CheckCircle2,
   Download,
-  ExternalLink,
   FileText,
   Loader2,
   MessageCircle,
@@ -954,13 +952,6 @@ export function AdminEnquiriesClient({
                           {app.admission_decision || "not_decided"}
                         </p>
                       </div>
-                      <Link
-                        href={`/admin/admissions/${app.id}`}
-                        className="sps-btn inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#102B52] px-3 py-1.5 font-bold text-white hover:bg-[#1D4F91]"
-                      >
-                        <span>Open Full Application</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </Link>
                     </div>
 
                     {app.documents.length > 0 ? (

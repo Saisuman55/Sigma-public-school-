@@ -120,10 +120,10 @@ const QUICK_DOWNLOADS = [
     action: "View Fees",
   },
   {
-    title: "Online Admission Application Form",
-    desc: "Sections A–E with compact single-page A4 print stylesheet.",
-    href: "/admissions/apply",
-    action: "Open Form",
+    title: "Admission Enquiry Form",
+    desc: "Submit your ward's details and request a callback from the School Office.",
+    href: "/admissions/enquiry",
+    action: "Open Enquiry",
   },
   {
     title: "RTE Section 12(1)(c) Information",

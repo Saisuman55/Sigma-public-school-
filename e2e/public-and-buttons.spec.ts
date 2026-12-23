@@ -7,7 +7,6 @@ const PUBLIC_ROUTES = [
   "/activities",
   "/admissions",
   "/admissions/enquiry",
-  "/admissions/status",
   "/calendar",
   "/contact",
   "/facilities",
