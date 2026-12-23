@@ -319,7 +319,7 @@ export default async function ContactPage() {
       <MobileQuickActionBar
         telHref={primaryTelHref}
         whatsappUrl={whatsappUrl}
-        enquireHref="/admissions#enquiry-form"
+        enquireHref="/admissions/enquiry"
       />
     </div>
   );

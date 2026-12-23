@@ -61,7 +61,7 @@ export default async function AdmissionStatusPage() {
       <MobileQuickActionBar
         telHref={telHref}
         whatsappUrl={whatsappUrl}
-        enquireHref="/admissions#enquiry-form"
+        enquireHref="/admissions/enquiry"
       />
     </div>
   );

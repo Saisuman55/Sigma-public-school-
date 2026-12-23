@@ -9,7 +9,6 @@ import {
   HelpCircle,
   School,
 } from "lucide-react";
-import { AdmissionEnquiryForm } from "@/components/AdmissionEnquiryForm";
 import { AgeEligibilityChecker } from "@/components/AgeEligibilityChecker";
 import { BilingualAdmissionSummary } from "@/components/BilingualAdmissionSummary";
 import { FeeStructureTable } from "@/components/FeeStructureTable";
@@ -109,8 +108,8 @@ export default async function AdmissionsPage() {
         subtitle="Enquire for Foundational (Pre-Nursery to UKG), Preparatory (Classes I–V), Middle (Classes VI–VIII), and Secondary (Classes IX–X) admissions in Khordha."
       >
         <div className="flex flex-wrap items-center gap-3">
-          <a
-            href="#enquiry-form"
+          <Link
+            href="/admissions/enquiry"
             className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
           >
             <span>Open Online Enquiry Form</span>
@@ -118,7 +117,7 @@ export default async function AdmissionsPage() {
               className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </a>
+          </Link>
           <Link
             href="/admissions/status"
             className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
@@ -150,8 +149,8 @@ export default async function AdmissionsPage() {
                     </p>
                   </div>
                   {item.step === "Step 01" && (
-                    <a
-                      href="#enquiry-form"
+                    <Link
+                      href="/admissions/enquiry"
                       className="sps-btn group mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-4 py-2 text-xs font-bold text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91] hover:shadow-md"
                     >
                       <span>Online Enquiry</span>
@@ -159,7 +158,7 @@ export default async function AdmissionsPage() {
                         className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
-                    </a>
+                    </Link>
                   )}
                 </Card>
               </Reveal>
@@ -271,27 +270,40 @@ export default async function AdmissionsPage() {
 
           <FeeStructureTable />
 
-          <Card id="enquiry-form" className="scroll-mt-36 p-5 sm:p-8">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>Online Enquiry Form</span>
-            </div>
-            <h2
-              id="enquiry-form-heading"
-              className="mt-1 font-heading text-2xl font-bold text-[#102B52]"
-            >
-              Submit Admission Enquiry
-            </h2>
-            <p className="mt-2 text-sm text-[#2B384A]">
-              Fields marked with <span className="text-red-600">*</span> are
-              required.
-            </p>
-
-            <div className="mt-6">
-              <AdmissionEnquiryForm
-                telHref={telHref}
-                whatsappUrl={whatsappUrl}
-              />
+          <Card className="p-6 sm:p-8">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+              <div className="max-w-2xl space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#1D4F91]">
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  <span>Online Enquiry Form</span>
+                </div>
+                <h2 className="font-heading text-2xl font-bold text-[#102B52]">
+                  Ready to Submit an Admission Enquiry?
+                </h2>
+                <p className="text-sm text-[#2B384A]">
+                  Use our dedicated Admission Enquiry page to share your
+                  ward&apos;s details and request a callback from the School
+                  Office in Khordha. No online payment is collected.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/admissions/enquiry"
+                  className="sps-btn sps-btn-primary group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#B8862D] bg-[#D9A441] px-5 py-2.5 text-sm font-bold text-[#102B52] shadow-sm hover:bg-[#e5b354] hover:shadow-md"
+                >
+                  <span>Go to Enquiry Form</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link
+                  href="/admissions/apply"
+                  className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#0B1F3D] bg-[#102B52] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:border-[#1D4F91] hover:bg-[#1D4F91]"
+                >
+                  <span>Full Application Form</span>
+                </Link>
+              </div>
             </div>
           </Card>
         </div>
@@ -300,7 +312,7 @@ export default async function AdmissionsPage() {
       <MobileQuickActionBar
         telHref={telHref}
         whatsappUrl={whatsappUrl}
-        enquireHref="#enquiry-form"
+        enquireHref="/admissions/enquiry"
       />
     </div>
   );

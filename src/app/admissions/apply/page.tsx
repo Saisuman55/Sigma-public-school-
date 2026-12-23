@@ -57,7 +57,7 @@ export default async function AdmissionsApplyPage() {
       >
         <div className="flex flex-wrap items-center gap-3">
           <Link
-            href="/admissions#enquiry-form"
+            href="/admissions/enquiry"
             className="sps-btn inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export default async function AdmissionsApplyPage() {
       <MobileQuickActionBar
         telHref={telHref}
         whatsappUrl={whatsappUrl}
-        enquireHref="/admissions#enquiry-form"
+        enquireHref="/admissions/enquiry"
       />
     </div>
   );

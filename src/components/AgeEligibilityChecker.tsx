@@ -176,6 +176,8 @@ export function AgeEligibilityChecker() {
     const formEl = document.getElementById("enquiry-form");
     if (formEl) {
       formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.location.href = "/admissions/enquiry";
     }
   }
 

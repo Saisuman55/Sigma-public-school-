@@ -49,7 +49,7 @@ export function FloatingQuickActions({
         </span>
 
         <Link
-          href="/admissions#enquiry-form"
+          href="/admissions/enquiry"
           aria-label="New Admission Enquiry"
           className={`motion-safe:animate-attention-bounce relative overflow-visible inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#102B52]/95 backdrop-blur-sm text-[#D9A441] ring-1 ring-[#D9A441]/55 shadow-md transition-[transform,background-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-[#16345E] hover:shadow-lg active:scale-95 motion-reduce:active:scale-100 ${
             isAdmissionsPage ? "opacity-85 hover:opacity-100" : ""
