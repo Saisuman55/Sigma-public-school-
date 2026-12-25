@@ -38,6 +38,7 @@ export async function verifyTurnstileToken(params: {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: formData.toString(),
         cache: "no-store",
+        signal: AbortSignal.timeout(8000),
       }
     );
 

@@ -37,7 +37,7 @@ export function FloatingQuickActions({
   return (
     <aside
       aria-label="Quick admissions actions"
-      className="no-print print:hidden fixed right-[max(0.5rem,env(safe-area-inset-right))] sm:right-[max(0.75rem,env(safe-area-inset-right))] top-1/2 -translate-y-1/2 z-30 flex flex-col gap-2.5"
+      className="no-print print:hidden fixed right-[max(0.5rem,env(safe-area-inset-right))] sm:right-[max(0.75rem,env(safe-area-inset-right))] top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col gap-2.5"
     >
       {/* 1. New Enquiry */}
       <div className="group relative flex items-center justify-end">

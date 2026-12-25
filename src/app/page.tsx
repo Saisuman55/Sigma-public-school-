@@ -9,6 +9,7 @@ import {
   Compass,
   Droplets,
   ExternalLink,
+  FileCheck2,
   Flame,
   GraduationCap,
   HeartPulse,
@@ -211,6 +212,14 @@ export default async function HomePage() {
                   className="sps-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-white/45 bg-[#16345E]/85 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1D4F91] sm:w-auto"
                 >
                   <span>Explore Academics</span>
+                </Link>
+
+                <Link
+                  href="/mandatory-public-disclosure"
+                  className="sps-btn inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#F4D08A]/70 bg-[#0B1F3D]/80 px-4 py-2.5 text-sm font-semibold text-[#F4D08A] shadow-sm hover:bg-[#1D4F91] hover:text-white sm:w-auto"
+                >
+                  <FileCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Mandatory Public Disclosure</span>
                 </Link>
               </div>
             </div>

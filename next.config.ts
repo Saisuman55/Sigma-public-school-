@@ -14,6 +14,7 @@ const cspReportOnly = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   serverExternalPackages: ["sharp"],
   outputFileTracingIncludes: {
     "/api/admin/media": [

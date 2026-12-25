@@ -24,10 +24,21 @@ export async function GET(request: NextRequest) {
 
   const { auth } = guard;
   const sp = request.nextUrl.searchParams;
-  const page = Math.max(1, Number(sp.get("page") ?? "1") || 1);
+  const page = Math.min(10_000, Math.max(1, Number(sp.get("page") ?? "1") || 1));
   const pageSize = Math.min(50, Math.max(1, Number(sp.get("pageSize") ?? "25") || 25));
   const status = sp.get("status") ?? "ALL";
-  const q = (sp.get("q") ?? "").trim();
+  const ALLOWED_STATUSES = [
+    "ALL",
+    "NEW",
+    "CONTACTED",
+    "VISIT_SCHEDULED",
+    "CONVERTED",
+    "NOT_PROCEEDING",
+  ];
+  if (!ALLOWED_STATUSES.includes(status)) {
+    return NextResponse.json({ error: "Invalid status filter." }, { status: 400 });
+  }
+  const q = (sp.get("q") ?? "").trim().slice(0, 100);
   const format = sp.get("format") ?? "json";
 
   let query = auth.supabase
@@ -42,7 +53,7 @@ export async function GET(request: NextRequest) {
     query = query.eq("status", status);
   }
   if (q) {
-    const escaped = q.replace(/[%_,()]/g, "");
+    const escaped = q.replace(/[%_,().\\]/g, "");
     if (escaped) {
       query = query.or(
         `parent_name.ilike.%${escaped}%,student_name.ilike.%${escaped}%,reference_number.ilike.%${escaped}%,mobile.ilike.%${escaped}%`

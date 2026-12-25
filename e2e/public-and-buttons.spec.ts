@@ -72,16 +72,16 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     const scrollBtn = page.getByRole("button", { name: /scroll to top/i });
     await expect(scrollBtn).toBeVisible();
     await scrollBtn.click();
-    await page.waitForTimeout(400);
-    const yAfter = await page.evaluate(() => window.scrollY);
-    expect(yAfter).toBeLessThan(200);
+    await expect
+      .poll(async () => page.evaluate(() => window.scrollY), { timeout: 3000 })
+      .toBeLessThan(200);
   });
 
   test("mobile navigation drawer and mobile quick action bar work on 375x812", async ({
     page,
   }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem("sps_admission_popup_2027_28_dismissed", "1");
+      window.sessionStorage.setItem("sps_admission_popup_2027_28_dismissed", "1");
     });
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -111,7 +111,7 @@ test.describe("Public routes, navigation, and interactive controls", () => {
     page,
   }) => {
     await page.addInitScript(() => {
-      window.localStorage.setItem("sps_admission_popup_2027_28_dismissed", "1");
+      window.sessionStorage.setItem("sps_admission_popup_2027_28_dismissed", "1");
     });
     await page.goto("/admissions", { waitUntil: "load" });
 

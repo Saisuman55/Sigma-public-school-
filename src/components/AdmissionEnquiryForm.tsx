@@ -1088,7 +1088,6 @@ export function AdmissionEnquiryForm({
           disabled={isSubmitting}
           onClick={handleResetForm}
           className="group min-h-[48px] w-full sm:w-auto"
-          aria-label="Reset admission enquiry form"
         >
           <RotateCcw
             className="h-4 w-4 transition-transform duration-300 group-hover:-rotate-90"

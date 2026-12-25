@@ -180,9 +180,8 @@ function LoginForm() {
         </form>
 
         <p className="mt-5 text-xs leading-relaxed text-[#2B384A]">
-          Security Note: Staff accounts must be linked in{" "}
-          <code className="font-mono">admin_users</code> and complete TOTP
-          Multi-Factor Authentication (MFA / AAL2) in Supabase Auth.
+          Security Note: Access is restricted to active staff accounts linked in{" "}
+          <code className="font-mono">admin_users</code> via Supabase Auth.
         </p>
 
         <div className="mt-6 border-t border-[#B3AA96] pt-4">

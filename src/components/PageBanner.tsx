@@ -45,7 +45,11 @@ export function PageBanner({
             </p>
           </div>
 
-          {children && <div className="shrink-0">{children}</div>}
+          {children && (
+            <div className="w-full min-w-0 max-w-full sm:w-auto sm:shrink-0">
+              {children}
+            </div>
+          )}
         </div>
       </div>
       <div

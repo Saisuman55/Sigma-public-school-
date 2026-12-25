@@ -52,6 +52,7 @@ export interface AuditLogRow {
 const ROLE_OPTIONS: AdminRole[] = [
   "SUPER_ADMIN",
   "SCHOOL_ADMIN",
+  "ADMISSION_OFFICER",
   "CONTENT_EDITOR",
   "CMS_EDITOR",
   "VIEWER",
@@ -317,7 +318,7 @@ export function AdminTeamClient({
                 id="adm-pass"
                 type="password"
                 required
-                minLength={6}
+                minLength={10}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1 min-h-11 w-full rounded-xl border border-[#9E947E] bg-[#FAF8F4] px-3 py-2 text-base text-[#1E2A3A] sm:text-sm"

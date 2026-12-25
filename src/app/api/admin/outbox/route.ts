@@ -53,8 +53,9 @@ export async function POST(request: NextRequest) {
       .select("id");
 
     if (reqErr) {
+      console.error("[api/admin/outbox] requeue_failed", { code: reqErr.code });
       return NextResponse.json(
-        { error: `Failed to requeue jobs: ${reqErr.message}` },
+        { error: "Failed to requeue failed email jobs." },
         { status: 500 }
       );
     }

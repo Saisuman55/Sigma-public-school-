@@ -16,9 +16,7 @@ export function isPlaceholderValue(value: string | null | undefined): boolean {
 export function formatDisplayAddress(
   address: string | null | undefined
 ): string {
-  if (!address || isPlaceholderValue(address.replace(/\s*(?:[—–-]|,)\s*PIN:\s*To be updated[^,]*/gi, ""))) {
-    if (!address) return DEFAULT_DISPLAY_ADDRESS;
-  }
+  if (!address) return DEFAULT_DISPLAY_ADDRESS;
   const cleaned = address
     .replace(/\s*(?:[—–-]|,)\s*PIN:\s*To be updated[^,]*/gi, "")
     .replace(/[\s,;—–-]+$/g, "")

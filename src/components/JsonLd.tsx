@@ -47,10 +47,15 @@ export function JsonLd({ settings }: { settings: SchoolSettings }) {
     schema.email = settings.email.trim();
   }
 
+  const safeJsonLd = JSON.stringify(schema)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: safeJsonLd }}
     />
   );
 }

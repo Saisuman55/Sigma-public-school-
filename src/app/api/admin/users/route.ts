@@ -6,6 +6,7 @@ import { createServiceRoleClient } from "@/lib/supabase/admin";
 const ADMIN_ROLES = [
   "SUPER_ADMIN",
   "SCHOOL_ADMIN",
+  "ADMISSION_OFFICER",
   "CONTENT_EDITOR",
   "CMS_EDITOR",
   "VIEWER",
@@ -16,7 +17,10 @@ const createAdminUserSchema = z
     email: z.string().trim().email().max(180),
     fullName: z.string().trim().min(2).max(120),
     role: z.enum(ADMIN_ROLES),
-    password: z.string().min(6).max(128),
+    password: z
+      .string()
+      .min(10, "Admin password must be at least 10 characters long.")
+      .max(128),
   })
   .strict();
 
@@ -65,8 +69,9 @@ export async function POST(request: NextRequest) {
   const { data: listData, error: listErr } =
     await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (listErr) {
+    console.error("[api/admin/users] listUsers_failed", { message: listErr.message });
     return NextResponse.json(
-      { error: `Failed to query auth users: ${listErr.message}` },
+      { error: "Failed to query authentication users." },
       { status: 500 }
     );
   }
@@ -82,8 +87,9 @@ export async function POST(request: NextRequest) {
         email_confirm: true,
       });
     if (updErr || !upd.user) {
+      console.error("[api/admin/users] updateUser_failed", { message: updErr?.message });
       return NextResponse.json(
-        { error: `Failed to update auth user: ${updErr?.message}` },
+        { error: "Failed to update authentication account." },
         { status: 500 }
       );
     }
@@ -96,19 +102,31 @@ export async function POST(request: NextRequest) {
         email_confirm: true,
       });
     if (crErr || !cr.user) {
+      console.error("[api/admin/users] createUser_failed", { message: crErr?.message });
       return NextResponse.json(
-        { error: `Failed to create auth user: ${crErr?.message}` },
+        { error: "Failed to create authentication account." },
         { status: 500 }
       );
     }
     authUser = cr.user;
   }
 
-  const { data: existingRow } = await supabaseAdmin
+  // Use parameterized equality filters instead of interpolated PostgREST .or() syntax
+  const { data: byAuthId } = await supabaseAdmin
     .from("admin_users")
     .select("id")
-    .or(`auth_user_id.eq.${authUser.id},email.eq.${email}`)
+    .eq("auth_user_id", authUser.id)
     .maybeSingle();
+
+  const { data: byEmail } = !byAuthId
+    ? await supabaseAdmin
+        .from("admin_users")
+        .select("id")
+        .eq("email", email)
+        .maybeSingle()
+    : { data: null };
+
+  const existingRow = byAuthId ?? byEmail;
 
   let savedRow: Record<string, unknown> | null = null;
   if (existingRow?.id) {
@@ -125,8 +143,9 @@ export async function POST(request: NextRequest) {
       .select("id, email, full_name, role, is_active, auth_user_id, created_at")
       .single();
     if (updErr || !updated) {
+      console.error("[api/admin/users] update_row_failed", { code: updErr?.code });
       return NextResponse.json(
-        { error: updErr?.message ?? "Failed to update admin user." },
+        { error: "Failed to update admin user." },
         { status: 500 }
       );
     }
@@ -144,8 +163,9 @@ export async function POST(request: NextRequest) {
       .select("id, email, full_name, role, is_active, auth_user_id, created_at")
       .single();
     if (insErr || !inserted) {
+      console.error("[api/admin/users] insert_row_failed", { code: insErr?.code });
       return NextResponse.json(
-        { error: insErr?.message ?? "Failed to insert admin user." },
+        { error: "Failed to insert admin user." },
         { status: 500 }
       );
     }
@@ -219,6 +239,25 @@ export async function PATCH(request: NextRequest) {
     }
   }
 
+  // Prevent removing or demoting the last active SUPER_ADMIN
+  if (
+    target.role === "SUPER_ADMIN" &&
+    target.is_active &&
+    (isActive === false || (role !== undefined && role !== "SUPER_ADMIN"))
+  ) {
+    const { count } = await supabaseAdmin
+      .from("admin_users")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "SUPER_ADMIN")
+      .eq("is_active", true);
+    if ((count ?? 0) <= 1) {
+      return NextResponse.json(
+        { error: "Cannot deactivate or demote the last active SUPER_ADMIN account." },
+        { status: 400 }
+      );
+    }
+  }
+
   const updatePayload: Record<string, unknown> = {};
   if (role !== undefined) updatePayload.role = role;
   if (isActive !== undefined) updatePayload.is_active = isActive;
@@ -231,8 +270,9 @@ export async function PATCH(request: NextRequest) {
     .single();
 
   if (updErr || !updated) {
+    console.error("[api/admin/users] patch_row_failed", { code: updErr?.code });
     return NextResponse.json(
-      { error: updErr?.message ?? "Failed to update admin user." },
+      { error: "Failed to update admin user." },
       { status: 500 }
     );
   }

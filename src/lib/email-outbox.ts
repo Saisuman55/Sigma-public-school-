@@ -1,4 +1,5 @@
 import "server-only";
+import { getCanonicalSiteUrl } from "./site-url";
 import { createServiceRoleClient } from "./supabase/admin";
 import {
   buildEnquiryAdminEmailContent,
@@ -49,9 +50,7 @@ export async function buildEnquiryOutboxJobPayloads(
   payload: EnquiryNotificationPayload
 ): Promise<OutboxJobPayload[]> {
   const adminEmail = await resolveAdminEmail();
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://localhost:3000"
-  ).replace(/\/+$/, "");
+  const siteUrl = getCanonicalSiteUrl().replace(/\/+$/, "");
 
   const rows: OutboxJobPayload[] = [];
 

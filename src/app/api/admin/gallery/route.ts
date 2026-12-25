@@ -19,9 +19,12 @@ const createDraftSchema = z
       .trim()
       .min(5)
       .max(260)
-      .refine((p) => p.startsWith("gallery/") && !p.includes(".."), {
-        message: "Invalid stagedPath.",
-      }),
+      .refine(
+        (p) => /^gallery\/[a-zA-Z0-9._-]+$/.test(p) && !p.includes(".."),
+        {
+          message: "Invalid stagedPath.",
+        }
+      ),
     caption: z.string().trim().max(400).optional().default(""),
   })
   .strict();
@@ -62,23 +65,38 @@ const patchGallerySchema = z.discriminatedUnion("action", [
     .strict(),
 ]);
 
+const SAFE_GALLERY_OBJECT_RE = /^gallery\/[a-zA-Z0-9._-]+$/;
+
 function extractSchoolMediaPaths(
   storagePath: string | null | undefined,
   imageUrl: string | null | undefined
 ): string[] {
   const paths = new Set<string>();
-  if (storagePath && storagePath.trim() && !storagePath.includes("..")) {
-    paths.add(storagePath.trim());
+  const trimmedStorage = storagePath?.trim() ?? "";
+  if (
+    trimmedStorage &&
+    SAFE_GALLERY_OBJECT_RE.test(trimmedStorage) &&
+    !trimmedStorage.includes("..")
+  ) {
+    paths.add(trimmedStorage);
   }
   if (imageUrl) {
     const marker = "/storage/v1/object/public/school-media/";
     const idx = imageUrl.indexOf(marker);
     if (idx !== -1) {
-      const extracted = decodeURIComponent(
-        imageUrl.slice(idx + marker.length).split("?")[0]
-      );
-      if (extracted && !extracted.includes("..")) {
-        paths.add(extracted);
+      try {
+        const extracted = decodeURIComponent(
+          imageUrl.slice(idx + marker.length).split("?")[0]
+        );
+        if (
+          extracted &&
+          SAFE_GALLERY_OBJECT_RE.test(extracted) &&
+          !extracted.includes("..")
+        ) {
+          paths.add(extracted);
+        }
+      } catch {
+        // Ignore malformed percent-encoding so consent withdrawal still proceeds
       }
     }
   }
@@ -216,7 +234,11 @@ export async function PATCH(request: NextRequest) {
         );
       }
 
-      const ext = stagedPath.split(".").pop() || "jpg";
+      const rawExt = (stagedPath.split(".").pop() || "jpg").toLowerCase();
+      const ext =
+        rawExt === "png" || rawExt === "webp" || rawExt === "jpeg" || rawExt === "jpg"
+          ? rawExt
+          : "jpg";
       const contentType =
         ext === "png"
           ? "image/png"
@@ -236,12 +258,11 @@ export async function PATCH(request: NextRequest) {
 
       if (pubErr) {
         return NextResponse.json(
-          { error: `Failed to publish image to school-media: ${pubErr.message}` },
+          { error: "Failed to publish image to public gallery storage." },
           { status: 500 }
         );
       }
 
-      await auth.supabase.storage.from("private-staging").remove([stagedPath]);
       const { data: pubUrlData } = auth.supabase.storage
         .from("school-media")
         .getPublicUrl(targetPath);
@@ -276,10 +297,17 @@ export async function PATCH(request: NextRequest) {
       .single();
 
     if (updateErr || !updated) {
+      if (finalStoragePath && finalStoragePath !== String(existing.storage_path ?? "")) {
+        await auth.supabase.storage.from("school-media").remove([finalStoragePath]);
+      }
       return NextResponse.json(
-        { error: updateErr?.message ?? "Failed to update gallery item." },
+        { error: "Failed to update gallery item." },
         { status: 500 }
       );
+    }
+
+    if (stagedPath && finalStoragePath !== String(existing.storage_path ?? "")) {
+      await auth.supabase.storage.from("private-staging").remove([stagedPath]);
     }
 
     await logAdminAudit({

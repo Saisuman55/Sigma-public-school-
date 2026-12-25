@@ -7,11 +7,16 @@ export const FORM_ACCESS_COOKIE_NAME = "sps_form_access";
 export const CHECKOUT_REF_COOKIE_NAME = "sps_checkout_ref";
 
 function getCheckoutCookieSecret(): string {
-  return (
+  const secret =
     process.env.PAYMENT_TOKEN_PEPPER?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    "sigma-dev-checkout-secret"
-  );
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "Missing PAYMENT_TOKEN_PEPPER or SUPABASE_SERVICE_ROLE_KEY in production."
+    );
+  }
+  return "sigma-dev-checkout-secret";
 }
 
 export function signCheckoutReference(paymentReference: string): string {

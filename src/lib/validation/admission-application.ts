@@ -214,8 +214,7 @@ export const admissionApplicationSchema = z
     academic_session: z
       .string()
       .trim()
-      .min(4, "Academic session is required.")
-      .max(20)
+      .regex(/^\d{4}-\d{2}$/, "Invalid academic session format (expected YYYY-YY).")
       .optional()
       .default("2027-28"),
     applying_class: z.enum(ALLOWED_CLASSES, {

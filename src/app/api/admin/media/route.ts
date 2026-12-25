@@ -219,10 +219,11 @@ export async function DELETE(request: NextRequest) {
   const { auth } = guard;
   const bucket = request.nextUrl.searchParams.get("bucket") ?? "";
   const objectPath = request.nextUrl.searchParams.get("path") ?? "";
+  const SAFE_STORAGE_PATH_RE = /^(branding|gallery|disclosures)\/[a-zA-Z0-9._-]+$/;
 
   if (
     !["private-staging", "school-media", "public-disclosures"].includes(bucket) ||
-    !objectPath ||
+    !SAFE_STORAGE_PATH_RE.test(objectPath) ||
     objectPath.includes("..")
   ) {
     return NextResponse.json(

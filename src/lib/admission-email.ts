@@ -7,6 +7,7 @@ import {
   resolveAdminEmail,
   sanitizeEmailHeader,
 } from "./enquiry-email";
+import { getCanonicalSiteUrl } from "./site-url";
 import type { ValidatedAdmissionApplication } from "./validation/admission-application";
 
 export interface AdmissionEmailContext {
@@ -25,9 +26,7 @@ export async function buildAdmissionOutboxJobPayloads(
   context: AdmissionEmailContext = {}
 ): Promise<OutboxJobPayload[]> {
   const adminEmail = await resolveAdminEmail();
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://sigmaschoolkhordha.com"
-  ).replace(/\/+$/, "");
+  const siteUrl = getCanonicalSiteUrl().replace(/\/+$/, "");
 
   const parentContactName =
     app.father_name || app.mother_name || app.guardian_name || "Parent/Guardian";
@@ -87,7 +86,7 @@ export async function buildAdmissionOutboxJobPayloads(
             For child privacy and DPDP compliance, student personal details and document files are not sent over email. Open the MFA-protected Admin Portal to review the application and access documents via authorized, short-lived links.
           </p>
           <p style="margin: 0;">
-            <a href="${siteUrl}/admin/admissions" style="display: inline-block; background: #102B52; color: #FFFFFF; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Admission Management (MFA)</a>
+            <a href="${escapeHtml(siteUrl)}/admin/admissions" style="display: inline-block; background: #102B52; color: #FFFFFF; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 700;">Open Admission Management (MFA)</a>
           </p>
         </div>
       </div>

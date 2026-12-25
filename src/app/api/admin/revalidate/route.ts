@@ -13,6 +13,11 @@ const REVALIDATE_PATHS = [
   "/academics",
   "/facilities",
   "/activities",
+  "/calendar",
+  "/admissions/enquiry",
+  "/rte-admissions",
+  "/privacy-policy",
+  "/terms",
 ] as const;
 
 export async function POST() {
